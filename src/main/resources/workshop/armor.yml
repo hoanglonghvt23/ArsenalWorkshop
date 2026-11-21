@@ -1,0 +1,82 @@
+category:
+  enabled: true
+  display_name: "Armor"
+  icon: arsenal:atg_ca
+  slot: 28
+  lore:
+    - "Craft bulletproof armor"
+
+# Armor items are ItemsAdder items, so recipes use the "item" output with the namespaced id.
+# Their bullet protection is configured in armor/<slot>.yml, keyed by the id without namespace.
+# Ingredient amounts are starting values; tune as needed.
+recipes:
+  atg_ca:
+    enabled: true
+
+    output:
+      item: arsenal:atg_ca
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 12
+      - item: minecraft:leather
+        amount: 4
+
+  atg_ca_1:
+    enabled: true
+
+    output:
+      item: arsenal:atg_ca_1
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:leather
+        amount: 4
+
+  atg_ca_pvs31:
+    enabled: true
+
+    output:
+      item: arsenal:atg_ca_pvs31
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:leather
+        amount: 4
+
+  atg_m50:
+    enabled: true
+
+    output:
+      item: arsenal:atg_m50
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 18
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:leather
+        amount: 6
+
+  atg_mch_fc:
+    enabled: true
+
+    output:
+      item: arsenal:atg_mch_fc
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 24
+      - item: minecraft:copper_ingot
+        amount: 8
+      - item: minecraft:leather
+        amount: 8

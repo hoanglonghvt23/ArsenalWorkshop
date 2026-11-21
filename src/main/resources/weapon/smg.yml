@@ -1,0 +1,226 @@
+# ArsenalWorkshop - SMG weapon definitions
+# Root-level keys are unique weapon IDs.
+# Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# scope.recoil_multiplier is remaining recoil while scoped.
+
+hk_mp5a5:
+  enabled: true
+  display_name: "HK MP5A5"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 800
+  projectiles: 1
+  spread: 1.8
+  range: 75.0
+  damage:
+    head: 7.0
+    body: 4.8
+    feet: 2.3
+  magazine:
+    - mag30_9x19mm
+  reload:
+    type: MAGAZINE
+    duration: 2.4
+  recoil:
+    horizontal: 0.24
+    vertical: 0.68
+  penetration:
+    wall_blocks: 2
+    armor: 0.17
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.82
+    pitch: 1.08
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.75
+
+p90:
+  enabled: true
+  display_name: "FN P90"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 900
+  projectiles: 1
+  spread: 1.65
+  range: 85.0
+  damage:
+    head: 8.0
+    body: 5.3
+    feet: 2.6
+  magazine:
+    - mag50_57x28mm
+  reload:
+    type: MAGAZINE
+    duration: 2.6
+  recoil:
+    horizontal: 0.22
+    vertical: 0.62
+  penetration:
+    wall_blocks: 3
+    armor: 0.24
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.85
+    pitch: 1.1
+  scope:
+    enabled: true
+    zoom_level: 5
+    recoil_multiplier: 0.7
+
+ump45:
+  enabled: true
+  display_name: "HK UMP45"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 600
+  projectiles: 1
+  spread: 1.85
+  range: 70.0
+  damage:
+    head: 8.5
+    body: 5.8
+    feet: 2.8
+  magazine:
+    - mag25_45acp
+  reload:
+    type: MAGAZINE
+    duration: 2.5
+  recoil:
+    horizontal: 0.3
+    vertical: 0.78
+  penetration:
+    wall_blocks: 2
+    armor: 0.22
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.85
+    pitch: 1.0
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.75
+
+uzi:
+  enabled: true
+  display_name: "Uzi"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 600
+  projectiles: 1
+  spread: 2.1
+  range: 65.0
+  damage:
+    head: 7.0
+    body: 4.8
+    feet: 2.3
+  magazine:
+    - mag25_9x19mm
+    - mag32_9x19mm
+  reload:
+    type: MAGAZINE
+    duration: 2.4
+  recoil:
+    horizontal: 0.32
+    vertical: 0.8
+  penetration:
+    wall_blocks: 2
+    armor: 0.16
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.009
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.84
+    pitch: 1.08
+  scope:
+    enabled: true
+    zoom_level: 3
+    recoil_multiplier: 0.8
+
+vector45:
+  enabled: true
+  display_name: "KRISS Vector .45"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 1200
+  projectiles: 1
+  spread: 1.75
+  range: 75.0
+  damage:
+    head: 8.0
+    body: 5.5
+    feet: 2.7
+  magazine:
+    - mag25_45acp
+    - mag30_45acp
+  reload:
+    type: MAGAZINE
+    duration: 2.35
+  recoil:
+    horizontal: 0.18
+    vertical: 0.58
+  penetration:
+    wall_blocks: 2
+    armor: 0.22
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.85
+    pitch: 1.05
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.75

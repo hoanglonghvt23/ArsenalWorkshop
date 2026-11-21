@@ -1,0 +1,93 @@
+package me.model.arsenalWorkshop.armor.processor;
+
+import dev.lone.itemsadder.api.CustomStack;
+import me.model.arsenalWorkshop.armor.template.ArmorTemplate;
+import me.model.arsenalWorkshop.armor.type.ArmorSlot;
+import me.model.arsenalWorkshop.registry.ArmorRegistry;
+import me.model.arsenalWorkshop.weapon.type.HitLocation;
+import org.bukkit.Material;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.Objects;
+
+/**
+ * Decides how much bullet damage the armor at a hit location blocks. Armor configured under armor/
+ * (matched by the ItemsAdder item id, without namespace) uses its own stats; vanilla netherite uses the shared netherite
+ * defaults; every other armor blocks nothing. When several pieces cover the hit location (leggings
+ * and feet for a low hit) their blocked fractions combine.
+ */
+public final class ArmorProcessor {
+    private final ArmorRegistry registry;
+    private final double netheriteBlockRatio;
+    private final double netheritePenetrationThreshold;
+
+    public ArmorProcessor(ArmorRegistry registry, double netheriteBlockRatio, double netheritePenetrationThreshold) {
+        this.registry = Objects.requireNonNull(registry, "registry");
+        this.netheriteBlockRatio = Math.max(0.0, Math.min(1.0, netheriteBlockRatio));
+        this.netheritePenetrationThreshold = netheritePenetrationThreshold;
+    }
+
+    /**
+     * @param weaponPenetration the weapon penetration.armor value
+     * @return fraction of damage blocked, between 0 and 1
+     */
+    public double resolveBlockRatio(LivingEntity entity, HitLocation location, double weaponPenetration) {
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment == null) return 0.0;
+
+        double passing = 1.0;
+
+        for (ArmorSlot slot : ArmorSlot.values()) {
+            if (slot.getCovers() != location) continue;
+
+            passing *= 1.0 - blockRatioOf(pieceOf(equipment, slot), slot, weaponPenetration);
+        }
+
+        return 1.0 - passing;
+    }
+
+    private double blockRatioOf(ItemStack piece, ArmorSlot slot, double weaponPenetration) {
+        if (piece == null || piece.getType().isAir()) return 0.0;
+
+        ArmorTemplate template = findTemplate(piece);
+
+        if (template != null) {
+            if (template.getSlot() != slot) return 0.0;
+            if (weaponPenetration >= template.getPenetrationThreshold()) return 0.0;
+            return template.getBlockRatio();
+        }
+
+        if (piece.getType() != netheriteOf(slot)) return 0.0;
+        if (weaponPenetration >= netheritePenetrationThreshold) return 0.0;
+
+        return netheriteBlockRatio;
+    }
+
+    private ItemStack pieceOf(EntityEquipment equipment, ArmorSlot slot) {
+        return switch (slot) {
+            case HELMET -> equipment.getHelmet();
+            case CHESTPLATE -> equipment.getChestplate();
+            case LEGGINGS -> equipment.getLeggings();
+            case FEET -> equipment.getBoots();
+        };
+    }
+
+    private Material netheriteOf(ArmorSlot slot) {
+        return switch (slot) {
+            case HELMET -> Material.NETHERITE_HELMET;
+            case CHESTPLATE -> Material.NETHERITE_CHESTPLATE;
+            case LEGGINGS -> Material.NETHERITE_LEGGINGS;
+            case FEET -> Material.NETHERITE_BOOTS;
+        };
+    }
+
+    private ArmorTemplate findTemplate(ItemStack piece) {
+        CustomStack custom = CustomStack.byItemStack(piece);
+        if (custom == null) return null;
+
+        ArmorTemplate template = registry.get(custom.getId());
+        return template != null && template.isEnabled() ? template : null;
+    }
+}

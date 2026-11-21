@@ -1,0 +1,155 @@
+package me.model.arsenalWorkshop.workshop.listener;
+
+import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
+import me.model.arsenalWorkshop.workshop.data.*;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiSlots;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopMainGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopSkinGuiHolder;
+import me.model.arsenalWorkshop.workshop.service.WorkshopCraftingService;
+import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
+import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+
+import java.util.Objects;
+
+public final class WorkshopGuiListener implements Listener {
+    private final WorkshopGuiService guiService;
+    private final WorkshopCraftingService craftingService;
+
+    public WorkshopGuiListener(WorkshopGuiService guiService, WorkshopCraftingService craftingService) {
+        this.guiService = Objects.requireNonNull(guiService, "guiService");
+        this.craftingService = Objects.requireNonNull(craftingService, "craftingService");
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        Inventory topInventory = event.getView().getTopInventory();
+        InventoryHolder holder = topInventory.getHolder();
+
+        if (!isWorkshopGui(holder)) return;
+
+        event.setCancelled(true);
+
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        int rawSlot = event.getRawSlot();
+
+        if (rawSlot < 0 || rawSlot >= topInventory.getSize()) return;
+
+        if (holder instanceof WorkshopMainGuiHolder mainHolder) {
+            handleMainClick(player, mainHolder, rawSlot);
+            return;
+        }
+
+        if (holder instanceof WorkshopCategoryGuiHolder categoryHolder) {
+            handleCategoryClick(player, categoryHolder, rawSlot);
+            return;
+        }
+
+        if (holder instanceof WorkshopSkinGuiHolder skinHolder) {
+            handleSkinClick(player, skinHolder, rawSlot);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
+
+        if (!isWorkshopGui(holder)) return;
+
+        event.setCancelled(true);
+    }
+
+    private void handleMainClick(Player player, WorkshopMainGuiHolder holder, int slot) {
+        WorkshopCategory category = holder.getCategory(slot);
+        if (category == null) return;
+        guiService.openCategory(player, category, 0);
+    }
+
+    private void handleCategoryClick(Player player, WorkshopCategoryGuiHolder holder, int slot) {
+        if (slot == WorkshopGuiSlots.BACK) {
+            guiService.openMain(player);
+            return;
+        }
+
+        if (slot == WorkshopGuiSlots.PREVIOUS_PAGE) {
+            if (holder.getPage() > 0) {
+                guiService.openCategory(player, holder.getCategory(), holder.getPage() - 1);
+            }
+
+            return;
+        }
+
+        if (slot == WorkshopGuiSlots.NEXT_PAGE) {
+            guiService.openCategory(player, holder.getCategory(), holder.getPage() + 1);
+            return;
+        }
+
+        WorkshopRecipeTemplate recipe = holder.getRecipe(slot);
+        if (recipe == null) return;
+        WorkshopRecipeOutput output = recipe.getOutput();
+
+        if (output.type() == WorkshopOutputType.WEAPON) {
+            guiService.openSkinSelection(player, holder.getCategory(), recipe, holder.getPage(), 0);
+            return;
+        }
+
+        CraftResult result = craftingService.craft(player, recipe);
+        sendCraftResult(player, result);
+    }
+
+    private void handleSkinClick(Player player, WorkshopSkinGuiHolder holder, int slot) {
+        if (slot == WorkshopGuiSlots.BACK) {
+            guiService.openCategory(player, holder.getCategory(), holder.getCategoryPage());
+            return;
+        }
+
+        if (slot == WorkshopGuiSlots.PREVIOUS_PAGE) {
+            if (holder.getPage() > 0) {
+                guiService.openSkinSelection(player, holder.getCategory(), holder.getRecipe(), holder.getCategoryPage(), holder.getPage() - 1);
+            }
+
+            return;
+        }
+
+        if (slot == WorkshopGuiSlots.NEXT_PAGE) {
+            guiService.openSkinSelection(player, holder.getCategory(), holder.getRecipe(), holder.getCategoryPage(), holder.getPage() + 1);
+            return;
+        }
+
+        WeaponItemMapping mapping = holder.getSkin(slot);
+        if (mapping == null) return;
+        CraftResult result = craftingService.craftWeapon(player, holder.getRecipe(), mapping.getId());
+        sendCraftResult(player, result);
+    }
+
+    private void sendCraftResult(Player player, CraftResult result) {
+        switch (result) {
+            case SUCCESS -> player.sendMessage(color("&aItem crafted successfully."));
+            case INSUFFICIENT_INGREDIENTS -> player.sendMessage(color("&cYou do not have enough ingredients."));
+            case INVENTORY_FULL -> player.sendMessage(color("&cYour inventory does not have enough space."));
+            case SKIN_NOT_OWNED -> player.sendMessage(color("&cYou have not unlocked this weapon skin."));
+            case SKIN_NOT_FOUND -> player.sendMessage(color("&cThis weapon skin no longer exists."));
+            case SKIN_NOT_FOR_WEAPON -> player.sendMessage(color("&cThis skin does not belong to this weapon."));
+            case SKIN_DATA_NOT_LOADED -> player.sendMessage(color("&cYour weapon skin data is still loading."));
+            case RECIPE_DISABLED -> player.sendMessage(color("&cThis recipe is disabled."));
+            case WRONG_OUTPUT_TYPE -> player.sendMessage(color("&cThis recipe has an invalid output type."));
+            case INVALID_OUTPUT -> player.sendMessage(color("&cThe recipe output could not be created."));
+        }
+    }
+
+    private boolean isWorkshopGui(InventoryHolder holder) {
+        return holder instanceof WorkshopMainGuiHolder || holder instanceof WorkshopCategoryGuiHolder || holder instanceof WorkshopSkinGuiHolder;
+    }
+
+    private String color(String text) {
+        return ChatColor.translateAlternateColorCodes('&', text);
+    }
+}

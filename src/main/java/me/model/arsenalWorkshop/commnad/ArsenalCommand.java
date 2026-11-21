@@ -1,0 +1,291 @@
+package me.model.arsenalWorkshop.commnad;
+
+import me.model.arsenalWorkshop.ArsenalWorkshop;
+import me.model.arsenalWorkshop.airsupport.AirSupportCommand;
+import me.model.arsenalWorkshop.explosive.data.ExplosiveTemplate;
+import me.model.arsenalWorkshop.item.ExplosiveItemFactory;
+import me.model.arsenalWorkshop.item.MagazineItemFactory;
+import me.model.arsenalWorkshop.item.WeaponItemFactory;
+import me.model.arsenalWorkshop.magazine.MagazineTemplate;
+import me.model.arsenalWorkshop.player.skin.PlayerSkinService;
+import me.model.arsenalWorkshop.registry.ExplosiveRegistry;
+import me.model.arsenalWorkshop.registry.MagazineRegistry;
+import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
+import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
+import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.*;
+import java.util.logging.Level;
+
+
+public final class ArsenalCommand implements CommandExecutor, TabCompleter {
+
+    private static final String SUBCOMMAND_GIVE = "give";
+    private static final String SUBCOMMAND_SKIN = "skin";
+    private static final String SUBCOMMAND_WORKSHOP = "workshop";
+    private static final String SUBCOMMAND_AIRSUPPORT = "airsupport";
+
+    private static final String SKIN_ADD = "add";
+
+    private static final String TYPE_WEAPON = "weapon";
+    private static final String TYPE_MAGAZINE = "magazine";
+    private static final String TYPE_EXPLOSIVE = "explosive";
+
+    private final ArsenalWorkshop plugin;
+
+    private final WeaponItemFactory weaponItemFactory;
+    private final WeaponItemRegistry weaponItemRegistry;
+
+    private final MagazineItemFactory magazineItemFactory;
+    private final MagazineRegistry magazineRegistry;
+
+    private final ExplosiveItemFactory explosiveItemFactory;
+    private final ExplosiveRegistry explosiveRegistry;
+
+    private final PlayerSkinService playerSkinService;
+    private final WorkshopGuiService workshopGuiService;
+    private final AirSupportCommand airSupportCommand;
+
+    public ArsenalCommand(
+            ArsenalWorkshop plugin,
+            WeaponItemFactory weaponItemFactory,
+            WeaponItemRegistry weaponItemRegistry,
+            MagazineItemFactory magazineItemFactory,
+            MagazineRegistry magazineRegistry,
+            ExplosiveItemFactory explosiveItemFactory,
+            ExplosiveRegistry explosiveRegistry,
+            PlayerSkinService playerSkinService,
+            WorkshopGuiService workshopGuiService,
+            AirSupportCommand airSupportCommand
+    ) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.weaponItemFactory = Objects.requireNonNull(weaponItemFactory, "weaponItemFactory");
+        this.weaponItemRegistry = Objects.requireNonNull(weaponItemRegistry, "weaponItemRegistry");
+        this.magazineItemFactory = Objects.requireNonNull(magazineItemFactory, "magazineItemFactory");
+        this.magazineRegistry = Objects.requireNonNull(magazineRegistry, "magazineRegistry");
+        this.explosiveItemFactory = Objects.requireNonNull(explosiveItemFactory, "explosiveItemFactory");
+        this.explosiveRegistry = Objects.requireNonNull(explosiveRegistry, "explosiveRegistry");
+        this.playerSkinService = Objects.requireNonNull(playerSkinService, "playerSkinService");
+        this.workshopGuiService = Objects.requireNonNull(workshopGuiService, "workshopGuiService");
+        this.airSupportCommand = Objects.requireNonNull(airSupportCommand, "airSupportCommand");
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Only players can use this command.");
+            return true;
+        }
+
+        if (args.length == 0) {
+            sendUsage(player);
+            return true;
+        }
+
+        String subCommand = args[0].toLowerCase(Locale.ROOT);
+
+        switch (subCommand) {
+            case SUBCOMMAND_GIVE -> handleGive(player, args);
+            case SUBCOMMAND_SKIN -> handleSkin(player, args);
+            case SUBCOMMAND_WORKSHOP -> handleWorkshop(player, args);
+            case SUBCOMMAND_AIRSUPPORT -> airSupportCommand.handle(player, Arrays.copyOfRange(args, 1, args.length));
+            default -> sendUsage(player);
+        }
+
+        return true;
+    }
+
+    private void handleWorkshop(Player player, String[] args) {
+        if (args.length != 1) {
+            player.sendMessage("Usage: /arsenal workshop");
+            return;
+        }
+
+        workshopGuiService.openMain(player);
+    }
+
+    private void handleGive(Player player, String[] args) {
+        if (args.length != 3) {
+            player.sendMessage("Usage: /arsenal give <weapon|magazine|explosive> <id>");
+            return;
+        }
+
+        String type = args[1].toLowerCase(Locale.ROOT);
+        String id = args[2];
+
+        switch (type) {
+            case TYPE_WEAPON -> giveWeapon(player, id);
+            case TYPE_MAGAZINE -> giveMagazine(player, id);
+            case TYPE_EXPLOSIVE -> giveExplosive(player, id);
+            default -> player.sendMessage("Unknown item type: " + type);
+        }
+    }
+
+    private void handleSkin(Player player, String[] args) {
+        if (args.length < 2) {
+            player.sendMessage("Usage: /arsenal skin add <player> <item_id>");
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+
+        switch (action) {
+            case SKIN_ADD -> addSkin(player, args);
+            default -> player.sendMessage("Unknown skin action: " + action);
+        }
+    }
+
+    private void addSkin(Player sender, String[] args) {
+        if (args.length != 4) {
+            sender.sendMessage("Usage: /arsenal skin add <player> <item_id>");
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[2]);
+
+        if (target == null) {
+            sender.sendMessage("Player is not online: " + args[2]);
+            return;
+        }
+
+        String itemId = args[3];
+        WeaponItemMapping mapping = weaponItemRegistry.get(itemId);
+
+        if (mapping == null) {
+            sender.sendMessage("Unknown weapon skin: " + itemId);
+            return;
+        }
+
+        if (mapping.isDefaultSkin()) {
+            sender.sendMessage("Default skins do not need to be unlocked.");
+            return;
+        }
+
+        UUID targetId = target.getUniqueId();
+
+        if (!playerSkinService.isLoaded(targetId)) {
+            sender.sendMessage("Skin data is not loaded for player: " + target.getName());
+            return;
+        }
+
+        playerSkinService.unlockSkin(targetId, itemId).whenComplete((result, throwable) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (throwable != null) {
+                plugin.getLogger().log(Level.SEVERE, "Failed to add skin " + itemId + " to player " + targetId, throwable);
+                sender.sendMessage("Failed to add skin because of a database error.");
+                return;
+            }
+
+            switch (result) {
+                case SUCCESS -> {
+                    sender.sendMessage("Added skin " + itemId + " to " + target.getName() + ".");
+                    target.sendMessage("You unlocked weapon skin: " + itemId);
+                }
+
+                case ALREADY_OWNED -> sender.sendMessage(target.getName() + " already owns skin " + itemId + ".");
+                case NOT_LOADED -> sender.sendMessage("Skin data is not loaded for " + target.getName() + ".");
+                case DATABASE_DISABLED -> sender.sendMessage("Database is disabled.");
+                default -> sender.sendMessage("Unable to add skin. Result: " + result);
+            }
+        }));
+    }
+
+    private void giveWeapon(Player player, String itemId) {
+        if (!weaponItemRegistry.contains(itemId)) {
+            player.sendMessage("Unknown weapon item: " + itemId);
+            return;
+        }
+
+        try {
+            ItemStack item = weaponItemFactory.create(itemId);
+            giveItem(player, item);
+            player.sendMessage("Weapon created: " + itemId);
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage("Failed to create weapon: " + exception.getMessage());
+        }
+    }
+
+    private void giveMagazine(Player player, String magazineId) {
+        if (!magazineRegistry.contains(magazineId)) {
+            player.sendMessage("Unknown magazine: " + magazineId);
+            return;
+        }
+
+        try {
+            ItemStack item = magazineItemFactory.create(magazineId);
+            giveItem(player, item);
+            player.sendMessage("Magazine created: " + magazineId);
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage("Failed to create magazine: " + exception.getMessage());
+        }
+    }
+
+    private void giveExplosive(Player player, String explosiveId) {
+        if (!explosiveRegistry.contains(explosiveId)) {
+            player.sendMessage("Unknown explosive: " + explosiveId);
+            return;
+        }
+
+        try {
+            ItemStack item = explosiveItemFactory.create(explosiveId);
+            giveItem(player, item);
+            player.sendMessage("Explosive created: " + explosiveId);
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage("Failed to create explosive: " + exception.getMessage());
+        }
+    }
+
+    private void giveItem(Player player, ItemStack item) {
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
+        if (!leftovers.isEmpty()) leftovers.values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+    }
+
+    private void sendUsage(Player player) {
+        player.sendMessage("Usage:");
+        player.sendMessage("/arsenal give <weapon|magazine|explosive> <id>");
+        player.sendMessage("/arsenal skin add <player> <item_id>");
+        player.sendMessage("/arsenal workshop");
+        AirSupportCommand.sendUsage(player);
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length >= 2 && args[0].equalsIgnoreCase(SUBCOMMAND_AIRSUPPORT)) {
+            return sender.hasPermission(AirSupportCommand.PERMISSION_ADMIN) ? airSupportCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length)) : List.of();
+        }
+
+        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT), args[0]);
+
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase(SUBCOMMAND_GIVE)) return filter(List.of(TYPE_WEAPON, TYPE_MAGAZINE, TYPE_EXPLOSIVE), args[1]);
+            if (args[0].equalsIgnoreCase(SUBCOMMAND_SKIN)) return filter(List.of(SKIN_ADD), args[1]);
+        }
+
+        if (args.length == 3 && args[0].equalsIgnoreCase(SUBCOMMAND_GIVE)) {
+            if (args[1].equalsIgnoreCase(TYPE_WEAPON)) return filter(weaponItemRegistry.values().stream().map(WeaponItemMapping::getId).toList(), args[2]);
+            if (args[1].equalsIgnoreCase(TYPE_MAGAZINE)) return filter(magazineRegistry.values().stream().map(MagazineTemplate::getId).toList(), args[2]);
+            if (args[1].equalsIgnoreCase(TYPE_EXPLOSIVE)) return filter(explosiveRegistry.values().stream().map(ExplosiveTemplate::getId).toList(), args[2]);
+        }
+
+        if (args.length == 3 && args[0].equalsIgnoreCase(SUBCOMMAND_SKIN) && args[1].equalsIgnoreCase(SKIN_ADD)) {
+            return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[2]);
+        }
+
+        if (args.length == 4 && args[0].equalsIgnoreCase(SUBCOMMAND_SKIN) && args[1].equalsIgnoreCase(SKIN_ADD)) {
+            return filter(weaponItemRegistry.values().stream().filter(mapping -> !mapping.isDefaultSkin()).map(WeaponItemMapping::getId).toList(), args[3]);
+        }
+
+        return List.of();
+    }
+
+    private List<String> filter(List<String> values, String input) {
+        String lowerInput = input.toLowerCase(Locale.ROOT);
+        return values.stream().filter(value -> value.toLowerCase(Locale.ROOT).startsWith(lowerInput)).sorted().toList();
+    }
+}

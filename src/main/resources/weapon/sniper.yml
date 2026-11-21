@@ -1,0 +1,280 @@
+# ArsenalWorkshop - SNIPER weapon definitions
+# Root-level keys are unique weapon IDs.
+# Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# scope.recoil_multiplier is remaining recoil while scoped.
+# scope.overlay (optional) is an ItemsAdder font image id (namespace:id) shown full-screen while scoped,
+# for example "arsenal:sniper_scope". The image itself is not in this repo; see README/ItemsAdder setup.
+
+awp:
+  enabled: true
+  display_name: "AWP"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 45
+  projectiles: 1
+  spread: 0.22
+  range: 220.0
+  damage:
+    head: 26.0
+    body: 16.0
+    feet: 8.0
+  magazine:
+    - mag5_338lapua
+    - mag10_338lapua
+  reload:
+    type: MAGAZINE
+    duration: 3.0
+  recoil:
+    horizontal: 0.35
+    vertical: 1.65
+  penetration:
+    wall_blocks: 7
+    armor: 0.65
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.15
+    pitch: 0.85
+  scope:
+    enabled: true
+    zoom_level: 10
+    recoil_multiplier: 0.35
+    overlay: "arsenal:sniper_scope"
+
+kar98:
+  enabled: true
+  display_name: "Kar98k"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 45
+  projectiles: 1
+  spread: 0.28
+  range: 180.0
+  damage:
+    head: 22.0
+    body: 14.0
+    feet: 7.0
+  magazine:
+    - round_792x57mm
+  reload:
+    type: INDIVIDUAL
+    duration: 0.85
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.32
+    vertical: 1.45
+  penetration:
+    wall_blocks: 6
+    armor: 0.55
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.012
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.88
+  scope:
+    enabled: true
+    zoom_level: 9
+    recoil_multiplier: 0.4
+    overlay: "arsenal:sniper_scope"
+
+m107:
+  enabled: true
+  display_name: "Barrett M107"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 120
+  projectiles: 1
+  spread: 0.25
+  range: 240.0
+  damage:
+    head: 28.0
+    body: 18.0
+    feet: 9.0
+  magazine:
+    - mag10_50bmg
+  reload:
+    type: MAGAZINE
+    duration: 3.8
+  recoil:
+    horizontal: 0.44
+    vertical: 1.95
+  penetration:
+    wall_blocks: 8
+    armor: 0.76
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.009
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.25
+    pitch: 0.8
+  scope:
+    enabled: true
+    zoom_level: 10
+    recoil_multiplier: 0.4
+    overlay: "arsenal:sniper_scope"
+
+m700:
+  enabled: true
+  display_name: "Remington 700"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 45
+  projectiles: 1
+  spread: 0.2
+  range: 200.0
+  damage:
+    head: 22.0
+    body: 14.0
+    feet: 7.0
+  magazine:
+    - round_762x51mm
+  reload:
+    type: INDIVIDUAL
+    duration: 0.8
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.3
+    vertical: 1.35
+  penetration:
+    wall_blocks: 6
+    armor: 0.52
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.9
+  scope:
+    enabled: true
+    zoom_level: 10
+    recoil_multiplier: 0.35
+    overlay: "arsenal:sniper_scope"
+
+m95:
+  enabled: true
+  display_name: "Barrett M95"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 40
+  projectiles: 1
+  spread: 0.18
+  range: 240.0
+  damage:
+    head: 30.0
+    body: 19.0
+    feet: 9.0
+  magazine:
+    - mag5_50bmg
+  reload:
+    type: MAGAZINE
+    duration: 3.6
+  recoil:
+    horizontal: 0.48
+    vertical: 2.1
+  penetration:
+    wall_blocks: 8
+    armor: 0.78
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.009
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.25
+    pitch: 0.8
+  scope:
+    enabled: true
+    zoom_level: 10
+    recoil_multiplier: 0.4
+    overlay: "arsenal:sniper_scope"
+
+springfield1873:
+  enabled: true
+  display_name: "Springfield 1873"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 30
+  projectiles: 1
+  spread: 0.35
+  range: 150.0
+  damage:
+    head: 20.0
+    body: 13.0
+    feet: 6.5
+  magazine:
+    - round_45_70gov
+  reload:
+    type: INDIVIDUAL
+    duration: 1.4
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.38
+    vertical: 1.6
+  penetration:
+    wall_blocks: 5
+    armor: 0.42
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.018
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.05
+    pitch: 0.86
+  scope:
+    enabled: true
+    zoom_level: 8
+    recoil_multiplier: 0.45
+    overlay: "arsenal:sniper_scope"

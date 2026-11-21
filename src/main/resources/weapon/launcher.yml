@@ -1,0 +1,94 @@
+# ArsenalWorkshop - LAUNCHER weapon definitions
+# Root-level keys are unique weapon IDs.
+# Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# scope.recoil_multiplier is remaining recoil while scoped.
+
+m320:
+  enabled: true
+  display_name: "M320 Grenade Launcher"
+  gun_type: LAUNCHER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 20
+  projectiles: 1
+  spread: 0.65
+  range: 120.0
+  damage:
+    head: 3.0
+    body: 2.0
+    feet: 1.0
+  magazine:
+    - grenade_40x46mm
+  reload:
+    type: INDIVIDUAL
+    duration: 2.8
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.35
+    vertical: 1.1
+  penetration:
+    wall_blocks: 0
+    armor: 0.0
+    blocks: []
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.launch"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.0
+    pitch: 0.9
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.8
+
+rpg7:
+  enabled: true
+  display_name: "RPG-7"
+  gun_type: LAUNCHER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 15
+  projectiles: 1
+  spread: 0.8
+  range: 160.0
+  damage:
+    head: 4.0
+    body: 2.5
+    feet: 1.0
+  magazine:
+    - rocket_pg7
+  reload:
+    type: INDIVIDUAL
+    duration: 3.3
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.45
+    vertical: 1.45
+  penetration:
+    wall_blocks: 0
+    armor: 0.0
+    blocks: []
+  jam:
+    chance: 0.008
+  audio:
+    fire: "minecraft:entity.firework_rocket.launch"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.8
+  scope:
+    enabled: true
+    zoom_level: 5
+    recoil_multiplier: 0.75
+  # Fires a flying rocket instead of a hitscan shot; range above is the maximum flight distance.
+  rocket:
+    explosive: rocket_pg7      # explosive.yml template detonated on impact
+    speed: 1.6                 # blocks per tick
+    max_lifetime_ticks: 120
+    gravity: 0.0               # blocks per tick squared
+    trail_particle: SMOKE
+    trail_count: 2

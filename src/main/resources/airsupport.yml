@@ -1,0 +1,96 @@
+# AirSupport: Supply Drops (manual radio + automatic) and Precision Bomb (Air Strike Radio).
+#
+# REQUIRED ItemsAdder setup (not created by the plugin): define two items with the IDs used below
+# under radios.*.item, or change the IDs here to items you already have. See the plugin documentation.
+#
+# Invalid values are never replaced silently: the affected feature is disabled and the reason is logged.
+
+enabled: true
+
+# Interval of the single central AirSupport tick (1-20). Lower = smoother fall, more work.
+tick_interval_ticks: 2
+
+warning:
+  seconds: 5
+  # Placeholders: {x} {y} {z} {seconds}. Color codes use '&'.
+  messages:
+    supply_drop: "&e[Supply Drop] &fSupply drop inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f."
+    air_strike: "&c[Air Strike] &fPrecision bomb inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f. Take cover!"
+
+input:
+  # How long a player has to type X Y Z in chat after right-clicking a radio.
+  timeout_seconds: 30
+  max_coordinate: 30000000
+
+limits:
+  # Pending warnings + falling drops + landed chests + bombs tracked at once.
+  max_active_operations: 20
+
+radios:
+  supply_drop:
+    enabled: true
+    item: "arsenal:supply_drop_radio"   # ItemsAdder ID, must be created by you
+    cooldown_seconds: 300
+    definition: standard                # supply_drops.definitions.<id> dropped by this radio (needs manual: true)
+  air_strike:
+    enabled: true
+    item: "arsenal:air_strike_radio"    # ItemsAdder ID, must be created by you
+    cooldown_seconds: 300
+
+supply_drops:
+  fall:
+    height: 60        # blocks above the landing block where the chest appears (clamped to the build limit)
+    speed: 0.5        # blocks per tick
+  chest:
+    # How often a landed chest is checked for being empty/removed.
+    check_interval_seconds: 2
+  trail:
+    particle: CLOUD   # particles that need extra data (DUST, ...) are not supported
+    count: 3
+    interval_ticks: 2
+
+  auto:
+    enabled: false
+    world: world
+    interval_seconds: 1800
+    area:
+      min_x: -1000
+      max_x: 1000
+      min_z: -1000
+      max_z: 1000
+    max_attempts: 10
+
+  definitions:
+    standard:
+      enabled: true
+      manual: true     # may be dropped by the Supply Drop Radio
+      auto: true       # may be picked by the automatic drops
+      rolls:           # number of independent picks; the same entry can be picked repeatedly
+        min: 3
+        max: 5
+      # Each pick chooses one entry with equal probability. 'min'/'max' is the amount for that pick and is
+      # split into valid stacks. These are vanilla IDs for illustration: replace or extend them with your
+      # ArsenalWorkshop magazine/weapon/ammunition item IDs (ItemsAdder namespaced IDs).
+      entries:
+        - item: "minecraft:iron_ingot"
+          min: 4
+          max: 12
+        - item: "minecraft:golden_apple"
+          min: 1
+          max: 3
+        - item: "minecraft:cooked_beef"
+          min: 8
+          max: 16
+
+precision_bomb:
+  # Must be an enabled explosive defined in explosive.yml (its fuse starts when the bomb lands; its
+  # effects, damage and knockback come from that definition). Set this to your own explosive ID.
+  explosive_id: "precision_bomb"
+  spawn_height: 80          # blocks above the target Y where the bomb appears
+  initial_speed: 0.5        # initial downward speed (blocks per tick); gravity comes from the explosive's physics
+  visual:
+    material: TNT
+  trail:
+    particle: FLAME
+    count: 2
+    interval_ticks: 2

@@ -1,0 +1,22 @@
+name: ArsenalWorkshop
+version: '1.0-SNAPSHOT'
+main: me.model.arsenalWorkshop.ArsenalWorkshop
+api-version: '1.21'
+authors: [ longturtle ]
+depend:
+  - ItemsAdder
+commands:
+  arsenal:
+    description: Arsenal administration and testing command
+    usage: /arsenal
+    permission: arsenal.admin
+permissions:
+  arsenal.airsupport.supplydrop:
+    description: Use the Supply Drop Radio
+    default: true
+  arsenal.airsupport.airstrike:
+    description: Use the Air Strike Radio
+    default: true
+  arsenal.airsupport.admin:
+    description: Manage AirSupport (give radios, list, remove, reload)
+    default: op

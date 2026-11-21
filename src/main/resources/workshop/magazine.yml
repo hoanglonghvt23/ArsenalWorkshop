@@ -1,0 +1,73 @@
+category:
+  enabled: true
+  display_name: "Magazines"
+  icon: arsenal:mag30_762x39mm
+  slot: 12
+  lore:
+    - "Craft weapon magazines"
+
+recipes:
+  mag30_762x39mm:
+    enabled: true
+
+    output:
+      magazine: mag30_762x39mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  box_12gauge:
+    enabled: true
+
+    output:
+      magazine: box_12gauge
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 4
+
+  mag40_762x39mm:
+    enabled: true
+
+    output:
+      magazine: mag40_762x39mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag10_45acp:
+    enabled: true
+
+    output:
+      magazine: mag10_45acp
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:copper_ingot
+        amount: 1
+
+  mag10_30-06springfield:
+    enabled: true
+
+    output:
+      magazine: mag10_30-06springfield
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 2

@@ -1,0 +1,28 @@
+mag30_762x39mm:
+  enabled: true
+  display_name: "AK-47 30 Round Magazine"
+  ammo: 762x39mm
+  capacity: 30
+box_12gauge:
+  enabled: true
+  display_name: "Shell"
+  ammo: 12gauge
+  capacity: 30
+
+mag40_762x39mm:
+  enabled: true
+  display_name: "Mag40 7.62x39mm"
+  ammo: 762x39mm
+  capacity: 40
+
+mag10_45acp:
+  enabled: true
+  display_name: "Mag10 .45 ACP"
+  ammo: 45acp
+  capacity: 10
+
+mag10_30-06springfield:
+  enabled: true
+  display_name: "Mag10 .30-06 Springfield"
+  ammo: 30-06springfield
+  capacity: 10

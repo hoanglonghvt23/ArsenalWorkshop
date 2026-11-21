@@ -1,0 +1,485 @@
+package me.model.arsenalWorkshop.core.bootstrap;
+
+import me.model.arsenalWorkshop.ArsenalWorkshop;
+import me.model.arsenalWorkshop.airsupport.AirSupportCommand;
+import me.model.arsenalWorkshop.airsupport.AirSupportModule;
+import me.model.arsenalWorkshop.ammunition.data.AmmunitionItemData;
+import me.model.arsenalWorkshop.armor.processor.ArmorProcessor;
+import me.model.arsenalWorkshop.item.ArmorTooltipBuilder;
+import me.model.arsenalWorkshop.armor.type.ArmorSlot;
+import me.model.arsenalWorkshop.commnad.ArsenalCommand;
+import me.model.arsenalWorkshop.config.ConfigManager;
+import me.model.arsenalWorkshop.config.loader.ConfigException;
+import me.model.arsenalWorkshop.config.loader.ConfigLoader;
+import me.model.arsenalWorkshop.config.loader.ConfigRegistry;
+import me.model.arsenalWorkshop.config.model.*;
+import me.model.arsenalWorkshop.core.command.CommandManager;
+import me.model.arsenalWorkshop.core.event.EventManager;
+
+import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
+import me.model.arsenalWorkshop.core.scheduler.WeaponScheduler;
+import me.model.arsenalWorkshop.core.service.ServiceContainer;
+import me.model.arsenalWorkshop.database.connection.DatabaseManager;
+import me.model.arsenalWorkshop.database.connection.DatabaseSettings;
+import me.model.arsenalWorkshop.database.provider.DatabaseProvider;
+import me.model.arsenalWorkshop.database.provider.MySqlDatabaseProvider;
+import me.model.arsenalWorkshop.database.provider.SqliteDatabaseProvider;
+import me.model.arsenalWorkshop.database.repository.PlayerSkinRepository;
+import me.model.arsenalWorkshop.database.schema.DatabaseSchema;
+import me.model.arsenalWorkshop.database.schema.MySqlDatabaseSchema;
+import me.model.arsenalWorkshop.database.schema.SqliteDatabaseSchema;
+import me.model.arsenalWorkshop.explosive.ActiveExplosiveRegistry;
+import me.model.arsenalWorkshop.explosive.ActivePersistentEffectRegistry;
+import me.model.arsenalWorkshop.explosive.ExplosiveEffectDispatcher;
+import me.model.arsenalWorkshop.explosive.ExplosiveScheduler;
+import me.model.arsenalWorkshop.explosive.data.ExplosiveItemData;
+import me.model.arsenalWorkshop.explosive.listener.ExplosiveListener;
+import me.model.arsenalWorkshop.explosive.processor.*;
+import me.model.arsenalWorkshop.explosive.service.ExplosiveService;
+import me.model.arsenalWorkshop.item.*;
+import me.model.arsenalWorkshop.magazine.MagazineHudService;
+import me.model.arsenalWorkshop.magazine.MagazineItemData;
+import me.model.arsenalWorkshop.player.listener.PlayerSkinListener;
+import me.model.arsenalWorkshop.player.skin.PlayerSkinCache;
+import me.model.arsenalWorkshop.player.skin.PlayerSkinService;
+import me.model.arsenalWorkshop.registry.*;
+import me.model.arsenalWorkshop.template.factory.*;
+import me.model.arsenalWorkshop.template.loader.*;
+import me.model.arsenalWorkshop.weapon.service.*;
+import me.model.arsenalWorkshop.weapon.WeaponRuntimeManager;
+import me.model.arsenalWorkshop.weapon.data.WeaponItemData;
+import me.model.arsenalWorkshop.weapon.listener.WeaponDeathListener;
+import me.model.arsenalWorkshop.weapon.listener.WeaponEquipmentListener;
+import me.model.arsenalWorkshop.weapon.listener.WeaponInteractionListener;
+import me.model.arsenalWorkshop.weapon.processor.*;
+import me.model.arsenalWorkshop.weapon.template.RocketTemplate;
+import me.model.arsenalWorkshop.workshop.crafting.WorkshopInventoryService;
+import me.model.arsenalWorkshop.workshop.listener.WorkshopGuiListener;
+import me.model.arsenalWorkshop.workshop.listener.WorkshopInteractionListener;
+import me.model.arsenalWorkshop.workshop.service.WorkshopCraftingService;
+import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
+import me.model.arsenalWorkshop.workshop.service.WorkshopWeaponSkinService;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.logging.Level;
+
+public final class Bootstrap {
+    private final ArsenalWorkshop plugin;
+
+    private final ServiceContainer services;
+    private final SchedulerManager schedulerManager;
+    private final EventManager eventManager;
+    private final CommandManager commandManager;
+
+    private WeaponScheduler weaponScheduler;
+    private ExplosiveScheduler explosiveScheduler;
+    private WeaponTriggerService weaponTriggerService;
+    private RocketService rocketService;
+    private FlameService flameService;
+    private AirSupportModule airSupportModule;
+
+    private DatabaseManager databaseManager;
+    private volatile boolean active;
+    private PlayerSkinService playerSkinService;
+
+    public Bootstrap(ArsenalWorkshop plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.services = new ServiceContainer();
+        this.schedulerManager = new SchedulerManager(plugin);
+        this.eventManager = new EventManager(plugin);
+        this.commandManager = new CommandManager(plugin);
+    }
+
+    public void enable() {
+        active = true;
+
+        plugin.getLogger().info("========================================");
+        plugin.getLogger().info("Starting ArsenalWorkshop...");
+        plugin.getLogger().info("Paper Version : " + plugin.getServer().getVersion());
+        plugin.getLogger().info("Plugin Version: " + plugin.getPluginMeta().getVersion());
+
+        services.registerService(SchedulerManager.class, schedulerManager);
+        services.registerService(EventManager.class, eventManager);
+        services.registerService(CommandManager.class, commandManager);
+
+        ConfigLoader configLoader = new ConfigLoader(plugin);
+        ConfigRegistry configRegistry = new ConfigRegistry();
+        ConfigManager configManager = new ConfigManager(configRegistry);
+
+        configManager.register(new MainConfig(configLoader));
+        configManager.register(new WeaponConfig(configLoader));
+        configManager.register(new MagazineConfig(configLoader));
+        configManager.register(new ArmorConfig(configLoader));
+        configManager.register(new ExplosiveConfig(configLoader));
+        configManager.register(new WorkshopConfig(configLoader));
+        configManager.register(new ItemConfig(configLoader));
+        configManager.register(new AirSupportConfig(configLoader));
+
+        configManager.loadAll();
+
+        services.registerService(ConfigManager.class, configManager);
+
+        initializeDatabase(configManager);
+    }
+
+    public void disable() {
+        active = false;
+
+        if (weaponScheduler != null) weaponScheduler.stop();
+        if (weaponTriggerService != null) weaponTriggerService.clear();
+        if (rocketService != null) rocketService.clear();
+        if (flameService != null) flameService.clear();
+        if (playerSkinService != null) playerSkinService.clear();
+        if (databaseManager != null) databaseManager.close();
+        if (airSupportModule != null) airSupportModule.stop();
+        if (explosiveScheduler != null) explosiveScheduler.stop();
+    }
+
+    private void initializeDatabase(ConfigManager configManager) {
+        MainConfig mainConfig = configManager.get(MainConfig.class);
+        DatabaseSettings settings = mainConfig.getDatabaseSettings(plugin.getDataFolder().toPath());
+
+        DatabaseProvider provider = switch (settings.type()) {
+            case MYSQL -> new MySqlDatabaseProvider();
+            case SQLITE -> new SqliteDatabaseProvider();
+        };
+
+        DatabaseSchema schema = switch (settings.type()) {
+            case MYSQL -> new MySqlDatabaseSchema();
+            case SQLITE -> new SqliteDatabaseSchema();
+        };
+
+        databaseManager = new DatabaseManager(settings, provider, schema);
+
+        services.registerService(DatabaseManager.class, databaseManager);
+
+        if (!settings.enabled()) {
+            plugin.getLogger().warning("Database is disabled.");
+            enableGameplay(configManager);
+            return;
+        }
+
+        plugin.getLogger().info("Initializing " + settings.type() + " database...");
+
+        databaseManager.initialize().whenComplete((ignored, throwable) -> {
+            if (!active) return;
+
+            if (throwable != null) {
+                plugin.getLogger().log(Level.SEVERE, "Failed to initialize database.", throwable);
+                Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getPluginManager().disablePlugin(plugin));
+                return;
+            }
+
+            plugin.getLogger().info(settings.type() + " database initialized successfully.");
+
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!active) return;
+                enableGameplay(configManager);
+            });
+        });
+    }
+
+    private void validateRocketExplosives(WeaponRegistry weaponRegistry, ExplosiveRegistry explosiveRegistry) {
+        weaponRegistry.values().forEach(weapon -> {
+            RocketTemplate rocket = weapon.getRocket();
+            if (rocket == null) return;
+            if (explosiveRegistry.contains(rocket.explosiveId())) return;
+
+            throw new ConfigException("Weapon '" + weapon.getId() + "' references unknown explosive '" + rocket.explosiveId() + "' in rocket.explosive");
+        });
+    }
+
+    private void enableGameplay(ConfigManager configManager) {
+        //Player Skin
+        PlayerSkinRepository playerSkinRepository = new PlayerSkinRepository(databaseManager);
+        PlayerSkinCache playerSkinCache = new PlayerSkinCache();
+        playerSkinService = new PlayerSkinService(playerSkinRepository, playerSkinCache);
+
+        services.registerService(PlayerSkinRepository.class, playerSkinRepository);
+        services.registerService(PlayerSkinCache.class, playerSkinCache);
+        services.registerService(PlayerSkinService.class, playerSkinService);
+
+        eventManager.registerListener(new PlayerSkinListener(plugin, playerSkinService));
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID playerId = player.getUniqueId();
+
+            playerSkinService.load(playerId).exceptionally(throwable -> {
+                plugin.getLogger().log(Level.SEVERE, "Failed to load weapon skins for player " + playerId, throwable);
+                return null;
+            });
+        }
+
+        //Magazine
+        MagazineRegistry magazineRegistry = new MagazineRegistry();
+        MagazineTemplateFactory magazineTemplateFactory = new MagazineTemplateFactory();
+        MagazineConfig magazineConfig = configManager.get(MagazineConfig.class);
+        MagazineTemplateLoader magazineTemplateLoader = new MagazineTemplateLoader(magazineConfig.getConfiguration(), magazineRegistry, magazineTemplateFactory);
+        magazineTemplateLoader.load();
+
+        MagazineItemData magazineItemData = new MagazineItemData(plugin, magazineRegistry);
+
+        services.registerService(MagazineRegistry.class, magazineRegistry);
+        services.registerService(MagazineItemData.class, magazineItemData);
+
+        //Magazine Item
+        MagazineItemFactory magazineItemFactory = new MagazineItemFactory(magazineRegistry, magazineItemData);
+        services.registerService(MagazineItemFactory.class, magazineItemFactory);
+
+        // Action bar "current / capacity" while a magazine is held
+        services.registerService(MagazineHudService.class, new MagazineHudService(magazineItemData, magazineRegistry, schedulerManager));
+
+        //Explosive
+        ExplosiveRegistry explosiveRegistry = new ExplosiveRegistry();
+        ExplosiveTemplateFactory explosiveTemplateFactory = new ExplosiveTemplateFactory();
+        ExplosiveConfig explosiveConfig = configManager.get(ExplosiveConfig.class);
+        ExplosiveTemplateLoader explosiveTemplateLoader = new ExplosiveTemplateLoader(explosiveConfig.getConfiguration(), explosiveRegistry, explosiveTemplateFactory);
+        explosiveTemplateLoader.load();
+
+        ExplosiveItemData explosiveItemData = new ExplosiveItemData(plugin, explosiveRegistry);
+        ExplosiveItemFactory explosiveItemFactory = new ExplosiveItemFactory(explosiveRegistry, explosiveItemData);
+
+        ActiveExplosiveRegistry activeExplosiveRegistry = new ActiveExplosiveRegistry();
+        ActivePersistentEffectRegistry persistentEffectRegistry = new ActivePersistentEffectRegistry();
+
+        ExplosiveEffectDispatcher explosiveEffectDispatcher = new ExplosiveEffectDispatcher(List.of(
+                new DamageEffectProcessor(),
+                new KnockbackEffectProcessor(),
+                new PotionExplosiveEffectProcessor(),
+                new FlashEffectProcessor(),
+                new FireEffectProcessor(),
+                new SmokeEffectProcessor(),
+                new ParticleExplosiveEffectProcessor(),
+                new AudioExplosiveEffectProcessor(),
+                new TerrainEffectProcessor()
+        ));
+
+        ExplosiveThrowProcessor explosiveThrowProcessor = new ExplosiveThrowProcessor();
+        ExplosivePhysicsProcessor explosivePhysicsProcessor = new ExplosivePhysicsProcessor(plugin.getServer());
+        ExplosiveDetonationProcessor explosiveDetonationProcessor = new ExplosiveDetonationProcessor(plugin.getServer(), explosiveEffectDispatcher, persistentEffectRegistry);
+        ExplosiveService explosiveService = new ExplosiveService(
+                explosiveRegistry,
+                explosiveItemData,
+                explosiveThrowProcessor,
+                activeExplosiveRegistry,
+                100
+        );
+        explosiveScheduler = new ExplosiveScheduler(
+                plugin.getServer(),
+                schedulerManager,
+                activeExplosiveRegistry,
+                persistentEffectRegistry,
+                explosivePhysicsProcessor,
+                explosiveDetonationProcessor,
+                1
+        );
+
+        services.registerService(ExplosiveRegistry.class, explosiveRegistry);
+        services.registerService(ExplosiveItemData.class, explosiveItemData);
+        services.registerService(ExplosiveItemFactory.class, explosiveItemFactory);
+        services.registerService(ActiveExplosiveRegistry.class, activeExplosiveRegistry);
+        services.registerService(ActivePersistentEffectRegistry.class, persistentEffectRegistry);
+        services.registerService(ExplosiveService.class, explosiveService);
+        services.registerService(ExplosiveScheduler.class, explosiveScheduler);
+        eventManager.registerListener(new ExplosiveListener(explosiveItemData, explosiveService));
+        explosiveScheduler.start();
+
+        //Weapon
+        WeaponRegistry weaponRegistry = new WeaponRegistry();
+        WeaponTemplateFactory weaponTemplateFactory = new WeaponTemplateFactory();
+        WeaponConfig weaponConfig = configManager.get(WeaponConfig.class);
+        WeaponTemplateLoader weaponTemplateLoader = new WeaponTemplateLoader(weaponConfig.getConfigurations(), weaponRegistry, weaponTemplateFactory);
+        weaponTemplateLoader.load();
+
+        WeaponRuntimeManager runtimeManager = new WeaponRuntimeManager();
+        WeaponItemData weaponItemData = new WeaponItemData(plugin);
+        WeaponEquipmentService weaponEquipmentService = new WeaponEquipmentService(runtimeManager, weaponRegistry, weaponItemData);
+        WeaponHudService weaponHudService = new WeaponHudService(runtimeManager, schedulerManager);
+
+        SpreadProcessor spreadProcessor = new SpreadProcessor();
+        HitLocationProcessor hitLocationProcessor = new HitLocationProcessor();
+        //Armor
+        ArmorRegistry armorRegistry = new ArmorRegistry();
+        ArmorConfig armorConfig = configManager.get(ArmorConfig.class);
+        armorRegistry.clear();
+        for (ArmorSlot slot : ArmorSlot.values()) {
+            new ArmorTemplateLoader(armorConfig.getConfiguration(slot), armorRegistry, new ArmorTemplateFactory(slot)).load();
+        }
+
+        MainConfig mainConfig = configManager.get(MainConfig.class);
+        ArmorProcessor armorProcessor = new ArmorProcessor(armorRegistry, mainConfig.getNetheriteBlockRatio(), mainConfig.getNetheritePenetrationThreshold());
+        services.registerService(ArmorRegistry.class, armorRegistry);
+
+        GunHitTracker gunHitTracker = new GunHitTracker();
+        DamageProcessor damageProcessor = new DamageProcessor(
+                hitLocationProcessor,
+                gunHitTracker,
+                armorProcessor
+        );
+        PenetrationProcessor penetrationProcessor = new PenetrationProcessor();
+        RecoilProcessor recoilProcessor = new RecoilProcessor();
+        ProjectileVisualProcessor projectileVisualProcessor = new ProjectileVisualProcessor();
+        WeaponAudioProcessor audioProcessor = new WeaponAudioProcessor();
+        BlockImpactProcessor blockImpactProcessor = new BlockImpactProcessor();
+
+        validateRocketExplosives(weaponRegistry, explosiveRegistry);
+
+        rocketService = new RocketService(plugin.getServer(), schedulerManager, new RocketProcessor(), explosiveRegistry, explosiveDetonationProcessor);
+        flameService = new FlameService(plugin.getServer(), schedulerManager, runtimeManager, spreadProcessor, new FlameProcessor());
+
+        WeaponFireProcessor fireProcessor = new WeaponFireProcessor(
+                spreadProcessor,
+                damageProcessor,
+                penetrationProcessor,
+                recoilProcessor,
+                projectileVisualProcessor,
+                blockImpactProcessor,
+                rocketService,
+                flameService,
+                weaponItemData
+        );
+
+        WeaponService weaponService = new WeaponService(
+                runtimeManager,
+                fireProcessor,
+                weaponItemData,
+                magazineRegistry,
+                magazineItemData,
+                magazineItemFactory,
+                schedulerManager,
+                audioProcessor
+        );
+
+        WeaponScopeService weaponScopeService = new WeaponScopeService(runtimeManager);
+        weaponTriggerService = new WeaponTriggerService(runtimeManager, weaponService);
+        weaponScheduler = new WeaponScheduler(schedulerManager, weaponTriggerService);
+        weaponScheduler.start();
+
+        services.registerService(WeaponRegistry.class, weaponRegistry);
+        services.registerService(WeaponRuntimeManager.class, runtimeManager);
+        services.registerService(WeaponFireProcessor.class, fireProcessor);
+        services.registerService(WeaponService.class, weaponService);
+        services.registerService(RocketService.class, rocketService);
+        services.registerService(FlameService.class, flameService);
+        services.registerService(WeaponItemData.class, weaponItemData);
+        services.registerService(WeaponEquipmentService.class, weaponEquipmentService);
+        services.registerService(WeaponHudService.class, weaponHudService);
+        services.registerService(WeaponTriggerService.class, weaponTriggerService);
+        services.registerService(WeaponScheduler.class, weaponScheduler);
+        services.registerService(WeaponScopeService.class, weaponScopeService);
+
+        eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
+        eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService));
+        eventManager.registerListener(new WeaponEquipmentListener(weaponEquipmentService, weaponService, weaponItemData, weaponHudService, schedulerManager, weaponTriggerService, weaponScopeService));
+
+        //Weapon Item
+        WeaponItemRegistry weaponItemRegistry = new WeaponItemRegistry();
+        ItemConfig itemConfig = configManager.get(ItemConfig.class);
+        WeaponItemLoader weaponItemLoader = new WeaponItemLoader(itemConfig.getConfiguration(), weaponItemRegistry);
+        weaponItemLoader.load();
+
+        weaponItemRegistry.rebuildIndexes();
+        weaponItemRegistry.validateDefaults();
+
+        WeaponItemFactory weaponItemFactory = new WeaponItemFactory(plugin, weaponItemRegistry, weaponRegistry);
+
+        services.registerService(WeaponItemRegistry.class, weaponItemRegistry);
+        services.registerService(WeaponItemFactory.class, weaponItemFactory);
+
+        //Workshop
+        ItemResolver itemResolver = new NamespacedItemResolver();
+
+        WorkshopRegistry workshopRegistry = new WorkshopRegistry();
+        WorkshopCategoryFactory workshopCategoryFactory = new WorkshopCategoryFactory();
+        WorkshopRecipeFactory workshopRecipeFactory = new WorkshopRecipeFactory();
+
+        WorkshopConfig workshopConfig = configManager.get(WorkshopConfig.class);
+
+        WorkshopRecipeLoader workshopRecipeLoader = new WorkshopRecipeLoader(
+                workshopConfig,
+                workshopRegistry,
+                workshopCategoryFactory,
+                workshopRecipeFactory,
+                weaponRegistry,
+                magazineRegistry,
+                explosiveRegistry,
+                itemResolver
+        );
+        workshopRecipeLoader.load();
+        ArmorTooltipBuilder armorTooltipBuilder = new ArmorTooltipBuilder(armorRegistry);
+        WorkshopInventoryService workshopInventoryService = new WorkshopInventoryService(itemResolver);
+        WorkshopWeaponSkinService workshopWeaponSkinService = new WorkshopWeaponSkinService(weaponItemRegistry, playerSkinService);
+        WorkshopCraftingService workshopCraftingService = new WorkshopCraftingService(
+                workshopInventoryService,
+                itemResolver,
+                weaponItemRegistry,
+                weaponItemFactory,
+                magazineItemFactory,
+                explosiveItemFactory,
+                armorTooltipBuilder,
+                playerSkinService
+        );
+
+        WorkshopGuiService workshopGuiService = new WorkshopGuiService(
+                workshopRegistry,
+                itemResolver,
+                weaponItemRegistry,
+                workshopWeaponSkinService,
+                magazineItemFactory,
+                explosiveItemFactory,
+                armorTooltipBuilder,
+                weaponRegistry
+        );
+        WorkshopGuiListener workshopGuiListener = new WorkshopGuiListener(workshopGuiService, workshopCraftingService);
+        
+        String workshopItemId = mainConfig.getWorkshopItemId();
+        WorkshopInteractionListener workshopInteractionListener = new WorkshopInteractionListener(workshopItemId, workshopGuiService);
+
+        services.registerService(ItemResolver.class, itemResolver);
+        services.registerService(WorkshopRegistry.class, workshopRegistry);
+        services.registerService(WorkshopInventoryService.class, workshopInventoryService);
+        services.registerService(WorkshopWeaponSkinService.class, workshopWeaponSkinService);
+        services.registerService(WorkshopCraftingService.class, workshopCraftingService);
+        services.registerService(WorkshopGuiService.class, workshopGuiService);
+
+        eventManager.registerListener(workshopGuiListener);
+        eventManager.registerListener(workshopInteractionListener);
+
+        //Air Support
+        airSupportModule = new AirSupportModule(
+                plugin,
+                configManager.get(AirSupportConfig.class),
+                schedulerManager,
+                eventManager,
+                itemResolver,
+                explosiveService,
+                explosiveRegistry,
+                activeExplosiveRegistry
+        );
+        services.registerService(AirSupportModule.class, airSupportModule);
+        airSupportModule.start();
+
+        //Command
+        ArsenalCommand arsenalCommand = new ArsenalCommand(
+                plugin,
+                weaponItemFactory,
+                weaponItemRegistry,
+                magazineItemFactory,
+                magazineRegistry,
+                explosiveItemFactory,
+                explosiveRegistry,
+                playerSkinService,
+                workshopGuiService,
+                new AirSupportCommand(airSupportModule)
+        );
+        commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);
+
+        plugin.getLogger().info("ArsenalWorkshop started successfully.");
+        plugin.getLogger().info("========================================");
+    }
+
+}

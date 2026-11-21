@@ -1,0 +1,247 @@
+m67:
+  enabled: true
+  display_name: "M67 Grenade"
+
+  fuse_ticks: 60
+
+  throw:
+    velocity: 1.2
+    upward_velocity: 0.15
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: true
+    bounce_multiplier: 0.45
+
+  effects:
+    # Breaks blocks like TNT. Remove this entry to keep the terrain intact.
+    #   radius                1-16 blocks
+    #   max_blast_resistance  strongest block it can break at the center (stone = 6, obsidian = 1200)
+    #   drop_chance           0-1, chance a broken block drops its item
+    - type: TERRAIN
+      radius: 3.0
+      max_blast_resistance: 6.0
+      drop_chance: 0.2
+
+    - type: DAMAGE
+      damage: 12.0
+      radius: 8.0
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 9.0
+      strength: 1.4
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 8
+      radius: 2.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.0
+      pitch: 1.0
+
+
+smoke_grenade:
+  enabled: true
+  display_name: "Smoke Grenade"
+
+  fuse_ticks: 40
+
+  throw:
+    velocity: 1.1
+    upward_velocity: 0.15
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: true
+    bounce_multiplier: 0.35
+
+  effects:
+    - type: SMOKE
+      radius: 8.0
+      height: 5.0
+      duration_seconds: 25
+      expand_seconds: 4
+      update_interval_ticks: 4
+      particle_count: 45
+      particle: LARGE_SMOKE
+
+    - type: AUDIO
+      sound: "minecraft:block.fire.extinguish"
+      volume: 0.8
+      pitch: 0.8
+
+
+molotov:
+  enabled: true
+  display_name: "Molotov Cocktail"
+
+  fuse_ticks: 40
+
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.12
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+
+  effects:
+    - type: FIRE
+      radius: 5.0
+
+    - type: PARTICLE
+      particle: FLAME
+      count: 40
+      radius: 4.0
+
+    - type: AUDIO
+      sound: "minecraft:block.glass.break"
+      volume: 1.0
+      pitch: 1.0
+
+
+flash_grenade:
+  enabled: true
+  display_name: "Flashbang"
+
+  fuse_ticks: 40
+
+  throw:
+    velocity: 1.2
+    upward_velocity: 0.15
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: true
+    bounce_multiplier: 0.4
+
+  effects:
+    - type: FLASH
+      radius: 15.0
+      duration_seconds: 5
+
+    - type: PARTICLE
+      particle: FLASH
+      count: 1
+      radius: 0.0
+      color: white
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.0
+      pitch: 1.4
+
+
+poison_grenade:
+  enabled: true
+  display_name: "Poison Grenade"
+
+  fuse_ticks: 50
+
+  throw:
+    velocity: 1.1
+    upward_velocity: 0.15
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: true
+    bounce_multiplier: 0.35
+
+  effects:
+    - type: POTION
+      effect: POISON
+      duration_seconds: 8
+      level: 2
+      radius: 6.0
+
+    - type: PARTICLE
+      particle: ENTITY_EFFECT
+      count: 25
+      radius: 3.0
+      color: green
+
+# Used by the AirSupport Precision Bomb (airsupport.yml -> precision_bomb.explosive_id).
+# fuse_ticks counts down after the bomb hits the ground; 0 = detonate on impact.
+precision_bomb:
+  enabled: true
+  display_name: "Precision Bomb"
+
+  fuse_ticks: 0
+
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+
+  effects:
+    - type: TERRAIN
+      radius: 6.0
+      max_blast_resistance: 9.0
+      drop_chance: 0.15
+
+    - type: DAMAGE
+      damage: 40.0
+      radius: 10.0
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 12.0
+      strength: 2.0
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 20
+      radius: 4.0
+
+    - type: FIRE
+      radius: 4.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.7
+
+
+# Detonated by rocket launchers (weapon "rocket.explosive"); throw/physics/fuse are unused.
+rocket_pg7:
+  enabled: true
+  display_name: "PG-7 Rocket"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 20.0
+      radius: 5.0
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 6.0
+      strength: 1.6
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 6
+      radius: 2.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.8

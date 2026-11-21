@@ -1,0 +1,14 @@
+# Build output
+target/
+
+# IDE
+.idea/
+*.iml
+
+# Compiled / logs
+*.class
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

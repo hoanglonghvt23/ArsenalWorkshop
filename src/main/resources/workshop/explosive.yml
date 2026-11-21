@@ -1,0 +1,66 @@
+category:
+  enabled: true
+  display_name: "Explosives"
+  icon: arsenal:m67
+  slot: 14
+  lore:
+    - "Craft grenades and explosives"
+
+recipes:
+  m67:
+    enabled: true
+
+    output:
+      explosive: m67
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 6
+
+  flash_grenade:
+    enabled: true
+
+    output:
+      explosive: flash_grenade
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 3
+      - item: minecraft:glowstone_dust
+        amount: 4
+
+  smoke_grenade:
+    enabled: true
+
+    output:
+      explosive: smoke_grenade
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 2
+      - item: minecraft:charcoal
+        amount: 4
+
+  molotov:
+    enabled: true
+
+    output:
+      explosive: molotov
+      amount: 1
+
+    ingredients:
+      - item: minecraft:glass_bottle
+        amount: 1
+      - item: minecraft:coal
+        amount: 3
+      - item: minecraft:paper
+        amount: 2

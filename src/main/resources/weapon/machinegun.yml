@@ -1,0 +1,183 @@
+# ArsenalWorkshop - MACHINEGUN weapon definitions
+# Root-level keys are unique weapon IDs.
+# Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# scope.recoil_multiplier is remaining recoil while scoped.
+
+fn_evolys:
+  enabled: true
+  display_name: "FN EVOLYS"
+  gun_type: MACHINEGUN
+  fire_mode: AUTO
+  fire_rate_rpm: 750
+  projectiles: 1
+  spread: 1.85
+  range: 130.0
+  damage:
+    head: 11.0
+    body: 7.5
+    feet: 3.7
+  magazine:
+    - belt100_556x45mm
+    - belt200_556x45mm
+  reload:
+    type: MAGAZINE
+    duration: 4.4
+  recoil:
+    horizontal: 0.34
+    vertical: 1.05
+  penetration:
+    wall_blocks: 5
+    armor: 0.38
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.009
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.05
+    pitch: 0.95
+  scope:
+    enabled: true
+    zoom_level: 6
+    recoil_multiplier: 0.65
+
+m249:
+  enabled: true
+  display_name: "M249 SAW"
+  gun_type: MACHINEGUN
+  fire_mode: AUTO
+  fire_rate_rpm: 800
+  projectiles: 1
+  spread: 2.0
+  range: 130.0
+  damage:
+    head: 10.8
+    body: 7.3
+    feet: 3.6
+  magazine:
+    - belt100_556x45mm
+    - belt200_556x45mm
+  reload:
+    type: MAGAZINE
+    duration: 4.8
+  recoil:
+    horizontal: 0.36
+    vertical: 1.12
+  penetration:
+    wall_blocks: 5
+    armor: 0.36
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.01
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.05
+    pitch: 0.95
+  scope:
+    enabled: true
+    zoom_level: 5
+    recoil_multiplier: 0.7
+
+minigun:
+  enabled: true
+  display_name: "M134 Minigun"
+  gun_type: MACHINEGUN
+  fire_mode: AUTO
+  fire_rate_rpm: 1200
+  projectiles: 1
+  spread: 2.6
+  range: 140.0
+  damage:
+    head: 12.5
+    body: 8.5
+    feet: 4.0
+  magazine:
+    - belt500_762x51mm
+  reload:
+    type: MAGAZINE
+    duration: 6.0
+  recoil:
+    horizontal: 0.26
+    vertical: 0.7
+  penetration:
+    wall_blocks: 5
+    armor: 0.45
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.2
+    pitch: 0.95
+  scope:
+    enabled: false
+    zoom_level: 1
+    recoil_multiplier: 1.0
+
+rpk:
+  enabled: true
+  display_name: "RPK"
+  gun_type: MACHINEGUN
+  fire_mode: AUTO
+  fire_rate_rpm: 600
+  projectiles: 1
+  spread: 1.9
+  range: 120.0
+  damage:
+    head: 11.5
+    body: 7.8
+    feet: 3.8
+  magazine:
+    - mag40_762x39mm
+    - drum75_762x39mm
+  reload:
+    type: MAGAZINE
+    duration: 3.5
+  recoil:
+    horizontal: 0.38
+    vertical: 1.18
+  penetration:
+    wall_blocks: 5
+    armor: 0.42
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.011
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.05
+    pitch: 0.95
+  scope:
+    enabled: true
+    zoom_level: 5
+    recoil_multiplier: 0.7

@@ -1,0 +1,37 @@
+database:
+  enabled: true
+  type: SQLITE
+
+  mysql:
+    host: localhost
+    port: 3306
+    database: arsenalworkshop
+    username: root
+    password: ""
+    ssl: false
+
+    pool:
+      maximum_size: 4
+      minimum_idle: 1
+      worker_threads: 2
+      connection_timeout_ms: 10000
+
+  sqlite:
+    file: database/arsenalworkshop.db
+    busy_timeout_ms: 5000
+    connection_timeout_ms: 10000
+
+workshop:
+  station:
+    item: arsenal:workshop
+
+# Bullets ignore vanilla armor entirely, except netherite pieces at the hit location.
+armor:
+  netherite:
+    block_ratio: 0.2             # fraction of bullet damage blocked
+    penetration_threshold: 0.5   # weapons with penetration.armor >= this ignore netherite too
+
+messages:
+  death:
+    # Placeholders: {victim}, {killer}, {weapon}
+    gun: "{victim} was shot by {killer} using {weapon}"

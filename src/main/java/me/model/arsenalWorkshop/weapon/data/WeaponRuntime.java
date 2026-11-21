@@ -1,0 +1,152 @@
+package me.model.arsenalWorkshop.weapon.data;
+
+import me.model.arsenalWorkshop.magazine.MagazineRuntime;
+import me.model.arsenalWorkshop.weapon.template.WeaponTemplate;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.Objects;
+
+public final class WeaponRuntime {
+    private final WeaponTemplate template;
+    private MagazineRuntime magazine;
+    private MagazineRuntime pendingMagazine;
+    private boolean reloading;
+    private long reloadStartTime;
+    private long reloadDurationMillis;
+    private boolean jammed;
+    private long lastFireTime;
+    private BukkitTask reloadTask;
+    private boolean unjamming;
+    private long unjamStartTime;
+    private long unjamDurationMillis;
+    private BukkitTask unjamTask;
+    private boolean scoped;
+    private int internalAmmo;
+
+    public WeaponRuntime(WeaponTemplate template, MagazineRuntime magazine) {
+        this.template = Objects.requireNonNull(template, "template");
+        this.magazine = magazine;
+    }
+
+    public WeaponTemplate getTemplate() {
+        return template;
+    }
+
+    public MagazineRuntime getMagazine() {
+        return magazine;
+    }
+
+    public void setMagazine(MagazineRuntime magazine) {
+        this.magazine = magazine;
+    }
+
+    public MagazineRuntime getPendingMagazine() {
+        return pendingMagazine;
+    }
+
+    public void setPendingMagazine(MagazineRuntime pendingMagazine) {
+        this.pendingMagazine = pendingMagazine;
+    }
+
+    public boolean isReloading() {
+        return reloading;
+    }
+    public long getReloadStartTime() {
+        return reloadStartTime;
+    }
+    public void setReloadStartTime(long reloadStartTime) {
+        this.reloadStartTime = reloadStartTime;
+    }
+    public long getReloadDurationMillis() {
+        return reloadDurationMillis;
+    }
+    public void setReloadDurationMillis(long reloadDurationMillis) {
+        this.reloadDurationMillis = reloadDurationMillis;
+    }
+    public boolean isJammed() {
+        return jammed;
+    }
+
+    public long getLastFireTime() {
+        return lastFireTime;
+    }
+
+    public void setReloading(boolean reloading) {
+        this.reloading = reloading;
+    }
+
+    public void setJammed(boolean jammed) {
+        this.jammed = jammed;
+    }
+
+    public void setLastFireTime(long lastFireTime) {
+        this.lastFireTime = lastFireTime;
+    }
+
+    public BukkitTask getReloadTask() {
+        return reloadTask;
+    }
+
+    public void setReloadTask(BukkitTask reloadTask) {
+        this.reloadTask = reloadTask;
+    }
+
+    public void cancelReloadTask() {
+        if (reloadTask != null) {
+            reloadTask.cancel();
+            reloadTask = null;
+        }
+    }
+
+    public boolean isUnjamming() {
+        return unjamming;
+    }
+    public void setUnjamming(boolean unjamming) {
+        this.unjamming = unjamming;
+    }
+
+    public long getUnjamStartTime() {
+        return unjamStartTime;
+    }
+    public void setUnjamStartTime(long unjamStartTime) {
+        this.unjamStartTime = unjamStartTime;
+    }
+
+    public long getUnjamDurationMillis() {
+        return unjamDurationMillis;
+    }
+    public void setUnjamDurationMillis(long unjamDurationMillis) {
+        this.unjamDurationMillis = unjamDurationMillis;
+    }
+
+    public BukkitTask getUnjamTask() {
+        return unjamTask;
+    }
+
+    public void setUnjamTask(BukkitTask unjamTask) {
+        this.unjamTask = unjamTask;
+    }
+
+    public void cancelUnjamTask() {
+        if (unjamTask != null) {
+            unjamTask.cancel();
+            unjamTask = null;
+        }
+    }
+
+    public boolean isScoped() {
+        return scoped;
+    }
+
+    public void setScoped(boolean scoped) {
+        this.scoped = scoped;
+    }
+
+    public int getInternalAmmo() {
+        return internalAmmo;
+    }
+
+    public void setInternalAmmo(int internalAmmo) {
+        this.internalAmmo = Math.max(0, internalAmmo);
+    }
+}

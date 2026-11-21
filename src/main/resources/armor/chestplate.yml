@@ -1,0 +1,13 @@
+# ArsenalWorkshop - bulletproof chestplate definitions (CHESTPLATE, protects against body hits).
+# Root-level keys are the ItemsAdder item ids of the armor items, without the namespace.
+# display_name is optional; the item name and lore come from ItemsAdder.
+#
+#   block_ratio            fraction of bullet damage blocked, 0.0 - 1.0
+#   penetration_threshold  weapon penetration.armor at or above which this armor blocks nothing (default 0.5)
+#
+# Bullets ignore vanilla armor; vanilla netherite is configured in config.yml under armor.netherite.
+# Example:
+#
+# class3_vest:
+#   block_ratio: 0.45
+#   penetration_threshold: 0.55

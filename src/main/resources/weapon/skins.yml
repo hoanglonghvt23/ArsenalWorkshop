@@ -1,0 +1,177 @@
+arsenal:ak47_default:
+  weapon: ak47
+  projectile_visual: MYCELIUM
+arsenal:ak47_ender:
+  weapon: ak47
+  projectile_visual: MYCELIUM
+arsenal:aa12_default:
+  weapon: aa12
+  projectile_visual: MYCELIUM
+arsenal:awp_default:
+  weapon: awp
+  projectile_visual: MYCELIUM
+arsenal:db_long_default:
+  weapon: db_long
+  projectile_visual: MYCELIUM
+arsenal:fn_evolys_default:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+arsenal:fn_evolys_sakura:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+arsenal:fn_evolys_sand:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+arsenal:fn_evolys_snow:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+arsenal:aa12_8r:
+  weapon: aa12
+  projectile_visual: MYCELIUM
+arsenal:aug_default:
+  weapon: aug
+  projectile_visual: MYCELIUM
+arsenal:b93r_default:
+  weapon: b93r
+  projectile_visual: MYCELIUM
+arsenal:db_short_default:
+  weapon: db_short
+  projectile_visual: MYCELIUM
+arsenal:deagle_default:
+  weapon: desert_eagle
+  projectile_visual: MYCELIUM
+arsenal:deagle_golden:
+  weapon: desert_eagle
+  projectile_visual: MYCELIUM
+arsenal:fn_evolys_green:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+arsenal:g36k_default:
+  weapon: g36k
+  projectile_visual: MYCELIUM
+arsenal:glock_17_default:
+  weapon: glock_17
+  projectile_visual: MYCELIUM
+arsenal:hk416a5_default:
+  weapon: hk416a5
+  projectile_visual: MYCELIUM
+arsenal:hk416d_default:
+  weapon: hk416d
+  projectile_visual: MYCELIUM
+arsenal:hk_g3_default:
+  weapon: hk_g3
+  projectile_visual: MYCELIUM
+arsenal:hk_mk23_default:
+  weapon: hk_mk23
+  projectile_visual: MYCELIUM
+arsenal:hk_mp5a5_default:
+  weapon: hk_mp5a5
+  projectile_visual: MYCELIUM
+arsenal:kar98_default:
+  weapon: kar98
+  projectile_visual: MYCELIUM
+arsenal:lonetrail_default:
+  weapon: lonetrail
+  projectile_visual: MYCELIUM
+arsenal:m1014_default:
+  weapon: m1014
+  projectile_visual: MYCELIUM
+arsenal:m107_default:
+  weapon: m107
+  projectile_visual: MYCELIUM
+arsenal:m16a1_default:
+  weapon: m16a1
+  projectile_visual: MYCELIUM
+arsenal:m16a4_default:
+  weapon: m16a4
+  projectile_visual: MYCELIUM
+arsenal:m1911_default:
+  weapon: m1911
+  projectile_visual: MYCELIUM
+arsenal:m249_default:
+  weapon: m249
+  projectile_visual: MYCELIUM
+arsenal:m320_default:
+  weapon: m320
+  projectile_visual: MYCELIUM
+arsenal:m4a1_default:
+  weapon: m4a1
+  projectile_visual: MYCELIUM
+arsenal:m700_default:
+  weapon: m700
+  projectile_visual: MYCELIUM
+arsenal:m870_default:
+  weapon: m870
+  projectile_visual: MYCELIUM
+arsenal:m95_default:
+  weapon: m95
+  projectile_visual: MYCELIUM
+arsenal:m9a4_default:
+  weapon: m9a4
+  projectile_visual: MYCELIUM
+arsenal:minigun_default:
+  weapon: minigun
+  projectile_visual: MYCELIUM
+arsenal:mk14_default:
+  weapon: mk14
+  projectile_visual: MYCELIUM
+arsenal:p320_default:
+  weapon: p320
+  projectile_visual: MYCELIUM
+arsenal:p90_default:
+  weapon: p90
+  projectile_visual: MYCELIUM
+arsenal:qbz_191_default:
+  weapon: qbz_191
+  projectile_visual: MYCELIUM
+arsenal:qbz_95_default:
+  weapon: qbz_95
+  projectile_visual: MYCELIUM
+arsenal:rhino357_default:
+  weapon: rhino357
+  projectile_visual: MYCELIUM
+arsenal:rpg7_default:
+  weapon: rpg7
+  projectile_visual: MYCELIUM
+arsenal:rpk_default:
+  weapon: rpk
+  projectile_visual: MYCELIUM
+arsenal:scar_h_default:
+  weapon: scar_h
+  projectile_visual: MYCELIUM
+arsenal:scar_l_default:
+  weapon: scar_l
+  projectile_visual: MYCELIUM
+arsenal:sks_tactical_default:
+  weapon: sks_tactical
+  projectile_visual: MYCELIUM
+arsenal:spas_12_default:
+  weapon: spas_12
+  projectile_visual: MYCELIUM
+arsenal:spr15hb_default:
+  weapon: spr15hb
+  projectile_visual: MYCELIUM
+arsenal:springfield1873_default:
+  weapon: springfield1873
+  projectile_visual: MYCELIUM
+arsenal:taurus500_default:
+  weapon: taurus500
+  projectile_visual: MYCELIUM
+arsenal:taurus943_default:
+  weapon: taurus943
+  projectile_visual: MYCELIUM
+arsenal:timeless50_default:
+  weapon: timeless50
+  projectile_visual: MYCELIUM
+arsenal:type_81_default:
+  weapon: type_81
+  projectile_visual: MYCELIUM
+arsenal:ump45_default:
+  weapon: ump45
+  projectile_visual: MYCELIUM
+arsenal:uzi_default:
+  weapon: uzi
+  projectile_visual: MYCELIUM
+arsenal:vector45_default:
+  weapon: vector45
+  projectile_visual: MYCELIUM
