@@ -12,6 +12,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -35,13 +36,23 @@ public final class WorkshopGuiListener implements Listener {
 
         if (!isWorkshopGui(holder)) return;
 
+        int rawSlot = event.getRawSlot();
+        boolean topClick = rawSlot >= 0 && rawSlot < topInventory.getSize();
+
+        if (!topClick) {
+            // Clicks in the player's own inventory are allowed, except ones that would push/pull items into the GUI.
+            InventoryAction action = event.getAction();
+            if (action == InventoryAction.MOVE_TO_OTHER_INVENTORY
+                    || action == InventoryAction.COLLECT_TO_CURSOR
+                    || action == InventoryAction.UNKNOWN) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
         event.setCancelled(true);
 
         if (!(event.getWhoClicked() instanceof Player player)) return;
-
-        int rawSlot = event.getRawSlot();
-
-        if (rawSlot < 0 || rawSlot >= topInventory.getSize()) return;
 
         if (holder instanceof WorkshopMainGuiHolder mainHolder) {
             handleMainClick(player, mainHolder, rawSlot);
@@ -64,7 +75,13 @@ public final class WorkshopGuiListener implements Listener {
 
         if (!isWorkshopGui(holder)) return;
 
-        event.setCancelled(true);
+        int topSize = event.getView().getTopInventory().getSize();
+        for (int rawSlot : event.getRawSlots()) {
+            if (rawSlot < topSize) {
+                event.setCancelled(true);
+                return;
+            }
+        }
     }
 
     private void handleMainClick(Player player, WorkshopMainGuiHolder holder, int slot) {
