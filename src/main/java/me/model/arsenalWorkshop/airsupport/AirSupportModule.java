@@ -6,7 +6,7 @@ import me.model.arsenalWorkshop.airsupport.gui.AirSupportGuiService;
 import me.model.arsenalWorkshop.airsupport.input.CoordinatePromptService;
 import me.model.arsenalWorkshop.airsupport.listener.AirSupportListener;
 import me.model.arsenalWorkshop.airsupport.runtime.ActiveAirSupportRegistry;
-import me.model.arsenalWorkshop.airsupport.strike.PrecisionBombProcessor;
+import me.model.arsenalWorkshop.airsupport.strike.StrikeProcessor;
 import me.model.arsenalWorkshop.airsupport.supply.SupplyChestManager;
 import me.model.arsenalWorkshop.airsupport.supply.SupplyDropProcessor;
 import me.model.arsenalWorkshop.airsupport.supply.SupplyLootService;
@@ -63,7 +63,8 @@ public final class AirSupportModule {
         SupplyLootService lootService = new SupplyLootService(itemResolver, plugin.getLogger());
         SupplyChestManager chestManager = new SupplyChestManager(plugin, active, tickets);
         SupplyDropProcessor supplyProcessor = new SupplyDropProcessor(plugin.getServer(), active, chestManager, lootService, validator, plugin.getLogger());
-        PrecisionBombProcessor bombProcessor = new PrecisionBombProcessor(plugin.getServer(), explosiveService, activeExplosiveRegistry, active, validator);
+        RestrictionChecker restrictionChecker = new RestrictionChecker();
+        StrikeProcessor strikeProcessor = new StrikeProcessor(plugin.getServer(), explosiveService, activeExplosiveRegistry, active, tickets, validator, plugin.getLogger());
 
         this.service = new AirSupportService(
                 plugin.getServer(),
@@ -73,17 +74,19 @@ public final class AirSupportModule {
                 cooldowns,
                 tickets,
                 validator,
+                restrictionChecker,
                 lootService,
                 supplyProcessor,
                 chestManager,
-                bombProcessor,
+                strikeProcessor,
                 explosiveRegistry,
+                itemResolver,
                 parsed.settings()
         );
 
         this.planner = new AutoSupplyDropPlanner(plugin.getServer(), schedulerManager, service, plugin.getLogger());
         this.scheduler = new AirSupportScheduler(schedulerManager, service, planner, prompts, cooldowns);
-        this.listener = new AirSupportListener(service, prompts, new AirSupportGuiService(), chestManager, itemResolver, schedulerManager);
+        this.listener = new AirSupportListener(service, prompts, new AirSupportGuiService(), chestManager, schedulerManager);
 
         service.applySettings(parsed);
         eventManager.registerListener(listener);

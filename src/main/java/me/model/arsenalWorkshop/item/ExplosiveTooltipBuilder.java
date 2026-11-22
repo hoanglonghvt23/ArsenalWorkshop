@@ -40,6 +40,7 @@ public final class ExplosiveTooltipBuilder {
                 case FIRE -> "Fire";
                 case SMOKE -> "Smoke";
                 case TERRAIN -> "Terrain";
+                case ZONE -> "Zone";
                 default -> null;
             };
             if (tag != null && !tags.contains(tag)) tags.add(tag);

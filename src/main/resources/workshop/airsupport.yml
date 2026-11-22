@@ -38,3 +38,23 @@ recipes:
         amount: 16
       - item: minecraft:diamond
         amount: 2
+
+  # More radios. The workshop verifies every output item at startup and refuses to load if one does not
+  # exist, so these stay commented out until you have created the ItemsAdder items (and enabled the radios
+  # in airsupport.yml). Uncomment a recipe once its item exists.
+  #
+  # carpet_bomb_radio:
+  #   enabled: true
+  #   output:
+  #     item: arsenal:carpet_bomb_radio
+  #     amount: 1
+  #   ingredients:
+  #     - item: minecraft:iron_ingot
+  #       amount: 16
+  #     - item: minecraft:gunpowder
+  #       amount: 32
+  #     - item: minecraft:diamond
+  #       amount: 4
+  #
+  # Same shape for: weapon_crate_radio, medical_crate_radio, artillery_radio, napalm_radio,
+  # cluster_bomb_radio, poison_gas_radio, healing_mist_radio.

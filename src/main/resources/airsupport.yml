@@ -1,7 +1,7 @@
-# AirSupport: Supply Drops (manual radio + automatic) and Precision Bomb (Air Strike Radio).
+# AirSupport: Supply Drops (manual radios + automatic) and Air Strikes (radios).
 #
-# REQUIRED ItemsAdder setup (not created by the plugin): define two items with the IDs used below
-# under radios.*.item, or change the IDs here to items you already have. See the plugin documentation.
+# REQUIRED ItemsAdder setup (not created by the plugin): every radio under radios.* needs an ItemsAdder item
+# with the ID given in its 'item' key. Radios you do not want yet can be left disabled or removed.
 #
 # Invalid values are never replaced silently: the affected feature is disabled and the reason is logged.
 
@@ -12,10 +12,12 @@ tick_interval_ticks: 2
 
 warning:
   seconds: 5
-  # Placeholders: {x} {y} {z} {seconds}. Color codes use '&'.
+  # Placeholders: {name} (radio / drop display name) {x} {y} {z} {seconds}. Color codes use '&'.
   messages:
-    supply_drop: "&e[Supply Drop] &fSupply drop inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f."
-    air_strike: "&c[Air Strike] &fPrecision bomb inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f. Take cover!"
+    supply_drop: "&e[Supply Drop] &f{name} inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f."
+    air_strike: "&c[Air Strike] &f{name} inbound at &a{x}, {y}, {z}&f in &c{seconds}s&f. Take cover!"
+    # Sent to every online player when a drop with announce_landing: true touches down.
+    supply_landed: "&e[Supply Drop] &f{name} has landed at &a{x}, {y}, {z}&f!"
 
 input:
   # How long a player has to type X Y Z in chat after right-clicking a radio.
@@ -23,24 +25,116 @@ input:
   max_coordinate: 30000000
 
 limits:
-  # Pending warnings + falling drops + landed chests + bombs tracked at once.
+  # Pending warnings + falling drops + landed chests + running strikes tracked at once.
+  # A strike counts once, however many bombs it drops.
   max_active_operations: 20
 
+# Action bar shown while a player holds a radio. Placeholders: {name} {time} (m:ss).
+cooldown_display:
+  enabled: true
+  ready: "&6{name} &8- &aReady"
+  cooling: "&6{name} &8- &cCooldown &f{time}"
+
+# Places where air support cannot be called (checked again when the countdown ends). A strike also counts its
+# reach, so a carpet line or barrage that would touch a zone is refused as a whole.
+restrictions:
+  blocked_worlds: []                # for example: [world_nether, world_the_end]
+  spawn_protection_radius: 0        # blocks around each world's spawn where AIR STRIKES are refused; 0 = off
+  zones: {}
+  # zones:
+  #   spawn_town:
+  #     world: world
+  #     min_x: -100
+  #     max_x: 100
+  #     min_z: -100
+  #     max_z: 100
+  #     block: [air_strike, supply_drop]   # default: [air_strike]
+
+# Every radio is an ItemsAdder item. 'type' is SUPPLY_DROP or AIR_STRIKE (it may be left out for the two ids
+# supply_drop and air_strike). SUPPLY_DROP radios need 'definition' (supply_drops.definitions.<id>, manual: true),
+# AIR_STRIKE radios need 'strike' (strikes.<id>). Give one with: /arsenal airsupport give <player> <radioId>
 radios:
   supply_drop:
+    type: SUPPLY_DROP
     enabled: true
+    display_name: "Supply Drop Radio"
     item: "arsenal:supply_drop_radio"   # ItemsAdder ID, must be created by you
     cooldown_seconds: 300
-    definition: standard                # supply_drops.definitions.<id> dropped by this radio (needs manual: true)
+    definition: standard
   air_strike:
+    type: AIR_STRIKE
     enabled: true
+    display_name: "Air Strike Radio"
     item: "arsenal:air_strike_radio"    # ItemsAdder ID, must be created by you
     cooldown_seconds: 300
+    strike: precision_bomb
+
+  # The radios below are ready to use but DISABLED: create the ItemsAdder items first (or change the IDs to
+  # items you already have), then set enabled: true.
+  weapon_crate_radio:
+    type: SUPPLY_DROP
+    enabled: false
+    display_name: "Weapon Crate Radio"
+    item: "arsenal:weapon_crate_radio"
+    cooldown_seconds: 600
+    definition: weapon_crate
+  medical_crate_radio:
+    type: SUPPLY_DROP
+    enabled: false
+    display_name: "Medical Crate Radio"
+    item: "arsenal:medical_crate_radio"
+    cooldown_seconds: 420
+    definition: medical_crate
+  carpet_bomb_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Carpet Bombing Radio"
+    item: "arsenal:carpet_bomb_radio"
+    cooldown_seconds: 600
+    strike: carpet_bombing
+  artillery_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Artillery Barrage Radio"
+    item: "arsenal:artillery_radio"
+    cooldown_seconds: 600
+    strike: artillery_barrage
+  napalm_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Napalm Radio"
+    item: "arsenal:napalm_radio"
+    cooldown_seconds: 600
+    strike: napalm
+  cluster_bomb_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Cluster Bomb Radio"
+    item: "arsenal:cluster_bomb_radio"
+    cooldown_seconds: 600
+    strike: cluster_bomb
+  poison_gas_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Poison Gas Radio"
+    item: "arsenal:poison_gas_radio"
+    cooldown_seconds: 480
+    strike: poison_gas
+  healing_mist_radio:
+    type: AIR_STRIKE
+    enabled: false
+    display_name: "Healing Mist Radio"
+    item: "arsenal:healing_mist_radio"
+    cooldown_seconds: 480
+    strike: healing_mist
 
 supply_drops:
   fall:
     height: 60        # blocks above the landing block where the chest appears (clamped to the build limit)
     speed: 0.5        # blocks per tick
+  parachute:
+    speed: 0.15           # blocks per tick while a drop with parachute: true is falling
+    material: WHITE_WOOL  # block used for the canopy
   chest:
     # How often a landed chest is checked for being empty/removed.
     check_interval_seconds: 2
@@ -60,10 +154,16 @@ supply_drops:
       max_z: 1000
     max_attempts: 10
 
+  # Optional keys of every definition:
+  #   display_name: shown in messages ({name}); color codes use '&'
+  #   parachute: true           the falling drop gets a parachute and falls slower (supply_drops.parachute)
+  #   smoke: {color, duration_seconds}   colored smoke column over the landed chest (color: dye name or #RRGGBB)
+  #   announce_landing: true    message to every online player when it lands (warning.messages.supply_landed)
   definitions:
     standard:
+      display_name: "Supply Drop"
       enabled: true
-      manual: true     # may be dropped by the Supply Drop Radio
+      manual: true     # may be dropped by a Supply Drop radio
       auto: true       # may be picked by the automatic drops
       rolls:           # number of independent picks; the same entry can be picked repeatedly
         min: 3
@@ -82,15 +182,163 @@ supply_drops:
           min: 8
           max: 16
 
-precision_bomb:
-  # Must be an enabled explosive defined in explosive.yml (its fuse starts when the bomb lands; its
-  # effects, damage and knockback come from that definition). Set this to your own explosive ID.
-  explosive_id: "precision_bomb"
-  spawn_height: 80          # blocks above the target Y where the bomb appears
-  initial_speed: 0.5        # initial downward speed (blocks per tick); gravity comes from the explosive's physics
-  visual:
-    material: TNT
-  trail:
-    particle: FLAME
-    count: 2
-    interval_ticks: 2
+    weapon_crate:
+      display_name: "&cWeapon Crate"
+      enabled: true
+      manual: true
+      auto: false
+      parachute: true
+      announce_landing: true
+      smoke:
+        color: RED
+        duration_seconds: 90
+      rolls:
+        min: 2
+        max: 4
+      entries:         # illustration only: use your own ItemsAdder weapon / magazine IDs
+        - item: "minecraft:iron_sword"
+          min: 1
+          max: 1
+        - item: "minecraft:arrow"
+          min: 16
+          max: 32
+        - item: "minecraft:iron_chestplate"
+          min: 1
+          max: 1
+
+    medical_crate:
+      display_name: "&aMedical Crate"
+      enabled: true
+      manual: true
+      auto: true
+      parachute: true
+      announce_landing: true
+      smoke:
+        color: LIME
+        duration_seconds: 90
+      rolls:
+        min: 3
+        max: 5
+      entries:
+        - item: "minecraft:golden_apple"
+          min: 1
+          max: 3
+        - item: "minecraft:cooked_beef"
+          min: 8
+          max: 16
+        - item: "minecraft:glistering_melon_slice"
+          min: 2
+          max: 6
+
+# Air strikes, referenced by radios.<id>.strike. Every strike drops bombs defined in explosive.yml.
+# Common keys: explosive_id, spawn_height (blocks above the target the bombs appear), initial_speed,
+# visual.material, trail.
+# pattern:
+#   SINGLE   one bomb on the target
+#   CARPET   'count' bombs in a line through the target, 'spacing' blocks apart, one every 'interval_ticks'.
+#            The line follows the direction from the radio user towards the target.
+#   BARRAGE  'count' shells at random points within 'radius' blocks of the target, spread over 'duration_seconds'
+#   CLUSTER  one bomb that bursts 'cluster.release_height' blocks above the target and scatters 'cluster.count'
+#            bombs of 'cluster.explosive_id' sideways ('cluster.spread' = blocks per tick)
+# A strike that leaves a lingering area (poison, regeneration, fire...) simply uses an explosive with a ZONE
+# effect, see poison_gas_bomb / healing_mist_bomb / napalm_bomb in explosive.yml.
+strikes:
+  precision_bomb:
+    pattern: SINGLE
+    # Must be an enabled explosive defined in explosive.yml (its fuse starts when the bomb lands; its
+    # effects, damage and knockback come from that definition). Set this to your own explosive ID.
+    explosive_id: "precision_bomb"
+    spawn_height: 80          # blocks above the target Y where the bomb appears
+    initial_speed: 0.5        # initial downward speed (blocks per tick); gravity comes from the explosive's physics
+    visual:
+      material: TNT
+    trail:
+      particle: FLAME
+      count: 2
+      interval_ticks: 2
+
+  carpet_bombing:
+    pattern: CARPET
+    explosive_id: "carpet_bomb"
+    count: 10
+    spacing: 4.0
+    interval_ticks: 4
+    spawn_height: 70
+    initial_speed: 0.6
+    visual:
+      material: TNT
+    trail:
+      particle: SMOKE
+      count: 2
+      interval_ticks: 2
+
+  artillery_barrage:
+    pattern: BARRAGE
+    explosive_id: "artillery_shell"
+    count: 14
+    radius: 14.0
+    duration_seconds: 8
+    spawn_height: 90
+    initial_speed: 0.8
+    visual:
+      material: FIRE_CHARGE
+    trail:
+      particle: SMOKE
+      count: 2
+      interval_ticks: 2
+
+  napalm:
+    pattern: CARPET
+    explosive_id: "napalm_bomb"
+    count: 6
+    spacing: 5.0
+    interval_ticks: 5
+    spawn_height: 70
+    initial_speed: 0.6
+    visual:
+      material: MAGMA_BLOCK
+    trail:
+      particle: FLAME
+      count: 3
+      interval_ticks: 2
+
+  cluster_bomb:
+    pattern: CLUSTER
+    explosive_id: "cluster_bomb"
+    spawn_height: 80
+    initial_speed: 0.5
+    visual:
+      material: TNT
+    trail:
+      particle: CLOUD
+      count: 2
+      interval_ticks: 2
+    cluster:
+      explosive_id: "cluster_submunition"
+      release_height: 25
+      count: 10
+      spread: 0.35
+
+  poison_gas:
+    pattern: SINGLE
+    explosive_id: "poison_gas_bomb"
+    spawn_height: 80
+    initial_speed: 0.5
+    visual:
+      material: SLIME_BLOCK
+    trail:
+      particle: CLOUD
+      count: 2
+      interval_ticks: 2
+
+  healing_mist:
+    pattern: SINGLE
+    explosive_id: "healing_mist_bomb"
+    spawn_height: 80
+    initial_speed: 0.5
+    visual:
+      material: EMERALD_BLOCK
+    trail:
+      particle: HAPPY_VILLAGER
+      count: 2
+      interval_ticks: 2

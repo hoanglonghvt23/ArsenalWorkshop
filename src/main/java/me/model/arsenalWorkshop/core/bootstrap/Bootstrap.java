@@ -255,7 +255,8 @@ public final class Bootstrap {
                 new SmokeEffectProcessor(),
                 new ParticleExplosiveEffectProcessor(),
                 new AudioExplosiveEffectProcessor(),
-                new TerrainEffectProcessor()
+                new TerrainEffectProcessor(),
+                new ZoneEffectProcessor()
         ));
 
         ExplosiveThrowProcessor explosiveThrowProcessor = new ExplosiveThrowProcessor();

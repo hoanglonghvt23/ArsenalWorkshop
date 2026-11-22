@@ -1,7 +1,5 @@
 package me.model.arsenalWorkshop.airsupport.input;
 
-import me.model.arsenalWorkshop.airsupport.data.AirSupportType;
-
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -13,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class CoordinatePromptService {
 
-    public record Session(AirSupportType type, UUID worldId, long expiresAtMillis) {
+    public record Session(String radioId, UUID worldId, long expiresAtMillis) {
     }
 
     /** @return null when the text is not three finite numbers. Decimals are floored to block coordinates. */
@@ -41,10 +39,10 @@ public final class CoordinatePromptService {
 
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
 
-    public void begin(UUID playerId, AirSupportType type, UUID worldId, int timeoutSeconds) {
+    public void begin(UUID playerId, String radioId, UUID worldId, int timeoutSeconds) {
         Objects.requireNonNull(playerId, "playerId");
 
-        sessions.put(playerId, new Session(type, worldId, System.currentTimeMillis() + timeoutSeconds * 1000L));
+        sessions.put(playerId, new Session(radioId, worldId, System.currentTimeMillis() + timeoutSeconds * 1000L));
     }
 
     public Session get(UUID playerId) {

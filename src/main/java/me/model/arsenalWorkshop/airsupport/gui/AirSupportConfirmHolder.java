@@ -12,7 +12,9 @@ public final class AirSupportConfirmHolder implements InventoryHolder {
     public static final int INFO_SLOT = 13;
     public static final int CANCEL_SLOT = 15;
 
+    private final String radioId;
     private final AirSupportType type;
+    private final String displayName;
     private final UUID worldId;
     private final int x;
     private final int y;
@@ -21,8 +23,10 @@ public final class AirSupportConfirmHolder implements InventoryHolder {
     private Inventory inventory;
     private boolean resolved;
 
-    public AirSupportConfirmHolder(AirSupportType type, UUID worldId, int x, int y, int z) {
+    public AirSupportConfirmHolder(String radioId, AirSupportType type, String displayName, UUID worldId, int x, int y, int z) {
+        this.radioId = Objects.requireNonNull(radioId, "radioId");
         this.type = Objects.requireNonNull(type, "type");
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.worldId = Objects.requireNonNull(worldId, "worldId");
         this.x = x;
         this.y = y;
@@ -33,8 +37,16 @@ public final class AirSupportConfirmHolder implements InventoryHolder {
         this.inventory = Objects.requireNonNull(inventory, "inventory");
     }
 
+    public String getRadioId() {
+        return radioId;
+    }
+
     public AirSupportType getType() {
         return type;
+    }
+
+    public String getDisplayName() {
+        return displayName;
     }
 
     public UUID getWorldId() {

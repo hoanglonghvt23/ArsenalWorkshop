@@ -7,6 +7,7 @@ import java.util.UUID;
 
 /**
  * An accepted request that is still in its warning countdown. Holds only stable identifiers, never Bukkit objects.
+ * {@code targetId} is the supply drop definition id or the strike id.
  */
 public final class PendingAirSupport {
     private final UUID id = UUID.randomUUID();
@@ -16,18 +17,20 @@ public final class PendingAirSupport {
     private final int x;
     private final int y;
     private final int z;
-    private final String definitionId;
+    private final String targetId;
+    private final double headingRadians;
 
     private int remainingTicks;
 
-    public PendingAirSupport(AirSupportType type, UUID ownerId, UUID worldId, int x, int y, int z, String definitionId, int warningTicks) {
+    public PendingAirSupport(AirSupportType type, UUID ownerId, UUID worldId, int x, int y, int z, String targetId, double headingRadians, int warningTicks) {
         this.type = Objects.requireNonNull(type, "type");
         this.ownerId = ownerId;
         this.worldId = Objects.requireNonNull(worldId, "worldId");
         this.x = x;
         this.y = y;
         this.z = z;
-        this.definitionId = definitionId;
+        this.targetId = targetId;
+        this.headingRadians = headingRadians;
         this.remainingTicks = Math.max(0, warningTicks);
     }
 
@@ -59,8 +62,13 @@ public final class PendingAirSupport {
         return z;
     }
 
-    public String getDefinitionId() {
-        return definitionId;
+    public String getTargetId() {
+        return targetId;
+    }
+
+    /** Direction (angle in the XZ plane) the strike travels in; only used by directional patterns such as CARPET. */
+    public double getHeadingRadians() {
+        return headingRadians;
     }
 
     public int getRemainingTicks() {

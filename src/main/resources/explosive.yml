@@ -218,6 +218,241 @@ precision_bomb:
       pitch: 0.7
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Air strike munitions (airsupport.yml -> strikes.*). Used with throw/physics values that only matter for the
+# fall: the bombs are dropped by the strike, not thrown by a player.
+# ---------------------------------------------------------------------------------------------------------
+
+# One bomb of a CARPET strike: small, so a whole line of them does not wipe the map.
+carpet_bomb:
+  enabled: true
+  display_name: "Carpet Bomb"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: TERRAIN
+      radius: 3.0
+      max_blast_resistance: 6.0
+      drop_chance: 0.1
+    - type: DAMAGE
+      damage: 25.0
+      radius: 5.0
+      reduce_damage: true
+    - type: KNOCKBACK
+      radius: 6.0
+      strength: 1.4
+      reduce_with_distance: true
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 8
+      radius: 2.0
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.5
+      pitch: 0.9
+
+# One shell of an artillery BARRAGE.
+artillery_shell:
+  enabled: true
+  display_name: "Artillery Shell"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: TERRAIN
+      radius: 4.0
+      max_blast_resistance: 7.0
+      drop_chance: 0.12
+    - type: DAMAGE
+      damage: 30.0
+      radius: 6.0
+      reduce_damage: true
+    - type: KNOCKBACK
+      radius: 8.0
+      strength: 1.8
+      reduce_with_distance: true
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 12
+      radius: 3.0
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.8
+
+# Napalm: burns on impact and leaves a burning zone that keeps igniting anyone who stays in it.
+napalm_bomb:
+  enabled: true
+  display_name: "Napalm Bomb"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: DAMAGE
+      damage: 12.0
+      radius: 5.0
+      reduce_damage: true
+    - type: FIRE
+      radius: 5.0
+    - type: ZONE
+      radius: 5.0
+      height: 3.0
+      duration_seconds: 12
+      pulse_seconds: 1
+      fire_seconds: 4
+      particle: FLAME
+      particle_count: 14
+    - type: PARTICLE
+      particle: LAVA
+      count: 25
+      radius: 3.0
+    - type: AUDIO
+      sound: "minecraft:item.firecharge.use"
+      volume: 2.0
+      pitch: 0.6
+
+# Parent of a CLUSTER strike. It is only the carrier: it bursts in mid-air (cluster.release_height) and its
+# own effects never run, so they are kept minimal.
+cluster_bomb:
+  enabled: true
+  display_name: "Cluster Bomb"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 1
+      radius: 0.0
+
+# Small bomblet scattered by the cluster bomb.
+cluster_submunition:
+  enabled: true
+  display_name: "Cluster Bomblet"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: TERRAIN
+      radius: 2.5
+      max_blast_resistance: 5.0
+      drop_chance: 0.1
+    - type: DAMAGE
+      damage: 18.0
+      radius: 4.0
+      reduce_damage: true
+    - type: KNOCKBACK
+      radius: 5.0
+      strength: 1.1
+      reduce_with_distance: true
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 5
+      radius: 1.5
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.0
+      pitch: 1.2
+
+# Bad zone: poison cloud. Everything standing in it keeps getting poisoned and slowed for 15 seconds.
+poison_gas_bomb:
+  enabled: true
+  display_name: "Poison Gas Bomb"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: ZONE
+      radius: 6.0
+      height: 4.0
+      duration_seconds: 15
+      pulse_seconds: 1
+      potions:
+        - effect: POISON
+          duration_seconds: 4
+          level: 2
+        - effect: SLOWNESS
+          duration_seconds: 4
+          level: 1
+      particle: ENTITY_EFFECT
+      color: GREEN
+      particle_count: 20
+    - type: AUDIO
+      sound: "minecraft:block.glass.break"
+      volume: 1.5
+      pitch: 0.7
+
+# Good zone: healing mist. Everything standing in it keeps regenerating for 15 seconds.
+healing_mist_bomb:
+  enabled: true
+  display_name: "Healing Mist Bomb"
+  fuse_ticks: 0
+  throw:
+    velocity: 1.0
+    upward_velocity: 0.0
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: false
+    bounce_multiplier: 0.0
+  effects:
+    - type: ZONE
+      radius: 6.0
+      height: 4.0
+      duration_seconds: 15
+      pulse_seconds: 1
+      potions:
+        - effect: REGENERATION
+          duration_seconds: 4
+          level: 2
+        - effect: RESISTANCE
+          duration_seconds: 4
+          level: 1
+      particle: HAPPY_VILLAGER
+      particle_count: 12
+    - type: AUDIO
+      sound: "minecraft:block.beacon.activate"
+      volume: 1.5
+      pitch: 1.2
+
+
 # Detonated by rocket launchers (weapon "rocket.explosive"); throw/physics/fuse are unused.
 rocket_pg7:
   enabled: true

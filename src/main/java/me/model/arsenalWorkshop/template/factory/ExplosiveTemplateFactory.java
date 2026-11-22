@@ -69,6 +69,7 @@ public final class ExplosiveTemplateFactory extends AbstractTemplateFactory<Expl
             case PARTICLE -> parseParticleEffect(map);
             case AUDIO -> parseAudioEffect(map);
             case TERRAIN -> parseTerrainEffect(map);
+            case ZONE -> parseZoneEffect(map);
         };
     }
 
@@ -110,6 +111,40 @@ public final class ExplosiveTemplateFactory extends AbstractTemplateFactory<Expl
                 getDouble(map, "radius", 3.0),
                 getDouble(map, "max_blast_resistance", 6.0),
                 getDouble(map, "drop_chance", 0.2)
+        );
+    }
+
+    private ZoneEffectTemplate parseZoneEffect(Map<?, ?> map) {
+        List<ZoneEffectTemplate.ZonePotion> potions = new ArrayList<>();
+        Object potionValue = map.get("potions");
+
+        if (potionValue instanceof List<?> list) {
+            for (Object element : list) {
+                if (!(element instanceof Map<?, ?> potionMap)) throw new IllegalArgumentException("Zone 'potions' entries must be maps");
+
+                potions.add(new ZoneEffectTemplate.ZonePotion(
+                        parsePotionEffectType(getRequiredString(potionMap, "effect")),
+                        secondsToTicks(getDouble(potionMap, "duration_seconds", 3.0)),
+                        Math.max(0, getInt(potionMap, "level", 1) - 1)
+                ));
+            }
+        } else if (potionValue != null) {
+            throw new IllegalArgumentException("Zone 'potions' must be a list");
+        }
+
+        Object particleValue = map.get("particle");
+
+        return new ZoneEffectTemplate(
+                getDouble(map, "radius", 4.0),
+                getDouble(map, "height", 3.0),
+                secondsToTicks(getDouble(map, "duration_seconds", 10.0)),
+                Math.max(1, secondsToTicks(getDouble(map, "pulse_seconds", 1.0))),
+                potions,
+                secondsToTicks(getDouble(map, "fire_seconds", 0.0)),
+                getBoolean(map, "players_only", false),
+                parseParticle(particleValue == null ? "SMOKE" : String.valueOf(particleValue)),
+                parseColor(map.get("color")),
+                getInt(map, "particle_count", 8)
         );
     }
 

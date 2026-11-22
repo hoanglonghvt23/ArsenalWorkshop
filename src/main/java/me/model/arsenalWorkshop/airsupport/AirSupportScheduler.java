@@ -63,6 +63,7 @@ public final class AirSupportScheduler {
             housekeepingTicks = 0;
             prompts.purgeExpired();
             cooldowns.purgeExpired();
+            service.updateCooldownDisplay();
         }
     }
 }

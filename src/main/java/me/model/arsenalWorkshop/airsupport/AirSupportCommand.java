@@ -26,8 +26,8 @@ public final class AirSupportCommand {
     private static final String CLEAR = "clear";
     private static final String RELOAD = "reload";
 
-    private static final String RADIO_SUPPLY = "supply";
-    private static final String RADIO_AIRSTRIKE = "airstrike";
+    // Short aliases kept for the two original radios.
+    private static final Map<String, String> ALIASES = Map.of("supply", "supply_drop", "airstrike", "air_strike");
 
     private final AirSupportModule module;
     private final AirSupportService service;
@@ -40,7 +40,7 @@ public final class AirSupportCommand {
     }
 
     public static void sendUsage(CommandSender sender) {
-        sender.sendMessage("/arsenal airsupport give <player> <supply|airstrike>");
+        sender.sendMessage("/arsenal airsupport give <player> <radioId>");
         sender.sendMessage("/arsenal airsupport list");
         sender.sendMessage("/arsenal airsupport remove <dropId>");
         sender.sendMessage("/arsenal airsupport clear");
@@ -71,7 +71,7 @@ public final class AirSupportCommand {
 
     private void give(CommandSender sender, String[] args) {
         if (args.length != 3) {
-            sender.sendMessage("Usage: /arsenal airsupport give <player> <supply|airstrike>");
+            sender.sendMessage("Usage: /arsenal airsupport give <player> <radioId>");
             return;
         }
 
@@ -83,14 +83,11 @@ public final class AirSupportCommand {
         }
 
         AirSupportSettings settings = service.getSettings();
-        AirSupportSettings.Radio radio = switch (args[2].toLowerCase(Locale.ROOT)) {
-            case RADIO_SUPPLY -> settings.supplyRadio();
-            case RADIO_AIRSTRIKE -> settings.strikeRadio();
-            default -> null;
-        };
+        String radioId = ALIASES.getOrDefault(args[2].toLowerCase(Locale.ROOT), args[2]);
+        AirSupportSettings.Radio radio = settings.radio(radioId);
 
         if (radio == null) {
-            sender.sendMessage("Unknown or unconfigured radio: " + args[2] + " (use supply or airstrike).");
+            sender.sendMessage("Unknown or unconfigured radio: " + args[2] + " (available: " + String.join(", ", settings.radios().keySet()) + ").");
             return;
         }
 
@@ -157,7 +154,7 @@ public final class AirSupportCommand {
         } else if (args.length == 2 && args[0].equalsIgnoreCase(GIVE)) {
             Bukkit.getOnlinePlayers().forEach(player -> result.add(player.getName()));
         } else if (args.length == 3 && args[0].equalsIgnoreCase(GIVE)) {
-            result.addAll(List.of(RADIO_SUPPLY, RADIO_AIRSTRIKE));
+            result.addAll(service.getSettings().radios().keySet());
         } else if (args.length == 2 && args[0].equalsIgnoreCase(REMOVE)) {
             result.addAll(service.dropIdPrefixes());
         }

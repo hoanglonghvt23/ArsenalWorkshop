@@ -6,6 +6,7 @@ import me.model.arsenalWorkshop.airsupport.data.SupplyDropDefinition;
 import me.model.arsenalWorkshop.airsupport.runtime.ActiveAirSupportRegistry;
 import me.model.arsenalWorkshop.airsupport.runtime.BlockKey;
 import me.model.arsenalWorkshop.airsupport.runtime.SupplyDropRuntime;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Server;
@@ -14,9 +15,16 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
@@ -54,13 +62,27 @@ public final class SupplyDropProcessor {
         AirSupportSettings.SupplyDrop supply = settings.supply();
         int startY = validator.spawnY(world, y, supply.fallHeight());
 
-        BlockDisplay display = world.spawn(new Location(world, x, startY, z), BlockDisplay.class, entity -> {
-            entity.setBlock(Material.CHEST.createBlockData());
-            entity.setPersistent(false);
-            entity.setInvulnerable(true);
-            entity.setGravity(false);
-            entity.setTeleportDuration(Math.min(settings.tickIntervalTicks(), MAX_TELEPORT_DURATION));
-        });
+        BlockDisplay display = spawnDisplay(world, x, startY, z, Material.CHEST, settings.tickIntervalTicks());
+
+        List<UUID> visuals = new ArrayList<>();
+        visuals.add(display.getUniqueId());
+
+        double fallSpeed = supply.fallSpeed();
+
+        if (definition.parachute()) {
+            spawnParachute(world, x, startY, z, supply.parachute().material(), settings.tickIntervalTicks(), visuals);
+            fallSpeed = supply.parachute().fallSpeed();
+        }
+
+        String landedMessage = null;
+
+        if (definition.announceLanding()) {
+            landedMessage = ChatColor.translateAlternateColorCodes('&', settings.messages().supplyLanded()
+                    .replace("{name}", definition.displayName())
+                    .replace("{x}", String.valueOf(x))
+                    .replace("{y}", String.valueOf(y))
+                    .replace("{z}", String.valueOf(z)));
+        }
 
         return new SupplyDropRuntime(
                 definition,
@@ -69,11 +91,37 @@ public final class SupplyDropProcessor {
                 y,
                 z,
                 startY,
-                display.getUniqueId(),
-                supply.fallSpeed(),
+                visuals,
+                fallSpeed,
                 supply.trail(),
-                supply.chestCheckTicks()
+                supply.chestCheckTicks(),
+                landedMessage
         );
+    }
+
+    private BlockDisplay spawnDisplay(World world, int x, int y, int z, Material material, int tickInterval) {
+        return world.spawn(new Location(world, x, y, z), BlockDisplay.class, entity -> {
+            entity.setBlock(material.createBlockData());
+            entity.setPersistent(false);
+            entity.setInvulnerable(true);
+            entity.setGravity(false);
+            entity.setTeleportDuration(Math.min(tickInterval, MAX_TELEPORT_DURATION));
+        });
+    }
+
+    /** A flat canopy above the chest plus four thin ropes. All parts follow the chest by being teleported with it. */
+    private void spawnParachute(World world, int x, int y, int z, Material material, int tickInterval, List<UUID> visuals) {
+        BlockDisplay canopy = spawnDisplay(world, x, y, z, material, tickInterval);
+        canopy.setTransformation(new Transformation(new Vector3f(-1.0f, 2.2f, -1.0f), new AxisAngle4f(), new Vector3f(3.0f, 0.25f, 3.0f), new AxisAngle4f()));
+        visuals.add(canopy.getUniqueId());
+
+        float[][] corners = {{-0.9f, -0.9f}, {1.85f, -0.9f}, {-0.9f, 1.85f}, {1.85f, 1.85f}};
+
+        for (float[] corner : corners) {
+            BlockDisplay rope = spawnDisplay(world, x, y, z, Material.WHITE_CONCRETE, tickInterval);
+            rope.setTransformation(new Transformation(new Vector3f(corner[0], 1.0f, corner[1]), new AxisAngle4f(), new Vector3f(0.05f, 1.25f, 0.05f), new AxisAngle4f()));
+            visuals.add(rope.getUniqueId());
+        }
     }
 
     public void tickFalling(SupplyDropRuntime drop, int elapsedTicks) {
@@ -95,15 +143,19 @@ public final class SupplyDropProcessor {
 
         drop.setCurrentY(nextY);
 
-        Entity visual = world.getEntity(drop.getVisualEntityId());
+        Location next = new Location(world, drop.getX(), nextY, drop.getZ());
+        Entity chestVisual = world.getEntity(drop.getVisualEntityIds().get(0));
 
-        if (visual == null) {
+        if (chestVisual == null) {
             // The visual vanished (for example removed by another plugin); the drop is still delivered.
             land(world, drop);
             return;
         }
 
-        visual.teleport(new Location(world, drop.getX(), nextY, drop.getZ()));
+        for (UUID visualId : drop.getVisualEntityIds()) {
+            Entity visual = world.getEntity(visualId);
+            if (visual != null) visual.teleport(next);
+        }
 
         AirSupportSettings.Trail trail = drop.getTrail();
 
@@ -151,13 +203,21 @@ public final class SupplyDropProcessor {
         registry.indexChest(BlockKey.of(block), drop.getId());
         drop.requestCheck();
 
+        if (drop.getDefinition().smoke() != null) drop.startSmoke(drop.getDefinition().smoke().durationTicks());
+
+        if (drop.getLandedMessage() != null) {
+            for (Player player : server.getOnlinePlayers()) player.sendMessage(drop.getLandedMessage());
+        }
+
         // The chunk may unload now; the chest is persisted with the world.
         chestManager.releaseTicketOf(drop);
     }
 
     private void removeVisual(World world, SupplyDropRuntime drop) {
-        Entity visual = world.getEntity(drop.getVisualEntityId());
-        if (visual != null) visual.remove();
+        for (UUID visualId : drop.getVisualEntityIds()) {
+            Entity visual = world.getEntity(visualId);
+            if (visual != null) visual.remove();
+        }
     }
 
     private String shortId(SupplyDropRuntime drop) {

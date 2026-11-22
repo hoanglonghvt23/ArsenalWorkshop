@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Paper plugin (Java 21, Paper/Spigot 1.21.11 API, ItemsAdder API as a hard `depend`). Maven project, shaded jar with HikariCP, MySQL and SQLite drivers.
 
 - Build: `mvn clean package` (the default goal). Output: `target/ArsenalWorkshop-1.0-SNAPSHOT.jar` is the shaded plugin jar; `original-*.jar` is the unshaded one.
-- Compile only: `mvn -q -o compile`. `mvn` may not be on PATH; IntelliJ bundles one under `plugins/maven/lib/maven3/bin/mvn.cmd`.
+- Compile only: `mvn -q -o compile`. `mvn` may not be on PATH; IntelliJ bundles one under `plugins/maven/lib/maven3/bin/mvn.cmd` (on this machine `C:/Program Files/JetBrains/IntelliJ IDEA Community Edition 2025.1.2/plugins/maven/lib/maven3/bin/mvn.cmd`). `-o` (offline) works.
 - There is no `src/test`, no test framework and no lint setup. Behaviour is verified manually on a Paper server with ItemsAdder.
 - The main class is `me.model.arsenalWorkshop.ArsenalWorkshop` and must keep that name (see `plugin.yml`).
 
@@ -23,7 +23,15 @@ Everything is wired by hand in `core/bootstrap/Bootstrap.java`: it loads configs
 
 **Explosives** are a separate subsystem (`explosive/`): throw → `ExplosiveScheduler` physics/fuse → `ExplosiveDetonationProcessor` → `ExplosiveEffectDispatcher` over effect processors (damage, knockback, fire, smoke, ...). Rockets reuse the effect processors, not the thrown-object runtime.
 
-Other modules: `airsupport/` (self-contained module started via `AirSupportModule`), `workshop/` (crafting GUI), `database/` + `player/skin` (SQLite/MySQL via HikariCP, async).
+**Explosive effects.** Effect types are the `ExplosiveEffectType` enum; adding one means a record in `explosive/effect/`, a `case` in `ExplosiveTemplateFactory.parseEffect` (the switch is exhaustive, so it will not compile otherwise), a processor registered in the `ExplosiveEffectDispatcher` list in `Bootstrap`, and optionally a tag in `ExplosiveTooltipBuilder`. `TERRAIN` breaks blocks in a sphere like TNT: it fires `BlockExplodeEvent` first so protection plugins can veto, and skips containers, liquids and unbreakable blocks. The air-strike bomb is just the explosive named by `airsupport.yml` (`precision_bomb`), so effects added in `explosive.yml` apply to it too.
+
+**Tooltips (item lore).** `item/*TooltipBuilder` classes build bar-style lore (`TooltipBars`) from templates for weapons, explosives and armor. `WeaponItemFactory`/`ExplosiveItemFactory` append it when the item is created; armor is plain ItemsAdder items, so `ArmorTooltipBuilder.decorate` is applied only on workshop craft output and workshop icons (armor from `/iagive` has no tooltip). Magazine lore (`Rounds` bar + `Ammo: x / y`) is rewritten by `MagazineItemData` on every write, and `MagazineHudService` shows the held magazine's ammo on the action bar with one global timer. Workshop recipe icons keep the tooltip lore and append the ingredients below it.
+
+**Scope overlay.** `scope.overlay` (an ItemsAdder font image id) is shown by `WeaponScopeService` as a never-fading title with the drop shadow turned off (a shadow draws a second, offset copy of the image). Minecraft font glyphs cannot be larger than 256x256 px, otherwise the client shows a missing-glyph box; the image and its `font_images` config live in the ItemsAdder `contents/` folder, not in this repo.
+
+**Air support.** `airsupport/` is self-contained (started via `AirSupportModule`, one central tick). `airsupport.yml` defines `radios.<id>` (each an ItemsAdder item, type `SUPPLY_DROP` → `definition`, `AIR_STRIKE` → `strike`), `strikes.<id>` (pattern `SINGLE`/`CARPET`/`BARRAGE`/`CLUSTER`, bombs are explosives from `explosive.yml`), supply drop `definitions` (optional parachute, colored smoke, landing announcement), `restrictions` and `cooldown_display`. A strike is one `StrikeOperation` (counts once toward the active limit) whose bombs are `BombOperation`s run by `StrikeProcessor`. Lingering poison/regeneration/fire areas are the explosive effect `ZONE` (`ZoneEffectRuntime`, ticked by `ExplosiveScheduler`), so any explosive can leave one. Old files with only `precision_bomb:` and no `strikes:` still load (legacy fallback).
+
+Other modules: `workshop/` (crafting GUI), `database/` + `player/skin` (SQLite/MySQL via HikariCP, async).
 
 ## Config layout (`src/main/resources`, copied to the plugin folder)
 
@@ -31,7 +39,7 @@ Other modules: `airsupport/` (self-contained module started via `AirSupportModul
 - `weapon/skins.yml`: maps ItemsAdder ids (`arsenal:<weapon>_default`, other ids are unlockable skins) to weapon ids. A weapon with a skin mapping needs exactly one `_default`.
 - `armor/{helmet,chestplate,leggings,feet}.yml`: bulletproof armor; the file determines the slot, keys are ItemsAdder item ids without namespace.
 - `config.yml` (database, netherite armor values, gun death message), `explosive.yml`, `magazine.yml`, `workshop.yml` + `workshop/`, `airsupport.yml`.
-- `workshop/*.yml`: one crafting category per file (every `.yml` in the folder is loaded). A recipe output is exactly one of `weapon`, `magazine`, `explosive` or `item` (any ItemsAdder or `minecraft:` id; use this for armor). `WorkshopRecipeLoader` verifies every output, ingredient and category icon exists at startup and throws otherwise, so a missing ItemsAdder item stops the whole plugin from enabling gameplay.
+- `workshop/*.yml`: one crafting category per file; `slot:` in each file is the position in the 45-slot main menu (weapons 10, armor 28) (every `.yml` in the folder is loaded). A recipe output is exactly one of `weapon`, `magazine`, `explosive` or `item` (any ItemsAdder or `minecraft:` id; use this for armor). `WorkshopRecipeLoader` verifies every output, ingredient and category icon exists at startup and throws otherwise, so a missing ItemsAdder item stops the whole plugin from enabling gameplay.
 - `ConfigLoader.getFile` only copies a resource into the data folder if it is missing, so existing server files are never upgraded automatically; layout changes need a manual migration on deployed servers.
 
 ## Conventions worth knowing

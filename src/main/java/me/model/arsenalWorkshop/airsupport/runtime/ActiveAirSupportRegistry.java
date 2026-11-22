@@ -13,6 +13,7 @@ import java.util.UUID;
 public final class ActiveAirSupportRegistry {
     private final Map<UUID, PendingAirSupport> pending = new LinkedHashMap<>();
     private final Map<UUID, SupplyDropRuntime> drops = new LinkedHashMap<>();
+    private final Map<UUID, StrikeOperation> strikes = new LinkedHashMap<>();
     private final Map<UUID, BombOperation> bombs = new LinkedHashMap<>();
     private final Map<BlockKey, UUID> chestIndex = new LinkedHashMap<>();
 
@@ -57,9 +58,26 @@ public final class ActiveAirSupportRegistry {
         return dropId == null ? null : drops.get(dropId);
     }
 
+    public void addStrike(StrikeOperation strike) {
+        Objects.requireNonNull(strike, "strike");
+        if (strikes.putIfAbsent(strike.getId(), strike) != null) throw new IllegalArgumentException("Strike already registered: " + strike.getId());
+    }
+
+    public void removeStrike(UUID id) {
+        strikes.remove(id);
+    }
+
+    public Collection<StrikeOperation> strikes() {
+        return Collections.unmodifiableCollection(strikes.values());
+    }
+
     public void addBomb(BombOperation bomb) {
         Objects.requireNonNull(bomb, "bomb");
         if (bombs.putIfAbsent(bomb.getExplosiveRuntimeId(), bomb) != null) throw new IllegalArgumentException("Bomb already registered: " + bomb.getExplosiveRuntimeId());
+    }
+
+    public BombOperation getBomb(UUID explosiveRuntimeId) {
+        return bombs.get(explosiveRuntimeId);
     }
 
     public void removeBomb(UUID explosiveRuntimeId) {
@@ -70,14 +88,15 @@ public final class ActiveAirSupportRegistry {
         return Collections.unmodifiableCollection(bombs.values());
     }
 
-    /** Operations that count against the configured active limit. */
+    /** Operations that count against the configured active limit. A strike counts once, however many bombs it drops. */
     public int activeCount() {
-        return pending.size() + drops.size() + bombs.size();
+        return pending.size() + drops.size() + strikes.size();
     }
 
     public void clear() {
         pending.clear();
         drops.clear();
+        strikes.clear();
         bombs.clear();
         chestIndex.clear();
     }

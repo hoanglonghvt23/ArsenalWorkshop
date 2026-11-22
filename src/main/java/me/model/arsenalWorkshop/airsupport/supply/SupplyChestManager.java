@@ -2,10 +2,12 @@ package me.model.arsenalWorkshop.airsupport.supply;
 
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.airsupport.ChunkTicketManager;
+import me.model.arsenalWorkshop.airsupport.data.SupplyDropDefinition;
 import me.model.arsenalWorkshop.airsupport.runtime.ActiveAirSupportRegistry;
 import me.model.arsenalWorkshop.airsupport.runtime.BlockKey;
 import me.model.arsenalWorkshop.airsupport.runtime.SupplyDropRuntime;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -16,6 +18,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Owns the lifecycle of landed supply chests. A chest is only ever removed when it is tracked here,
@@ -40,6 +44,8 @@ public final class SupplyChestManager {
 
     /** Periodic verification of a landed chest: forgets it when gone, removes it when empty. */
     public void tick(SupplyDropRuntime drop, int elapsedTicks) {
+        renderSmoke(drop, elapsedTicks);
+
         if (!drop.advanceCheck(elapsedTicks)) return;
 
         World world = server.getWorld(drop.getWorldId());
@@ -68,14 +74,33 @@ public final class SupplyChestManager {
         forget(drop);
     }
 
+    /** Colored smoke column above a landed chest so players can spot it from far away. */
+    private void renderSmoke(SupplyDropRuntime drop, int elapsedTicks) {
+        SupplyDropDefinition.Smoke smoke = drop.getDefinition().smoke();
+        if (smoke == null || !drop.advanceSmoke(elapsedTicks)) return;
+
+        World world = server.getWorld(drop.getWorldId());
+        if (world == null || !world.isChunkLoaded(drop.getX() >> 4, drop.getZ() >> 4)) return;
+
+        Particle.DustOptions dust = new Particle.DustOptions(smoke.color(), 3.0f);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+
+        for (int i = 0; i < 4; i++) {
+            world.spawnParticle(Particle.DUST, drop.getX() + 0.5, drop.getLandingY() + 1.0 + random.nextDouble(0.0, 12.0), drop.getZ() + 0.5,
+                    1, 0.25, 0.0, 0.25, 0.0, dust, true);
+        }
+    }
+
     /** Admin removal of a tracked drop, falling or landed. Contents of a landed chest are discarded. */
     public boolean remove(SupplyDropRuntime drop) {
         World world = server.getWorld(drop.getWorldId());
 
         if (world != null) {
             if (drop.isFalling()) {
-                Entity visual = world.getEntity(drop.getVisualEntityId());
-                if (visual != null) visual.remove();
+                for (UUID visualId : drop.getVisualEntityIds()) {
+                    Entity visual = world.getEntity(visualId);
+                    if (visual != null) visual.remove();
+                }
             } else if (world.isChunkLoaded(drop.getX() >> 4, drop.getZ() >> 4)) {
                 Block block = world.getBlockAt(drop.getX(), drop.getLandingY(), drop.getZ());
 

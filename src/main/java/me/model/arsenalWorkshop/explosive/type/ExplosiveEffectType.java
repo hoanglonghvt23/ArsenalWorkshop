@@ -9,5 +9,6 @@ public enum ExplosiveEffectType {
     SMOKE,
     PARTICLE,
     AUDIO,
-    TERRAIN
+    TERRAIN,
+    ZONE
 }

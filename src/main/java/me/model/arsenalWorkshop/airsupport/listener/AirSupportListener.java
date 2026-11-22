@@ -12,7 +12,6 @@ import me.model.arsenalWorkshop.airsupport.input.CoordinatePromptService;
 import me.model.arsenalWorkshop.airsupport.runtime.SupplyDropRuntime;
 import me.model.arsenalWorkshop.airsupport.supply.SupplyChestManager;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
-import me.model.arsenalWorkshop.item.ItemResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -50,7 +49,6 @@ public final class AirSupportListener implements Listener {
     private final CoordinatePromptService prompts;
     private final AirSupportGuiService guiService;
     private final SupplyChestManager chestManager;
-    private final ItemResolver itemResolver;
     private final SchedulerManager schedulerManager;
 
     public AirSupportListener(
@@ -58,14 +56,12 @@ public final class AirSupportListener implements Listener {
             CoordinatePromptService prompts,
             AirSupportGuiService guiService,
             SupplyChestManager chestManager,
-            ItemResolver itemResolver,
             SchedulerManager schedulerManager
     ) {
         this.service = Objects.requireNonNull(service, "service");
         this.prompts = Objects.requireNonNull(prompts, "prompts");
         this.guiService = Objects.requireNonNull(guiService, "guiService");
         this.chestManager = Objects.requireNonNull(chestManager, "chestManager");
-        this.itemResolver = Objects.requireNonNull(itemResolver, "itemResolver");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
     }
 
@@ -80,49 +76,34 @@ public final class AirSupportListener implements Listener {
         if (item == null || item.getType().isAir()) return;
 
         AirSupportSettings settings = service.getSettings();
-        AirSupportType type = identifyRadio(settings, item);
-        if (type == null) return;
+        AirSupportSettings.Radio radio = service.identifyRadio(item);
+        if (radio == null) return;
 
         event.setCancelled(true);
         event.setUseItemInHand(Event.Result.DENY);
         event.setUseInteractedBlock(Event.Result.DENY);
 
         Player player = event.getPlayer();
-        String permission = type == AirSupportType.SUPPLY_DROP ? PERMISSION_SUPPLY : PERMISSION_STRIKE;
+        String permission = radio.type() == AirSupportType.SUPPLY_DROP ? PERMISSION_SUPPLY : PERMISSION_STRIKE;
 
         if (!player.hasPermission(permission)) {
             player.sendMessage(ChatColor.RED + "You do not have permission to use this radio.");
             return;
         }
 
-        int remaining = service.cooldownRemaining(player.getUniqueId(), type);
+        int remaining = service.cooldownRemaining(player.getUniqueId(), radio);
 
         if (remaining > 0) {
             player.sendMessage(ChatColor.RED + "The radio is on cooldown: " + remaining + "s remaining.");
             return;
         }
 
-        prompts.begin(player.getUniqueId(), type, player.getWorld().getUID(), settings.promptTimeoutSeconds());
+        prompts.begin(player.getUniqueId(), radio.id(), player.getWorld().getUID(), settings.promptTimeoutSeconds());
 
-        player.sendMessage(ChatColor.GOLD + (type == AirSupportType.SUPPLY_DROP ? "Supply Drop Radio" : "Air Strike Radio")
+        player.sendMessage(ChatColor.GOLD + ChatColor.translateAlternateColorCodes('&', radio.displayName())
                 + ChatColor.YELLOW + ": type the target coordinates in chat as " + ChatColor.WHITE + "X Y Z"
                 + ChatColor.YELLOW + " (world: " + player.getWorld().getName() + "), or type " + ChatColor.WHITE + "cancel"
                 + ChatColor.YELLOW + ". Expires in " + settings.promptTimeoutSeconds() + "s.");
-    }
-
-    private AirSupportType identifyRadio(AirSupportSettings settings, ItemStack item) {
-        if (settings.supplyRadioEnabled() && matches(item, settings.supplyRadio().itemId())) return AirSupportType.SUPPLY_DROP;
-        if (settings.strikeRadioEnabled() && matches(item, settings.strikeRadio().itemId())) return AirSupportType.AIR_STRIKE;
-
-        return null;
-    }
-
-    private boolean matches(ItemStack item, String itemId) {
-        try {
-            return itemResolver.matches(item, itemId);
-        } catch (RuntimeException exception) {
-            return false;
-        }
     }
 
     // ---------------------------------------------------------------- chat input
@@ -168,7 +149,15 @@ public final class AirSupportListener implements Listener {
             return;
         }
 
-        TargetValidator.Result validation = service.previewTarget(session.type(), world, coordinates[0], coordinates[1], coordinates[2]);
+        AirSupportSettings.Radio radio = service.getSettings().radio(session.radioId());
+
+        if (radio == null || !service.getSettings().radioUsable(radio)) {
+            prompts.end(playerId);
+            player.sendMessage(ChatColor.RED + "This radio is no longer available.");
+            return;
+        }
+
+        TargetValidator.Result validation = service.previewTarget(radio, world, coordinates[0], coordinates[1], coordinates[2]);
 
         if (!validation.valid()) {
             player.sendMessage(ChatColor.RED + validation.reason() + " Type new coordinates or cancel.");
@@ -176,7 +165,7 @@ public final class AirSupportListener implements Listener {
         }
 
         prompts.end(playerId);
-        guiService.openConfirm(player, session.type(), session.worldId(), coordinates[0], coordinates[1], coordinates[2]);
+        guiService.openConfirm(player, radio, session.worldId(), coordinates[0], coordinates[1], coordinates[2]);
     }
 
     @EventHandler
@@ -212,7 +201,7 @@ public final class AirSupportListener implements Listener {
 
         AirSupportRequestResult result = service.requestManual(
                 player.getUniqueId(),
-                holder.getType(),
+                holder.getRadioId(),
                 holder.getWorldId(),
                 holder.getX(),
                 holder.getY(),

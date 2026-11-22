@@ -3,6 +3,7 @@ package me.model.arsenalWorkshop.airsupport.runtime;
 import me.model.arsenalWorkshop.airsupport.data.AirSupportSettings;
 import me.model.arsenalWorkshop.airsupport.data.SupplyDropDefinition;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -19,11 +20,13 @@ public final class SupplyDropRuntime {
     private final int x;
     private final int landingY;
     private final int z;
-    private final UUID visualEntityId;
+    private final List<UUID> visualEntityIds;
     private final double fallSpeed;
     private final AirSupportSettings.Trail trail;
     private final int chestCheckTicks;
+    private final String landedMessage;
 
+    private int smokeTicks;
     private double currentY;
     private int trailTicks;
     private int checkTicks;
@@ -37,10 +40,11 @@ public final class SupplyDropRuntime {
             int landingY,
             int z,
             double startY,
-            UUID visualEntityId,
+            List<UUID> visualEntityIds,
             double fallSpeed,
             AirSupportSettings.Trail trail,
-            int chestCheckTicks
+            int chestCheckTicks,
+            String landedMessage
     ) {
         this.definition = Objects.requireNonNull(definition, "definition");
         this.worldId = Objects.requireNonNull(worldId, "worldId");
@@ -48,10 +52,12 @@ public final class SupplyDropRuntime {
         this.landingY = landingY;
         this.z = z;
         this.currentY = startY;
-        this.visualEntityId = Objects.requireNonNull(visualEntityId, "visualEntityId");
+        this.visualEntityIds = List.copyOf(Objects.requireNonNull(visualEntityIds, "visualEntityIds"));
+        if (this.visualEntityIds.isEmpty()) throw new IllegalArgumentException("visualEntityIds must not be empty");
         this.fallSpeed = fallSpeed;
         this.trail = Objects.requireNonNull(trail, "trail");
         this.chestCheckTicks = chestCheckTicks;
+        this.landedMessage = landedMessage;
     }
 
     public UUID getId() {
@@ -78,8 +84,26 @@ public final class SupplyDropRuntime {
         return z;
     }
 
-    public UUID getVisualEntityId() {
-        return visualEntityId;
+    /** All falling visuals: the chest first, then the parachute parts (if any). */
+    public List<UUID> getVisualEntityIds() {
+        return visualEntityIds;
+    }
+
+    /** Pre-formatted server-wide message sent once when the chest lands, or null for no announcement. */
+    public String getLandedMessage() {
+        return landedMessage;
+    }
+
+    public void startSmoke(int durationTicks) {
+        smokeTicks = durationTicks;
+    }
+
+    /** @return true while the smoke column is still burning; consumes the elapsed time. */
+    public boolean advanceSmoke(int ticks) {
+        if (smokeTicks <= 0) return false;
+
+        smokeTicks -= ticks;
+        return smokeTicks > 0;
     }
 
     public double getFallSpeed() {
