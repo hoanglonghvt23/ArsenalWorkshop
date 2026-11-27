@@ -30,34 +30,35 @@ public final class WeaponTooltipBuilder {
 
         DamageTemplate damage = weapon.getDamage();
         if (damage != null) {
-            lines.add(bar("Damage", damage.getBody() / MAX_DAMAGE, "&c"));
-            lines.add(bar("Headshot", damage.getHead() / MAX_DAMAGE, "&c"));
+            lines.add(rated("Damage", damage.getBody() / MAX_DAMAGE));
+            lines.add(rated("Headshot", damage.getHead() / MAX_DAMAGE));
         }
 
-        lines.add(bar("Fire Rate", weapon.getFireRateRpm() / MAX_RPM, "&e"));
-        lines.add(bar("Range", weapon.getRange() / MAX_RANGE, "&b"));
-        lines.add(bar("Accuracy", 1.0 - weapon.getSpread() / MAX_SPREAD, "&a"));
+        lines.add(rated("Fire Rate", weapon.getFireRateRpm() / MAX_RPM));
+        lines.add(rated("Range", weapon.getRange() / MAX_RANGE));
+        lines.add(rated("Accuracy", 1.0 - weapon.getSpread() / MAX_SPREAD));
 
         ReloadTemplate reload = weapon.getReload();
         if (reload != null) {
-            lines.add(bar("Reload", 1.0 - reload.getDuration() / MAX_RELOAD, "&a"));
+            lines.add(rated("Reload", 1.0 - reload.getDuration() / MAX_RELOAD));
         }
 
         PenetrationTemplate pen = weapon.getPenetration();
         if (pen != null) {
-            lines.add(bar("Armor Pen.", pen.getArmor(), "&d"));
-            lines.add(bar("Wall Pen.", pen.getWall() / MAX_WALL, "&d"));
+            lines.add(rated("Armor Pen.", pen.getArmor()));
+            lines.add(rated("Wall Pen.", pen.getWall() / MAX_WALL));
         }
 
         if (weapon.getJamChance() > 0) {
-            lines.add(bar("Jam Risk", weapon.getJamChance() / MAX_JAM, "&c"));
+            lines.add(TooltipBars.bar("Jam Risk", weapon.getJamChance() / MAX_JAM, TooltipBars.rating(weapon.getJamChance() / MAX_JAM)));
         }
 
         return lines.stream().map(l -> ChatColor.translateAlternateColorCodes('&', l)).toList();
     }
 
-    private static String bar(String label, double ratio, String color) {
-        return TooltipBars.bar(label, ratio, color);
+    /** Bar whose color shows how good the stat is: red = low, yellow = medium, green = high. */
+    private static String rated(String label, double quality) {
+        return TooltipBars.bar(label, quality, TooltipBars.rating(quality));
     }
 
     private static String fireMode(WeaponTemplate weapon) {
