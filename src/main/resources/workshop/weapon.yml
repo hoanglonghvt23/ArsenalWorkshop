@@ -648,3 +648,213 @@ recipes:
         amount: 4
       - item: minecraft:diamond
         amount: 1
+  ak12:
+    enabled: true
+    output:
+      weapon: ak12
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  ak74m:
+    enabled: true
+    output:
+      weapon: ak74m
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  am17:
+    enabled: true
+    output:
+      weapon: am17
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  hcar:
+    enabled: true
+    output:
+      weapon: hcar
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  mcx_spear_lt:
+    enabled: true
+    output:
+      weapon: mcx_spear_lt
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  mk18:
+    enabled: true
+    output:
+      weapon: mk18
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  qr_24:
+    enabled: true
+    output:
+      weapon: qr_24
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  scar_mk20:
+    enabled: true
+    output:
+      weapon: scar_mk20
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  m1866:
+    enabled: true
+    output:
+      weapon: m1866
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  cz75:
+    enabled: true
+    output:
+      weapon: cz75
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+  m92fs:
+    enabled: true
+    output:
+      weapon: m92fs
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+  hk_mp7a1:
+    enabled: true
+    output:
+      weapon: hk_mp7a1
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 3
+  tac_9:
+    enabled: true
+    output:
+      weapon: tac_9
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 3
+  m1897:
+    enabled: true
+    output:
+      weapon: m1897
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 18
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 4
+  mrad:
+    enabled: true
+    output:
+      weapon: mrad
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 24
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+      - item: minecraft:diamond
+        amount: 1
+  svd:
+    enabled: true
+    output:
+      weapon: svd
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 24
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+      - item: minecraft:diamond
+        amount: 1
+  pkm:
+    enabled: true
+    output:
+      weapon: pkm
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 32
+      - item: minecraft:copper_ingot
+        amount: 10
+      - item: minecraft:gunpowder
+        amount: 8
+      - item: minecraft:diamond
+        amount: 1

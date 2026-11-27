@@ -13,6 +13,7 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
@@ -90,7 +91,7 @@ public final class WeaponHudService {
     }
 
     private void showAmmo(Player player, WeaponRuntime runtime) {
-        String weaponName = runtime.getTemplate().getId();
+        Component weaponName = weaponName(player, runtime);
         ReloadTemplate reload = runtime.getTemplate().getReload();
 
         if (reload == null) {
@@ -114,19 +115,19 @@ public final class WeaponHudService {
         }
     }
     private void showJammed(Player player, WeaponRuntime runtime) {
-        String weaponName = runtime.getTemplate().getId();
+        Component weaponName = weaponName(player, runtime);
         player.sendActionBar(line(weaponName, "JAMMED - Press F", NamedTextColor.RED));
     }
 
     private void showUnjamming(Player player, WeaponRuntime runtime) {
-        String weaponName = runtime.getTemplate().getId();
+        Component weaponName = weaponName(player, runtime);
         double remainingSeconds = getRemainingUnjamMillis(runtime) / 1000.0;
 
         player.sendActionBar(line(weaponName, "Fixing jam... " + String.format("%.1fs", remainingSeconds), NamedTextColor.GOLD));
     }
 
     private void showReload(Player player, WeaponRuntime runtime) {
-        String weaponName = runtime.getTemplate().getId();
+        Component weaponName = weaponName(player, runtime);
         double remainingSeconds = getRemainingReloadMillis(runtime) / 1000.0;
 
         ReloadTemplate reload = runtime.getTemplate().getReload();
@@ -138,11 +139,33 @@ public final class WeaponHudService {
     /**
      * Bold text with an opaque black shadow so the HUD stays readable on bright (day, snow) and dark (night, cave) backgrounds.
      */
-    private Component line(String weaponName, String value, TextColor valueColor) {
+    private Component line(Component weaponName, String value, TextColor valueColor) {
         return Component.text()
-                .append(styled(weaponName, NamedTextColor.WHITE))
+                .append(styledName(weaponName))
                 .append(styled(" | ", NamedTextColor.GRAY))
                 .append(styled(value, valueColor))
+                .build();
+    }
+
+    /**
+     * The held item's display name (the ItemsAdder name, including skin and colors), falling back to the weapon template name.
+     */
+    private Component weaponName(Player player, WeaponRuntime runtime) {
+        ItemMeta meta = player.getInventory().getItemInMainHand().getItemMeta();
+        if (meta != null) {
+            if (meta.hasDisplayName()) return meta.displayName();
+            if (meta.hasItemName()) return meta.itemName();
+        }
+        return Component.text(runtime.getTemplate().getDisplayName());
+    }
+
+    private Component styledName(Component name) {
+        return Component.text()
+                .color(NamedTextColor.WHITE)
+                .decoration(TextDecoration.BOLD, true)
+                .decoration(TextDecoration.ITALIC, false)
+                .shadowColor(ShadowColor.shadowColor(0xFF000000))
+                .append(name)
                 .build();
     }
 

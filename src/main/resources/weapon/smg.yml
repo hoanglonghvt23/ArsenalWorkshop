@@ -224,3 +224,92 @@ vector45:
     enabled: true
     zoom_level: 4
     recoil_multiplier: 0.75
+
+hk_mp7a1:
+  enabled: true
+  display_name: "HK MP7A1"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 950
+  projectiles: 1
+  spread: 1.7
+  range: 70.0
+  damage:
+    head: 6.5
+    body: 4.5
+    feet: 2.1
+  magazine:
+    - mag40_436x30mm
+  reload:
+    type: MAGAZINE
+    duration: 2.2
+  recoil:
+    horizontal: 0.22
+    vertical: 0.7
+  penetration:
+    wall_blocks: 3
+    armor: 0.28
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.007
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.85
+    pitch: 1.2
+  scope:
+    enabled: true
+    zoom_level: 3
+    recoil_multiplier: 0.7
+
+tac_9:
+  enabled: true
+  display_name: "TEC-9"
+  gun_type: SMG
+  fire_mode: AUTO
+  fire_rate_rpm: 800
+  projectiles: 1
+  spread: 2.6
+  range: 50.0
+  damage:
+    head: 6.0
+    body: 4.2
+    feet: 2.0
+  magazine:
+    - mag30_9x19mm
+    - mag32_9x19mm
+  reload:
+    type: MAGAZINE
+    duration: 2.4
+  recoil:
+    horizontal: 0.3
+    vertical: 0.8
+  penetration:
+    wall_blocks: 2
+    armor: 0.18
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.012
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.85
+    pitch: 1.15
+  scope:
+    enabled: false
+    zoom_level: 1
+    recoil_multiplier: 1.0

@@ -181,3 +181,47 @@ rpk:
     enabled: true
     zoom_level: 5
     recoil_multiplier: 0.7
+
+pkm:
+  enabled: true
+  display_name: "PKM"
+  gun_type: MACHINEGUN
+  fire_mode: AUTO
+  fire_rate_rpm: 650
+  projectiles: 1
+  spread: 2.0
+  range: 120.0
+  damage:
+    head: 12.0
+    body: 8.0
+    feet: 4.0
+  magazine:
+    - belt500_762x51mm
+  reload:
+    type: MAGAZINE
+    duration: 5.0
+  recoil:
+    horizontal: 0.4
+    vertical: 1.2
+  penetration:
+    wall_blocks: 5
+    armor: 0.45
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.015
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.85
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.5

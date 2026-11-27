@@ -26,3 +26,291 @@ mag10_30-06springfield:
   display_name: "Mag10 .30-06 Springfield"
   ammo: 30-06springfield
   capacity: 10
+
+belt100_556x45mm:
+  enabled: true
+  display_name: "Belt100 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 100
+
+belt200_556x45mm:
+  enabled: true
+  display_name: "Belt200 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 200
+
+belt500_762x51mm:
+  enabled: true
+  display_name: "Belt500 7.62x51mm"
+  ammo: 762x51mm
+  capacity: 500
+
+drum75_762x39mm:
+  enabled: true
+  display_name: "Drum75 7.62x39mm"
+  ammo: 762x39mm
+  capacity: 75
+
+grenade_40x46mm:
+  enabled: true
+  display_name: "Grenade 40x46mm"
+  ammo: 40x46mm
+  capacity: 1
+
+mag10_338lapua:
+  enabled: true
+  display_name: "Mag10 .338 Lapua"
+  ammo: 338lapua
+  capacity: 10
+
+mag5_338lapua:
+  enabled: true
+  display_name: "Mag5 .338 Lapua"
+  ammo: 338lapua
+  capacity: 5
+
+mag10_50bmg:
+  enabled: true
+  display_name: "Mag10 .50 BMG"
+  ammo: 50bmg
+  capacity: 10
+
+mag5_50bmg:
+  enabled: true
+  display_name: "Mag5 .50 BMG"
+  ammo: 50bmg
+  capacity: 5
+
+mag13_50ae:
+  enabled: true
+  display_name: "Mag13 .50 AE"
+  ammo: 50ae
+  capacity: 13
+
+mag7_50ae:
+  enabled: true
+  display_name: "Mag7 .50 AE"
+  ammo: 50ae
+  capacity: 7
+
+mag8_50ae:
+  enabled: true
+  display_name: "Mag8 .50 AE"
+  ammo: 50ae
+  capacity: 8
+
+mag9_50ae:
+  enabled: true
+  display_name: "Mag9 .50 AE"
+  ammo: 50ae
+  capacity: 9
+
+mag12_45acp:
+  enabled: true
+  display_name: "Mag12 .45 ACP"
+  ammo: 45acp
+  capacity: 12
+
+mag25_45acp:
+  enabled: true
+  display_name: "Mag25 .45 ACP"
+  ammo: 45acp
+  capacity: 25
+
+mag30_45acp:
+  enabled: true
+  display_name: "Mag30 .45 ACP"
+  ammo: 45acp
+  capacity: 30
+
+mag7_45acp:
+  enabled: true
+  display_name: "Mag7 .45 ACP"
+  ammo: 45acp
+  capacity: 7
+
+mag15_556x45mm:
+  enabled: true
+  display_name: "Mag15 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 15
+
+mag20_556x45mm:
+  enabled: true
+  display_name: "Mag20 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 20
+
+mag30_556x45mm:
+  enabled: true
+  display_name: "Mag30 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 30
+
+mag40_556x45mm:
+  enabled: true
+  display_name: "Mag40 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 40
+
+mag42_556x45mm:
+  enabled: true
+  display_name: "Mag42 5.56x45mm"
+  ammo: 556x45mm
+  capacity: 42
+
+mag15_9x19mm:
+  enabled: true
+  display_name: "Mag15 9x19mm"
+  ammo: 9x19mm
+  capacity: 15
+
+mag17_9x19mm:
+  enabled: true
+  display_name: "Mag17 9x19mm"
+  ammo: 9x19mm
+  capacity: 17
+
+mag18_9x19mm:
+  enabled: true
+  display_name: "Mag18 9x19mm"
+  ammo: 9x19mm
+  capacity: 18
+
+mag20_9x19mm:
+  enabled: true
+  display_name: "Mag20 9x19mm"
+  ammo: 9x19mm
+  capacity: 20
+
+mag21_9x19mm:
+  enabled: true
+  display_name: "Mag21 9x19mm"
+  ammo: 9x19mm
+  capacity: 21
+
+mag25_9x19mm:
+  enabled: true
+  display_name: "Mag25 9x19mm"
+  ammo: 9x19mm
+  capacity: 25
+
+mag30_9x19mm:
+  enabled: true
+  display_name: "Mag30 9x19mm"
+  ammo: 9x19mm
+  capacity: 30
+
+mag32_9x19mm:
+  enabled: true
+  display_name: "Mag32 9x19mm"
+  ammo: 9x19mm
+  capacity: 32
+
+mag33_9x19mm:
+  enabled: true
+  display_name: "Mag33 9x19mm"
+  ammo: 9x19mm
+  capacity: 33
+
+mag20_12gauge:
+  enabled: true
+  display_name: "Mag20 12 Gauge"
+  ammo: 12gauge
+  capacity: 20
+
+mag32_12gauge:
+  enabled: true
+  display_name: "Mag32 12 Gauge"
+  ammo: 12gauge
+  capacity: 32
+
+mag20_762x39mm:
+  enabled: true
+  display_name: "Mag20 7.62x39mm"
+  ammo: 762x39mm
+  capacity: 20
+
+mag20_762x51mm:
+  enabled: true
+  display_name: "Mag20 7.62x51mm"
+  ammo: 762x51mm
+  capacity: 20
+
+mag25_762x51mm:
+  enabled: true
+  display_name: "Mag25 7.62x51mm"
+  ammo: 762x51mm
+  capacity: 25
+
+mag30_762x51mm:
+  enabled: true
+  display_name: "Mag30 7.62x51mm"
+  ammo: 762x51mm
+  capacity: 30
+
+mag30_58x42mm:
+  enabled: true
+  display_name: "Mag30 5.8x42mm"
+  ammo: 58x42mm
+  capacity: 30
+
+mag40_58x42mm:
+  enabled: true
+  display_name: "Mag40 5.8x42mm"
+  ammo: 58x42mm
+  capacity: 40
+
+mag50_57x28mm:
+  enabled: true
+  display_name: "Mag50 5.7x28mm"
+  ammo: 57x28mm
+  capacity: 50
+
+round_357mag:
+  enabled: true
+  display_name: "Round .357 Magnum"
+  ammo: 357mag
+  capacity: 1
+
+round_30_06springfield:
+  enabled: true
+  display_name: "Round .30-06 Springfield"
+  ammo: 30-06springfield
+  capacity: 1
+
+round_762x51mm:
+  enabled: true
+  display_name: "Round 7.62x51mm"
+  ammo: 762x51mm
+  capacity: 1
+
+mag30_545x39mm:
+  enabled: true
+  display_name: "Mag30 5.45x39mm"
+  ammo: 545x39mm
+  capacity: 30
+
+mag40_436x30mm:
+  enabled: true
+  display_name: "Mag40 4.36x30mm"
+  ammo: 436x30mm
+  capacity: 40
+
+mag20_68x51fury:
+  enabled: true
+  display_name: "Mag20 6.8x51mm Fury"
+  ammo: 68x51fury
+  capacity: 20
+
+mag35_762x25mm:
+  enabled: true
+  display_name: "Mag35 7.62x25mm"
+  ammo: 762x25mm
+  capacity: 35
+
+mag10_762x54mm:
+  enabled: true
+  display_name: "Mag10 7.62x54mmR"
+  ammo: 762x54mm
+  capacity: 10

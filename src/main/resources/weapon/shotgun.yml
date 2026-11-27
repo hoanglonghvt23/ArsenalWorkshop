@@ -332,3 +332,48 @@ spas_12:
     enabled: true
     zoom_level: 4
     recoil_multiplier: 0.75
+
+m1897:
+  enabled: true
+  display_name: "Winchester M1897"
+  gun_type: SHOTGUN
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 55
+  projectiles: 8
+  spread: 6.0
+  range: 40.0
+  damage:
+    head: 2.4
+    body: 1.7
+    feet: 0.8
+  magazine:
+    - box_12gauge
+  reload:
+    type: INDIVIDUAL
+    duration: 0.8
+    internal_capacity: 5
+  recoil:
+    horizontal: 0.55
+    vertical: 1.5
+  penetration:
+    wall_blocks: 1
+    armor: 0.16
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.15
+    pitch: 0.85
+  scope:
+    enabled: true
+    zoom_level: 2
+    recoil_multiplier: 0.8

@@ -357,7 +357,7 @@ public final class Bootstrap {
 
         WeaponScopeService weaponScopeService = new WeaponScopeService(runtimeManager);
         weaponTriggerService = new WeaponTriggerService(runtimeManager, weaponService);
-        weaponScheduler = new WeaponScheduler(schedulerManager, weaponTriggerService);
+        weaponScheduler = new WeaponScheduler(schedulerManager, weaponTriggerService, recoilProcessor);
         weaponScheduler.start();
 
         services.registerService(WeaponRegistry.class, weaponRegistry);

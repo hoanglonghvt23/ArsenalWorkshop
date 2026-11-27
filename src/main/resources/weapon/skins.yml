@@ -175,3 +175,66 @@ arsenal:uzi_default:
 arsenal:vector45_default:
   weapon: vector45
   projectile_visual: MYCELIUM
+arsenal:ak12_default:
+  weapon: ak12
+  projectile_visual: MYCELIUM
+arsenal:ak12_blackgold:
+  weapon: ak12
+  projectile_visual: MYCELIUM
+arsenal:ak74m_default:
+  weapon: ak74m
+  projectile_visual: MYCELIUM
+arsenal:am17_default:
+  weapon: am17
+  projectile_visual: MYCELIUM
+arsenal:hcar_default:
+  weapon: hcar
+  projectile_visual: MYCELIUM
+arsenal:mcx_spear_lt_default:
+  weapon: mcx_spear_lt
+  projectile_visual: MYCELIUM
+arsenal:mk18_default:
+  weapon: mk18
+  projectile_visual: MYCELIUM
+arsenal:qr_24_default:
+  weapon: qr_24
+  projectile_visual: MYCELIUM
+arsenal:scar_mk20_default:
+  weapon: scar_mk20
+  projectile_visual: MYCELIUM
+arsenal:m1866_default:
+  weapon: m1866
+  projectile_visual: MYCELIUM
+arsenal:cz75_default:
+  weapon: cz75
+  projectile_visual: MYCELIUM
+arsenal:cz75_oak_leave:
+  weapon: cz75
+  projectile_visual: MYCELIUM
+arsenal:m92fs_default:
+  weapon: m92fs
+  projectile_visual: MYCELIUM
+arsenal:m92fs_oak_leave:
+  weapon: m92fs
+  projectile_visual: MYCELIUM
+arsenal:hk_mp7a1_default:
+  weapon: hk_mp7a1
+  projectile_visual: MYCELIUM
+arsenal:hk_mp7a1_oak_leave:
+  weapon: hk_mp7a1
+  projectile_visual: MYCELIUM
+arsenal:tac_9_default:
+  weapon: tac_9
+  projectile_visual: MYCELIUM
+arsenal:m1897_default:
+  weapon: m1897
+  projectile_visual: MYCELIUM
+arsenal:mrad_default:
+  weapon: mrad
+  projectile_visual: MYCELIUM
+arsenal:svd_default:
+  weapon: svd
+  projectile_visual: MYCELIUM
+arsenal:pkm_default:
+  weapon: pkm
+  projectile_visual: MYCELIUM

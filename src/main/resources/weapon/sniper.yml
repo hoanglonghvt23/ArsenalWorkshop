@@ -278,3 +278,94 @@ springfield1873:
     zoom_level: 8
     recoil_multiplier: 0.45
     overlay: "arsenal:sniper_scope"
+
+mrad:
+  enabled: true
+  display_name: "Barrett MRAD"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 40
+  projectiles: 1
+  spread: 0.15
+  range: 250.0
+  damage:
+    head: 30.0
+    body: 18.0
+    feet: 9.0
+  magazine:
+    - mag5_338lapua
+    - mag10_338lapua
+  reload:
+    type: MAGAZINE
+    duration: 3.2
+  recoil:
+    horizontal: 0.3
+    vertical: 1.5
+  penetration:
+    wall_blocks: 7
+    armor: 0.6
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.006
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.2
+    pitch: 0.8
+  scope:
+    enabled: true
+    zoom_level: 12
+    recoil_multiplier: 0.3
+    overlay: "arsenal:sniper_scope"
+
+svd:
+  enabled: true
+  display_name: "SVD Dragunov"
+  gun_type: SNIPER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 90
+  projectiles: 1
+  spread: 0.4
+  range: 180.0
+  damage:
+    head: 20.0
+    body: 13.0
+    feet: 6.5
+  magazine:
+    - mag10_762x54mm
+  reload:
+    type: MAGAZINE
+    duration: 2.8
+  recoil:
+    horizontal: 0.32
+    vertical: 1.3
+  penetration:
+    wall_blocks: 6
+    armor: 0.5
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.008
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.9
+  scope:
+    enabled: true
+    zoom_level: 10
+    recoil_multiplier: 0.35
+    overlay: "arsenal:sniper_scope"

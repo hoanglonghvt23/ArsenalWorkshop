@@ -126,7 +126,7 @@ public final class WeaponTriggerService {
         long currentTime = System.currentTimeMillis();
         long nextFireTime = currentTime + calculateFireIntervalMillis(template.getFireRateRpm());
 
-        WeaponTriggerState state = new WeaponTriggerState(runtime, FireMode.AUTO, 0, nextFireTime, true, currentTime);
+        WeaponTriggerState state = new WeaponTriggerState(runtime, FireMode.AUTO, 0, nextFireTime, false, currentTime);
         activeTriggers.put(playerId, state);
     }
 
@@ -153,8 +153,10 @@ public final class WeaponTriggerService {
     }
 
     private void processAuto(Player player, WeaponTriggerState state, Iterator<Map.Entry<UUID, WeaponTriggerState>> iterator, long currentTime) {
+        // The first click already fired one shot. Keep firing only once a second click proves the button is held,
+        // otherwise a single tap would keep shooting until the timeout below expires.
         if (!state.isTriggerHeld()) {
-            iterator.remove();
+            if (currentTime - state.getLastTriggerTime() > AUTO_TRIGGER_TIMEOUT_MILLIS) iterator.remove();
             return;
         }
 

@@ -71,3 +71,651 @@ recipes:
         amount: 4
       - item: minecraft:copper_ingot
         amount: 2
+
+  belt100_556x45mm:
+    enabled: true
+
+    output:
+      magazine: belt100_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 12
+      - item: minecraft:copper_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 10
+
+  belt200_556x45mm:
+    enabled: true
+
+    output:
+      magazine: belt200_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 22
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 20
+
+  belt500_762x51mm:
+    enabled: true
+
+    output:
+      magazine: belt500_762x51mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 52
+      - item: minecraft:copper_ingot
+        amount: 13
+      - item: minecraft:gunpowder
+        amount: 50
+
+  drum75_762x39mm:
+    enabled: true
+
+    output:
+      magazine: drum75_762x39mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 10
+      - item: minecraft:copper_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 8
+
+  grenade_40x46mm:
+    enabled: true
+
+    output:
+      magazine: grenade_40x46mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 4
+
+  mag10_338lapua:
+    enabled: true
+
+    output:
+      magazine: mag10_338lapua
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 2
+
+  mag5_338lapua:
+    enabled: true
+
+    output:
+      magazine: mag5_338lapua
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 1
+
+  mag10_50bmg:
+    enabled: true
+
+    output:
+      magazine: mag10_50bmg
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 2
+
+  mag5_50bmg:
+    enabled: true
+
+    output:
+      magazine: mag5_50bmg
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 3
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 1
+
+  mag13_50ae:
+    enabled: true
+
+    output:
+      magazine: mag13_50ae
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 2
+
+  mag7_50ae:
+    enabled: true
+
+    output:
+      magazine: mag7_50ae
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 1
+
+  mag8_50ae:
+    enabled: true
+
+    output:
+      magazine: mag8_50ae
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 1
+
+  mag9_50ae:
+    enabled: true
+
+    output:
+      magazine: mag9_50ae
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:gold_ingot
+        amount: 1
+
+  mag12_45acp:
+    enabled: true
+
+    output:
+      magazine: mag12_45acp
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+
+  mag25_45acp:
+    enabled: true
+
+    output:
+      magazine: mag25_45acp
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag30_45acp:
+    enabled: true
+
+    output:
+      magazine: mag30_45acp
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag7_45acp:
+    enabled: true
+
+    output:
+      magazine: mag7_45acp
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1
+
+  mag15_556x45mm:
+    enabled: true
+
+    output:
+      magazine: mag15_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag20_556x45mm:
+    enabled: true
+
+    output:
+      magazine: mag20_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag30_556x45mm:
+    enabled: true
+
+    output:
+      magazine: mag30_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag40_556x45mm:
+    enabled: true
+
+    output:
+      magazine: mag40_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 9
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag42_556x45mm:
+    enabled: true
+
+    output:
+      magazine: mag42_556x45mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 9
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag15_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag15_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag17_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag17_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag18_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag18_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag20_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag20_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag21_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag21_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag25_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag25_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag30_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag30_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag32_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag32_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag33_9x19mm:
+    enabled: true
+
+    output:
+      magazine: mag33_9x19mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag20_12gauge:
+    enabled: true
+
+    output:
+      magazine: mag20_12gauge
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 5
+      - item: minecraft:gunpowder
+        amount: 4
+
+  mag32_12gauge:
+    enabled: true
+
+    output:
+      magazine: mag32_12gauge
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 6
+
+  mag20_762x39mm:
+    enabled: true
+
+    output:
+      magazine: mag20_762x39mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag20_762x51mm:
+    enabled: true
+
+    output:
+      magazine: mag20_762x51mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag25_762x51mm:
+    enabled: true
+
+    output:
+      magazine: mag25_762x51mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag30_762x51mm:
+    enabled: true
+
+    output:
+      magazine: mag30_762x51mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag30_58x42mm:
+    enabled: true
+
+    output:
+      magazine: mag30_58x42mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag40_58x42mm:
+    enabled: true
+
+    output:
+      magazine: mag40_58x42mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 9
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag50_57x28mm:
+    enabled: true
+
+    output:
+      magazine: mag50_57x28mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 11
+      - item: minecraft:copper_ingot
+        amount: 4
+
+  round_357mag:
+    enabled: true
+
+    output:
+      magazine: round_357mag
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+
+  round_30_06springfield:
+    enabled: true
+
+    output:
+      magazine: round_30_06springfield
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+
+  round_762x51mm:
+    enabled: true
+
+    output:
+      magazine: round_762x51mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+
+  mag30_545x39mm:
+    enabled: true
+
+    output:
+      magazine: mag30_545x39mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 7
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag40_436x30mm:
+    enabled: true
+
+    output:
+      magazine: mag40_436x30mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 9
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag20_68x51fury:
+    enabled: true
+
+    output:
+      magazine: mag20_68x51fury
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:copper_ingot
+        amount: 2
+
+  mag35_762x25mm:
+    enabled: true
+
+    output:
+      magazine: mag35_762x25mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 3
+
+  mag10_762x54mm:
+    enabled: true
+
+    output:
+      magazine: mag10_762x54mm
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 1

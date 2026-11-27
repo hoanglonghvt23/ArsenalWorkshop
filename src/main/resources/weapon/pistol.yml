@@ -7,7 +7,7 @@ b93r:
   enabled: true
   display_name: "Beretta 93R"
   gun_type: PISTOL
-  fire_mode: BURST
+  fire_mode: SEMI_AUTO
   fire_rate_rpm: 900
   projectiles: 1
   spread: 2.0
@@ -536,6 +536,96 @@ timeless50:
     unjam: "minecraft:block.iron_door.open"
     volume: 1.0
     pitch: 0.9
+  scope:
+    enabled: false
+    zoom_level: 1
+    recoil_multiplier: 1.0
+
+cz75:
+  enabled: true
+  display_name: "CZ 75"
+  gun_type: PISTOL
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 420
+  projectiles: 1
+  spread: 1.6
+  range: 55.0
+  damage:
+    head: 7.0
+    body: 4.8
+    feet: 2.4
+  magazine:
+    - mag15_9x19mm
+    - mag17_9x19mm
+  reload:
+    type: MAGAZINE
+    duration: 1.8
+  recoil:
+    horizontal: 0.25
+    vertical: 0.7
+  penetration:
+    wall_blocks: 2
+    armor: 0.15
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.005
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.8
+    pitch: 1.15
+  scope:
+    enabled: false
+    zoom_level: 1
+    recoil_multiplier: 1.0
+
+m92fs:
+  enabled: true
+  display_name: "Beretta M92FS"
+  gun_type: PISTOL
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 400
+  projectiles: 1
+  spread: 1.7
+  range: 55.0
+  damage:
+    head: 7.0
+    body: 4.8
+    feet: 2.4
+  magazine:
+    - mag15_9x19mm
+    - mag17_9x19mm
+  reload:
+    type: MAGAZINE
+    duration: 1.9
+  recoil:
+    horizontal: 0.25
+    vertical: 0.7
+  penetration:
+    wall_blocks: 2
+    armor: 0.15
+    blocks:
+      - STONE
+      - COBBLESTONE
+      - DEEPSLATE
+      - GLASS
+  jam:
+    chance: 0.005
+  audio:
+    fire: "minecraft:entity.firework_rocket.blast"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 0.8
+    pitch: 1.1
   scope:
     enabled: false
     zoom_level: 1
