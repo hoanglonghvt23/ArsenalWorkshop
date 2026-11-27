@@ -1,6 +1,8 @@
 # ArsenalWorkshop - SNIPER weapon definitions
 # Root-level keys are unique weapon IDs.
 # Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# Use `fire_mode: AUTO` for one mode, or `fire_modes: [AUTO, SEMI_AUTO]` for two (1-2 entries, first is the default).
+# Players switch between them with Shift + left click.
 # scope.recoil_multiplier is remaining recoil while scoped.
 # scope.overlay (optional) is an ItemsAdder font image id (namespace:id) shown full-screen while scoped,
 # for example "arsenal:sniper_scope". The image itself is not in this repo; see README/ItemsAdder setup.

@@ -1,13 +1,15 @@
 # ArsenalWorkshop - MACHINEGUN weapon definitions
 # Root-level keys are unique weapon IDs.
 # Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# Use `fire_mode: AUTO` for one mode, or `fire_modes: [AUTO, SEMI_AUTO]` for two (1-2 entries, first is the default).
+# Players switch between them with Shift + left click.
 # scope.recoil_multiplier is remaining recoil while scoped.
 
 fn_evolys:
   enabled: true
   display_name: "FN EVOLYS"
   gun_type: MACHINEGUN
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 750
   projectiles: 1
   spread: 1.85
@@ -141,7 +143,7 @@ rpk:
   enabled: true
   display_name: "RPK"
   gun_type: MACHINEGUN
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 600
   projectiles: 1
   spread: 1.9

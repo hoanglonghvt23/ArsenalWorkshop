@@ -62,13 +62,13 @@ public final class WeaponTooltipBuilder {
     }
 
     private static String fireMode(WeaponTemplate weapon) {
-        FireMode mode = weapon.getFireMode();
-        if (mode == null) return "&7-";
-        return switch (mode) {
-            case SEMI_AUTO -> "&7Semi-auto";
-            case BURST -> "&7" + weapon.getBurstShots() + "-round burst";
-            case AUTO -> "&7Full-auto";
-        };
+        return weapon.getFireModes().stream()
+                .map(mode -> switch (mode) {
+                    case SEMI_AUTO -> "Semi-auto";
+                    case BURST -> weapon.getBurstShots() + "-round burst";
+                    case AUTO -> "Full-auto";
+                })
+                .collect(java.util.stream.Collectors.joining(" / ", "&7", ""));
     }
 
 }

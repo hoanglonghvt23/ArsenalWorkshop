@@ -1,13 +1,15 @@
 # ArsenalWorkshop - RIFLE weapon definitions
 # Root-level keys are unique weapon IDs.
 # Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# Use `fire_mode: AUTO` for one mode, or `fire_modes: [AUTO, SEMI_AUTO]` for two (1-2 entries, first is the default).
+# Players switch between them with Shift + left click.
 # scope.recoil_multiplier is remaining recoil while scoped.
 
 ak47:
   enabled: true
   display_name: "AK-47"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 600
   projectiles: 1
   spread: 2.0
@@ -52,7 +54,7 @@ aug:
   enabled: true
   display_name: "Steyr AUG"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 680
   projectiles: 1
   spread: 1.45
@@ -97,7 +99,7 @@ fn_fal:
   enabled: true
   display_name: "FN FAL"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 650
   projectiles: 1
   spread: 1.65
@@ -142,7 +144,7 @@ g36k:
   enabled: true
   display_name: "Heckler & Koch G36K"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 750
   projectiles: 1
   spread: 1.55
@@ -187,7 +189,7 @@ hk416a5:
   enabled: true
   display_name: "HK416 A5"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 850
   projectiles: 1
   spread: 1.35
@@ -232,7 +234,7 @@ hk416d:
   enabled: true
   display_name: "HK416 D"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 850
   projectiles: 1
   spread: 1.4
@@ -277,7 +279,7 @@ hk_g3:
   enabled: true
   display_name: "Heckler & Koch G3"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 600
   projectiles: 1
   spread: 1.75
@@ -321,7 +323,7 @@ m16a1:
   enabled: true
   display_name: "M16A1"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 750
   projectiles: 1
   spread: 1.25
@@ -366,7 +368,7 @@ m16a4:
   enabled: true
   display_name: "M16A4"
   gun_type: RIFLE
-  fire_mode: SEMI_AUTO
+  fire_modes: [SEMI_AUTO, BURST]
   fire_rate_rpm: 450
   projectiles: 1
   spread: 1.05
@@ -410,7 +412,7 @@ m4a1:
   enabled: true
   display_name: "M4A1"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 800
   projectiles: 1
   spread: 1.4
@@ -455,7 +457,7 @@ mk14:
   enabled: true
   display_name: "Mk 14 EBR"
   gun_type: RIFLE
-  fire_mode: SEMI_AUTO
+  fire_modes: [SEMI_AUTO, AUTO]
   fire_rate_rpm: 450
   projectiles: 1
   spread: 0.85
@@ -500,7 +502,7 @@ qbz_191:
   enabled: true
   display_name: "QBZ-191"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 750
   projectiles: 1
   spread: 1.3
@@ -545,7 +547,7 @@ qbz_95:
   enabled: true
   display_name: "QBZ-95"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 650
   projectiles: 1
   spread: 1.45
@@ -590,7 +592,7 @@ scar_h:
   enabled: true
   display_name: "SCAR-H"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 600
   projectiles: 1
   spread: 1.55
@@ -635,7 +637,7 @@ scar_l:
   enabled: true
   display_name: "SCAR-L"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 625
   projectiles: 1
   spread: 1.35
@@ -770,7 +772,7 @@ type_81:
   enabled: true
   display_name: "Type 81"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 650
   projectiles: 1
   spread: 1.75
@@ -815,7 +817,7 @@ ak12:
   enabled: true
   display_name: "AK-12"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 700
   projectiles: 1
   spread: 2.0
@@ -859,7 +861,7 @@ ak74m:
   enabled: true
   display_name: "AK-74M"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 650
   projectiles: 1
   spread: 2.1
@@ -903,7 +905,7 @@ am17:
   enabled: true
   display_name: "AM-17"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 600
   projectiles: 1
   spread: 2.3
@@ -948,7 +950,7 @@ hcar:
   enabled: true
   display_name: "HCAR"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 500
   projectiles: 1
   spread: 2.4
@@ -993,7 +995,7 @@ mcx_spear_lt:
   enabled: true
   display_name: "SIG MCX Spear LT"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 680
   projectiles: 1
   spread: 1.8
@@ -1037,7 +1039,7 @@ mk18:
   enabled: true
   display_name: "Mk18 CQBR"
   gun_type: RIFLE
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 800
   projectiles: 1
   spread: 2.2

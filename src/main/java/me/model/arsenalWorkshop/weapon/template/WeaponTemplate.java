@@ -8,7 +8,7 @@ import java.util.List;
 
 public final class WeaponTemplate extends AbstractTemplate {
     private final WeaponType weaponType;
-    private final FireMode fireMode;
+    private final List<FireMode> fireModes;
     private final int projectiles;
     private final int burstShots;
     private final int fireRateRpm;
@@ -28,7 +28,7 @@ public final class WeaponTemplate extends AbstractTemplate {
     private WeaponTemplate(Builder builder) {
         super(builder);
         this.weaponType = builder.weaponType;
-        this.fireMode = builder.fireMode;
+        this.fireModes = List.copyOf(builder.fireModes);
         this.projectiles = builder.projectiles;
         this.burstShots = builder.burstShots;
         this.fireRateRpm = builder.fireRateRpm;
@@ -51,8 +51,14 @@ public final class WeaponTemplate extends AbstractTemplate {
         return weaponType;
     }
 
+    /** The default (first declared) fire mode. */
     public FireMode getFireMode() {
-        return fireMode;
+        return fireModes.get(0);
+    }
+
+    /** All selectable fire modes, 1 or 2 entries, in declaration order. */
+    public List<FireMode> getFireModes() {
+        return fireModes;
     }
 
     public int getProjectiles() {
@@ -117,7 +123,7 @@ public final class WeaponTemplate extends AbstractTemplate {
 
     public static class Builder extends AbstractTemplate.Builder<Builder> {
         private WeaponType weaponType;
-        private FireMode fireMode;
+        private List<FireMode> fireModes = List.of();
         private int projectiles = 1;
         private int burstShots = 3;
         private int fireRateRpm;
@@ -140,7 +146,12 @@ public final class WeaponTemplate extends AbstractTemplate {
         }
 
         public Builder fireMode(FireMode fireMode) {
-            this.fireMode = fireMode;
+            this.fireModes = List.of(fireMode);
+            return this;
+        }
+
+        public Builder fireModes(List<FireMode> fireModes) {
+            this.fireModes = List.copyOf(fireModes);
             return this;
         }
 

@@ -2,6 +2,7 @@ package me.model.arsenalWorkshop.weapon.data;
 
 import me.model.arsenalWorkshop.magazine.MagazineRuntime;
 import me.model.arsenalWorkshop.weapon.template.WeaponTemplate;
+import me.model.arsenalWorkshop.weapon.type.FireMode;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Objects;
@@ -22,6 +23,7 @@ public final class WeaponRuntime {
     private BukkitTask unjamTask;
     private boolean scoped;
     private int internalAmmo;
+    private int fireModeIndex;
 
     public WeaponRuntime(WeaponTemplate template, MagazineRuntime magazine) {
         this.template = Objects.requireNonNull(template, "template");
@@ -30,6 +32,20 @@ public final class WeaponRuntime {
 
     public WeaponTemplate getTemplate() {
         return template;
+    }
+
+    public FireMode getFireMode() {
+        return template.getFireModes().get(fireModeIndex);
+    }
+
+    public boolean hasMultipleFireModes() {
+        return template.getFireModes().size() > 1;
+    }
+
+    /** Switches to the next declared fire mode and returns it. */
+    public FireMode cycleFireMode() {
+        fireModeIndex = (fireModeIndex + 1) % template.getFireModes().size();
+        return getFireMode();
     }
 
     public MagazineRuntime getMagazine() {

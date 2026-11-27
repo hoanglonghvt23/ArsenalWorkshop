@@ -1,13 +1,15 @@
 # ArsenalWorkshop - PISTOL weapon definitions
 # Root-level keys are unique weapon IDs.
 # Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# Use `fire_mode: AUTO` for one mode, or `fire_modes: [AUTO, SEMI_AUTO]` for two (1-2 entries, first is the default).
+# Players switch between them with Shift + left click.
 # scope.recoil_multiplier is remaining recoil while scoped.
 
 b93r:
   enabled: true
   display_name: "Beretta 93R"
   gun_type: PISTOL
-  fire_mode: SEMI_AUTO
+  fire_modes: [SEMI_AUTO, BURST]
   fire_rate_rpm: 900
   projectiles: 1
   spread: 2.0

@@ -1,6 +1,8 @@
 # ArsenalWorkshop - SHOTGUN weapon definitions
 # Root-level keys are unique weapon IDs.
 # Allowed fire modes: AUTO, SEMI_AUTO, BURST.
+# Use `fire_mode: AUTO` for one mode, or `fire_modes: [AUTO, SEMI_AUTO]` for two (1-2 entries, first is the default).
+# Players switch between them with Shift + left click.
 # scope.recoil_multiplier is remaining recoil while scoped.
 #
 # MAGAZINE reload:
@@ -14,7 +16,7 @@ aa12:
   enabled: true
   display_name: "AA-12"
   gun_type: SHOTGUN
-  fire_mode: AUTO
+  fire_modes: [AUTO, SEMI_AUTO]
   fire_rate_rpm: 300
   projectiles: 8
   spread: 4.8

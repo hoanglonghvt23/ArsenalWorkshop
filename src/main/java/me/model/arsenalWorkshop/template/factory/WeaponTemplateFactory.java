@@ -19,7 +19,7 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
         WeaponTemplate.Builder builder = applyCommonFields(WeaponTemplate.builder(), id, section);
 
         builder.weaponType(parseWeaponType(Objects.requireNonNull(section.getString("gun_type", "RIFLE"))));
-        builder.fireMode(parseFireMode(Objects.requireNonNull(section.getString("fire_mode", "SINGLE"))));
+        builder.fireModes(parseFireModes(id, section));
         builder.projectiles(section.getInt("projectiles", 1));
         builder.burstShots(section.getInt("burst_shots", 3));
         builder.fireRateRpm(section.getInt("fire_rate_rpm", 600));
@@ -45,6 +45,23 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException("Unknown WeaponType: " + value, exception);
         }
+    }
+
+    /** `fire_modes: [AUTO, SEMI_AUTO]` (1 or 2 entries, first is the default) or the single `fire_mode: AUTO`. */
+    private List<FireMode> parseFireModes(String id, ConfigurationSection section) {
+        List<String> raw = section.isList("fire_modes")
+                ? section.getStringList("fire_modes")
+                : List.of(Objects.requireNonNull(section.getString("fire_mode", "SINGLE")));
+
+        if (raw.isEmpty() || raw.size() > 2) {
+            throw new IllegalArgumentException("Weapon '" + id + "' must declare 1 or 2 fire modes, found " + raw.size() + ".");
+        }
+
+        List<FireMode> modes = raw.stream().map(this::parseFireMode).distinct().toList();
+        if (modes.size() != raw.size()) {
+            throw new IllegalArgumentException("Weapon '" + id + "' declares the same fire mode twice.");
+        }
+        return modes;
     }
 
     private FireMode parseFireMode(String value) {

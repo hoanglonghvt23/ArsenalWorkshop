@@ -151,12 +151,26 @@ public final class WeaponHudService {
      * The held item's display name (the ItemsAdder name, including skin and colors), falling back to the weapon template name.
      */
     private Component weaponName(Player player, WeaponRuntime runtime) {
+        Component name = heldName(player, runtime);
+        if (!runtime.hasMultipleFireModes()) return name;
+        return Component.text().append(name).append(Component.text(" [" + fireModeTag(runtime) + "]", NamedTextColor.GRAY)).build();
+    }
+
+    private Component heldName(Player player, WeaponRuntime runtime) {
         ItemMeta meta = player.getInventory().getItemInMainHand().getItemMeta();
         if (meta != null) {
             if (meta.hasDisplayName()) return meta.displayName();
             if (meta.hasItemName()) return meta.itemName();
         }
         return Component.text(runtime.getTemplate().getDisplayName());
+    }
+
+    private String fireModeTag(WeaponRuntime runtime) {
+        return switch (runtime.getFireMode()) {
+            case AUTO -> "AUTO";
+            case SEMI_AUTO -> "SEMI";
+            case BURST -> "BURST";
+        };
     }
 
     private Component styledName(Component name) {

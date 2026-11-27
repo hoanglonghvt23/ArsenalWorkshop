@@ -7,6 +7,7 @@ import me.model.arsenalWorkshop.weapon.data.WeaponRuntime;
 import me.model.arsenalWorkshop.weapon.type.FireResult;
 import me.model.arsenalWorkshop.weapon.type.ReloadResult;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -54,6 +55,13 @@ public final class WeaponInteractionListener implements Listener {
 
         if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
             event.setCancelled(true);
+
+            WeaponRuntime runtime = equipmentService.getRuntime(player);
+            if (player.isSneaking() && runtime != null && runtime.hasMultipleFireModes()) {
+                switchFireMode(player, runtime);
+                return;
+            }
+
             scopeService.toggle(player);
             return;
         }
@@ -65,6 +73,14 @@ public final class WeaponInteractionListener implements Listener {
         triggerService.press(player);
         hudService.update(player);
     }
+    /** Shift + left click: switch to the next fire mode declared for this weapon. */
+    private void switchFireMode(Player player, WeaponRuntime runtime) {
+        triggerService.stop(player);
+        runtime.cycleFireMode();
+        player.playSound(player.getLocation(), Sound.BLOCK_LEVER_CLICK, 0.8f, 1.4f);
+        hudService.update(player);
+    }
+
     @EventHandler
     public void onStopUsingItem(PlayerStopUsingItemEvent event) {
         Player player = event.getPlayer();

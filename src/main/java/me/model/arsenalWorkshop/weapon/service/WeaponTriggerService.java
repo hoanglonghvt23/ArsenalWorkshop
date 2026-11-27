@@ -31,7 +31,7 @@ public final class WeaponTriggerService {
 
         if (runtime == null) return;
 
-        FireMode fireMode = runtime.getTemplate().getFireMode();
+        FireMode fireMode = runtime.getFireMode();
 
         if (fireMode == FireMode.AUTO) {
             WeaponTriggerState state = activeTriggers.get(playerId);
