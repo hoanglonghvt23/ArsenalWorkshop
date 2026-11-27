@@ -6,6 +6,7 @@ import me.model.arsenalWorkshop.explosive.type.ExplosiveEffectType;
 import me.model.arsenalWorkshop.template.AbstractTemplateFactory;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffectType;
@@ -162,8 +163,17 @@ public final class ExplosiveTemplateFactory extends AbstractTemplateFactory<Expl
                 secondsToTicks(getDouble(map, "expand_seconds", 0.0)),
                 getInt(map, "update_interval_ticks", 4),
                 getInt(map, "particle_count", 20),
-                parseParticle(getRequiredString(map, "particle"))
+                parseParticle(getRequiredString(map, "particle")),
+                parseSolidBlock(map.get("solid_block")),
+                getInt(map, "solid_layers", 4)
         );
+    }
+
+    private Material parseSolidBlock(Object value) {
+        if (value == null) return null;
+        Material material = Material.matchMaterial(String.valueOf(value));
+        if (material == null) throw new IllegalArgumentException("Unknown solid_block material: " + value);
+        return material;
     }
 
     private ParticleEffectTemplate parseParticleEffect(Map<?, ?> map) {

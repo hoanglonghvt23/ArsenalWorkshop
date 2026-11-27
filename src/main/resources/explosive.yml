@@ -68,8 +68,11 @@ smoke_grenade:
       duration_seconds: 25
       expand_seconds: 4
       update_interval_ticks: 4
-      particle_count: 45
+      particle_count: 12
       particle: LARGE_SMOKE
+      # Opaque body made of block display entities: blocks sight from outside and inside.
+      solid_block: LIGHT_GRAY_CONCRETE_POWDER
+      solid_layers: 4
 
     - type: AUDIO
       sound: "minecraft:block.fire.extinguish"

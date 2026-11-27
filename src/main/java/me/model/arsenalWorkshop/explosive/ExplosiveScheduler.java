@@ -13,16 +13,24 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class ExplosiveScheduler {
+    private static final int SMOKE_SHRINK_TICKS = 40;
+
     private final Server server;
     private final SchedulerManager schedulerManager;
     private final ActiveExplosiveRegistry activeExplosiveRegistry;
@@ -67,6 +75,7 @@ public final class ExplosiveScheduler {
         }
 
         for (ExplosiveRuntime runtime : activeExplosiveRegistry.values()) removeVisual(runtime);
+        for (PersistentEffectRuntime runtime : persistentEffectRegistry.values()) removeSmokeBody(runtime);
 
         activeExplosiveRegistry.clear();
         persistentEffectRegistry.clear();
@@ -109,13 +118,33 @@ public final class ExplosiveScheduler {
             else if (runtime instanceof ZoneEffectRuntime zoneRuntime) updateZone(world, zoneRuntime);
         }
 
+        for (PersistentEffectRuntime runtime : persistentEffectRegistry.values()) {
+            if (runtime.isExpired()) removeSmokeBody(runtime);
+        }
+
         persistentEffectRegistry.removeExpired();
     }
 
-    private void updateSmoke(World world, SmokeEffectRuntime runtime) {
-        if (!runtime.advanceAndShouldRender(updateIntervalTicks)) return;
+    private void removeSmokeBody(PersistentEffectRuntime runtime) {
+        if (!(runtime instanceof SmokeEffectRuntime smoke) || smoke.getBoxes().isEmpty()) return;
 
+        World world = server.getWorld(runtime.getWorldId());
+        if (world != null) {
+            for (SmokeEffectRuntime.SmokeBox box : smoke.getBoxes()) {
+                Entity entity = world.getEntity(box.entityId());
+                if (entity != null) entity.remove();
+            }
+        }
+        smoke.getBoxes().clear();
+    }
+
+    private void updateSmoke(World world, SmokeEffectRuntime runtime) {
+        boolean render = runtime.advanceAndShouldRender(updateIntervalTicks);
         SmokeEffectTemplate template = runtime.getTemplate();
+
+        if (template.isSolid()) updateSmokeBody(world, runtime);
+        if (!render) return;
+
         double radius = runtime.getCurrentRadius();
         ThreadLocalRandom random = ThreadLocalRandom.current();
 
@@ -129,6 +158,78 @@ public final class ExplosiveScheduler {
 
             world.spawnParticle(template.particle(), x, y, z, 1, 0.15, 0.15, 0.15, 0.0);
         }
+    }
+
+    /**
+     * Opaque smoke body: a few block displays at different yaw angles form a round column. Each box is paired with
+     * an inverted twin (negative scale) so it is opaque both from outside and from inside, which blocks sight in both
+     * directions. The client animates growing and shrinking, so there is no per-tick server cost.
+     */
+    private void updateSmokeBody(World world, SmokeEffectRuntime runtime) {
+        SmokeEffectTemplate template = runtime.getTemplate();
+
+        if (!runtime.isSolidSpawned()) {
+            runtime.setSolidSpawned(true);
+            spawnSmokeBody(world, runtime, template);
+            return;
+        }
+
+        if (!runtime.isShrinking() && runtime.getRemainingTicks() <= SMOKE_SHRINK_TICKS) {
+            runtime.setShrinking(true);
+            animateSmokeBody(world, runtime, 0.0f, Math.max(1, runtime.getRemainingTicks()));
+        }
+    }
+
+    private void spawnSmokeBody(World world, SmokeEffectRuntime runtime, SmokeEffectTemplate template) {
+        BlockData data = template.solidBlock().createBlockData();
+        Location base = new Location(world, runtime.getX(), runtime.getY() + template.height() / 2.0, runtime.getZ());
+
+        for (int layer = 0; layer < template.solidLayers(); layer++) {
+            float yaw = (float) Math.toRadians(90.0 * layer / template.solidLayers());
+
+            for (int twin = 0; twin < 2; twin++) {
+                boolean inverted = twin == 1;
+                BlockDisplay display = world.spawn(base, BlockDisplay.class, entity -> {
+                    entity.setBlock(data);
+                    entity.setPersistent(false);
+                    entity.setBrightness(new Display.Brightness(15, 15));
+                    entity.setShadowRadius(0.0f);
+                    entity.setViewRange(2.0f);
+                    entity.setTransformation(boxTransformation(template, yaw, inverted, 0.0f));
+                });
+                runtime.getBoxes().add(new SmokeEffectRuntime.SmokeBox(display.getUniqueId(), yaw, inverted));
+            }
+        }
+
+        // A moment later the boxes animate from nothing to full size; the client interpolates the growth.
+        int growTicks = Math.max(1, template.expandTicks());
+        schedulerManager.runLater(() -> animateSmokeBody(world, runtime, 1.0f, growTicks), 2L);
+    }
+
+    private void animateSmokeBody(World world, SmokeEffectRuntime runtime, float factor, int ticks) {
+        SmokeEffectTemplate template = runtime.getTemplate();
+
+        for (SmokeEffectRuntime.SmokeBox box : runtime.getBoxes()) {
+            if (!(world.getEntity(box.entityId()) instanceof BlockDisplay display)) continue;
+            display.setInterpolationDelay(0);
+            display.setInterpolationDuration(ticks);
+            display.setTransformation(boxTransformation(template, box.yaw(), box.inverted(), factor));
+        }
+    }
+
+    /** Box of width 1.5 x radius and the template height, scaled by {@code factor}, centered on the entity position. */
+    private Transformation boxTransformation(SmokeEffectTemplate template, float yaw, boolean inverted, float factor) {
+        float f = Math.max(0.001f, factor);
+        float side = (float) (template.radius() * 1.5) * f;
+        float height = (float) template.height() * f;
+        float sign = inverted ? -1.0f : 1.0f;
+
+        Vector3f scale = new Vector3f(side * sign, height * sign, side * sign);
+        Quaternionf rotation = new Quaternionf().rotationY(yaw);
+        // Block displays are scaled from their corner, so shift by half the (rotated) size to keep the box centered.
+        Vector3f translation = rotation.transform(new Vector3f(scale).mul(0.5f)).negate();
+
+        return new Transformation(translation, rotation, scale, new Quaternionf());
     }
 
     private void updateZone(World world, ZoneEffectRuntime runtime) {
