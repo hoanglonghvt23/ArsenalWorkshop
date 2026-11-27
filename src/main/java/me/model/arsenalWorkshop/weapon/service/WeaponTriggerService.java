@@ -17,6 +17,12 @@ public final class WeaponTriggerService {
 
     private final Map<UUID, WeaponTriggerState> activeTriggers = new HashMap<>();
     private static final long AUTO_TRIGGER_TIMEOUT_MILLIS = 300L;
+    /**
+     * Minecraft re-sends right-click about every 200 ms while the button stays down. A SEMI_AUTO / BURST trigger
+     * must be released between shots, so a click arriving this soon after the previous one is a held button, not a new press.
+     */
+    private static final long HOLD_REPEAT_GAP_MILLIS = 250L;
+    private final Map<UUID, Long> lastPressTimes = new HashMap<>();
 
     public WeaponTriggerService(WeaponRuntimeManager runtimeManager, WeaponService weaponService) {
         this.runtimeManager = Objects.requireNonNull(runtimeManager, "runtimeManager");
@@ -32,6 +38,11 @@ public final class WeaponTriggerService {
         if (runtime == null) return;
 
         FireMode fireMode = runtime.getFireMode();
+
+        long now = System.currentTimeMillis();
+        Long previousPress = lastPressTimes.put(playerId, now);
+        boolean buttonHeld = previousPress != null && now - previousPress < HOLD_REPEAT_GAP_MILLIS;
+        if (buttonHeld && fireMode != FireMode.AUTO) return;
 
         if (fireMode == FireMode.AUTO) {
             WeaponTriggerState state = activeTriggers.get(playerId);
@@ -63,6 +74,7 @@ public final class WeaponTriggerService {
     public void stop(Player player) {
         Objects.requireNonNull(player, "player");
         activeTriggers.remove(player.getUniqueId());
+        lastPressTimes.remove(player.getUniqueId());
     }
 
     public void tick() {
@@ -193,5 +205,6 @@ public final class WeaponTriggerService {
 
     public void clear() {
         activeTriggers.clear();
+        lastPressTimes.clear();
     }
 }

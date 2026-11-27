@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.weapon.processor;
 
+import me.model.arsenalWorkshop.weapon.type.WeaponType;
 import me.model.arsenalWorkshop.weapon.data.FireContext;
 import me.model.arsenalWorkshop.weapon.data.PenetrationResult;
 import me.model.arsenalWorkshop.weapon.data.ShotResult;
@@ -106,7 +107,11 @@ public final class WeaponFireProcessor {
         WeaponTemplate template = context.getTemplate();
 
         Location origin = player.getEyeLocation();
-        Vector direction = spreadProcessor.apply(origin.getDirection(), template.getSpread());
+        // Shotgun pellets keep their full pattern; every other weapon is tight on a tap and blooms while firing rapidly.
+        double spread = template.getWeaponType() == WeaponType.SHOTGUN
+                ? template.getSpread()
+                : template.getSpread() * context.getRuntime().getSpreadMultiplier();
+        Vector direction = spreadProcessor.apply(origin.getDirection(), spread);
         double range = template.getRange();
 
         RayTraceResult rayTraceResult = player.getWorld().rayTrace(

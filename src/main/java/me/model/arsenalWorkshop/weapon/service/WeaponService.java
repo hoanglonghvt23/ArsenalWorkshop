@@ -126,6 +126,7 @@ public final class WeaponService {
             }
         }
 
+        runtime.registerShot(currentTime, runtime.getLastFireTime());
         runtime.setLastFireTime(currentTime);
 
         audioProcessor.playFire(player, template);

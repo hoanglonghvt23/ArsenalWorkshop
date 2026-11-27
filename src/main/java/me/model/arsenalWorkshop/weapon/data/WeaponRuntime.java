@@ -8,6 +8,9 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.Objects;
 
 public final class WeaponRuntime {
+    private static final long BLOOM_RESET_MILLIS = 450L;
+    private static final double BLOOM_PER_SHOT = 0.34;
+    private static final double MIN_SPREAD_FACTOR = 0.1;
     private final WeaponTemplate template;
     private MagazineRuntime magazine;
     private MagazineRuntime pendingMagazine;
@@ -24,6 +27,7 @@ public final class WeaponRuntime {
     private boolean scoped;
     private int internalAmmo;
     private int fireModeIndex;
+    private double bloom;
 
     public WeaponRuntime(WeaponTemplate template, MagazineRuntime magazine) {
         this.template = Objects.requireNonNull(template, "template");
@@ -32,6 +36,19 @@ public final class WeaponRuntime {
 
     public WeaponTemplate getTemplate() {
         return template;
+    }
+
+    /**
+     * Spread bloom: a fresh shot (first shot, or a tap after a pause) uses only a small part of the weapon's spread,
+     * and the spread grows back to the full value over a few rapid shots.
+     */
+    public void registerShot(long now, long previousFireTime) {
+        if (now - previousFireTime > BLOOM_RESET_MILLIS) bloom = 0.0;
+        else bloom = Math.min(1.0, bloom + BLOOM_PER_SHOT);
+    }
+
+    public double getSpreadMultiplier() {
+        return MIN_SPREAD_FACTOR + (1.0 - MIN_SPREAD_FACTOR) * bloom;
     }
 
     public FireMode getFireMode() {
