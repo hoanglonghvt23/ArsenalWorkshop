@@ -1,6 +1,7 @@
 category:
   enabled: true
   display_name: "Weapons"
+  short_name: "Guns"
   icon: arsenal:ak47_default
   slot: 10
   lore:
@@ -848,6 +849,94 @@ recipes:
     enabled: true
     output:
       weapon: pkm
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 32
+      - item: minecraft:copper_ingot
+        amount: 10
+      - item: minecraft:gunpowder
+        amount: 8
+      - item: minecraft:diamond
+        amount: 1
+  ak24:
+    enabled: true
+    output:
+      weapon: ak24
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 4
+  9a_91:
+    enabled: true
+    output:
+      weapon: 9a_91
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 3
+  pp19:
+    enabled: true
+    output:
+      weapon: pp19
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 3
+  p250:
+    enabled: true
+    output:
+      weapon: p250
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:copper_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 2
+  nova:
+    enabled: true
+    output:
+      weapon: nova
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 18
+      - item: minecraft:copper_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 4
+  negev:
+    enabled: true
+    output:
+      weapon: negev
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 32
+      - item: minecraft:copper_ingot
+        amount: 10
+      - item: minecraft:gunpowder
+        amount: 8
+      - item: minecraft:diamond
+        amount: 1
+  fn_evolys:
+    enabled: true
+    output:
+      weapon: fn_evolys
       amount: 1
     ingredients:
       - item: minecraft:iron_ingot

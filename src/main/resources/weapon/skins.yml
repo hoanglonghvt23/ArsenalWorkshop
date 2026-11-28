@@ -14,16 +14,16 @@ arsenal:db_long_default:
   weapon: db_long
   projectile_visual: MYCELIUM
 arsenal:fn_evolys_default:
-  weapon: fn_fal
+  weapon: fn_evolys
   projectile_visual: MYCELIUM
 arsenal:fn_evolys_sakura:
-  weapon: fn_fal
+  weapon: fn_evolys
   projectile_visual: MYCELIUM
 arsenal:fn_evolys_sand:
-  weapon: fn_fal
+  weapon: fn_evolys
   projectile_visual: MYCELIUM
 arsenal:fn_evolys_snow:
-  weapon: fn_fal
+  weapon: fn_evolys
   projectile_visual: MYCELIUM
 arsenal:aa12_8r:
   weapon: aa12
@@ -44,7 +44,7 @@ arsenal:deagle_golden:
   weapon: desert_eagle
   projectile_visual: MYCELIUM
 arsenal:fn_evolys_green:
-  weapon: fn_fal
+  weapon: fn_evolys
   projectile_visual: MYCELIUM
 arsenal:g36k_default:
   weapon: g36k

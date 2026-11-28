@@ -7,6 +7,7 @@ public final class WorkshopCategoryTemplate {
 
     private final boolean enabled;
     private final String displayName;
+    private final String shortName;
     private final String iconItemId;
     private final int slot;
     private final List<String> lore;
@@ -14,12 +15,14 @@ public final class WorkshopCategoryTemplate {
     public WorkshopCategoryTemplate(
             boolean enabled,
             String displayName,
+            String shortName,
             String iconItemId,
             int slot,
             List<String> lore
     ) {
         this.enabled = enabled;
         this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.shortName = shortName == null || shortName.isBlank() ? displayName : shortName;
         this.iconItemId = Objects.requireNonNull(iconItemId, "iconItemId");
         this.lore = List.copyOf(Objects.requireNonNull(lore, "lore"));
 
@@ -36,6 +39,11 @@ public final class WorkshopCategoryTemplate {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    /** Short label shown under the category tile in the workshop GUI. */
+    public String getShortName() {
+        return shortName;
     }
 
     public String getIconItemId() {

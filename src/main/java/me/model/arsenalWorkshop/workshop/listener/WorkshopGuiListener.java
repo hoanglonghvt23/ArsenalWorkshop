@@ -3,6 +3,8 @@ package me.model.arsenalWorkshop.workshop.listener;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.workshop.data.*;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopCraftGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiLayout;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiSlots;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopMainGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopSkinGuiHolder;
@@ -64,6 +66,11 @@ public final class WorkshopGuiListener implements Listener {
             return;
         }
 
+        if (holder instanceof WorkshopCraftGuiHolder craftHolder) {
+            handleCraftClick(player, craftHolder, rawSlot);
+            return;
+        }
+
         if (holder instanceof WorkshopSkinGuiHolder skinHolder) {
             handleSkinClick(player, skinHolder, rawSlot);
         }
@@ -85,18 +92,34 @@ public final class WorkshopGuiListener implements Listener {
     }
 
     private void handleMainClick(Player player, WorkshopMainGuiHolder holder, int slot) {
+        if (slot == WorkshopGuiLayout.MAIN_CLOSE) {
+            player.closeInventory();
+            return;
+        }
+
         WorkshopCategory category = holder.getCategory(slot);
         if (category == null) return;
         guiService.openCategory(player, category, 0);
     }
 
     private void handleCategoryClick(Player player, WorkshopCategoryGuiHolder holder, int slot) {
-        if (slot == WorkshopGuiSlots.BACK) {
+        if (slot == WorkshopGuiLayout.BACK) {
             guiService.openMain(player);
             return;
         }
 
-        if (slot == WorkshopGuiSlots.PREVIOUS_PAGE) {
+        if (slot == WorkshopGuiLayout.CLOSE) {
+            player.closeInventory();
+            return;
+        }
+
+        WorkshopCategory tab = holder.getTab(slot);
+        if (tab != null) {
+            if (tab != holder.getCategory()) guiService.openCategory(player, tab, 0);
+            return;
+        }
+
+        if (slot == WorkshopGuiLayout.PREVIOUS_PAGE) {
             if (holder.getPage() > 0) {
                 guiService.openCategory(player, holder.getCategory(), holder.getPage() - 1);
             }
@@ -104,31 +127,54 @@ public final class WorkshopGuiListener implements Listener {
             return;
         }
 
-        if (slot == WorkshopGuiSlots.NEXT_PAGE) {
+        if (slot == WorkshopGuiLayout.NEXT_PAGE) {
             guiService.openCategory(player, holder.getCategory(), holder.getPage() + 1);
             return;
         }
 
         WorkshopRecipeTemplate recipe = holder.getRecipe(slot);
         if (recipe == null) return;
-        WorkshopRecipeOutput output = recipe.getOutput();
 
-        if (output.type() == WorkshopOutputType.WEAPON) {
-            guiService.openSkinSelection(player, holder.getCategory(), recipe, holder.getPage(), 0);
+        guiService.openCraft(player, holder.getCategory(), recipe, holder.getPage());
+    }
+
+    private void handleCraftClick(Player player, WorkshopCraftGuiHolder holder, int slot) {
+        if (slot == WorkshopGuiLayout.BACK) {
+            guiService.openCategory(player, holder.getCategory(), holder.getCategoryPage());
+            return;
+        }
+
+        if (slot == WorkshopGuiLayout.CLOSE) {
+            player.closeInventory();
+            return;
+        }
+
+        if (slot < WorkshopGuiLayout.CRAFT_FIRST || slot > WorkshopGuiLayout.CRAFT_LAST) return;
+
+        WorkshopRecipeTemplate recipe = holder.getRecipe();
+
+        if (recipe.getOutput().type() == WorkshopOutputType.WEAPON) {
+            guiService.openSkinSelection(player, holder.getCategory(), recipe, holder.getCategoryPage(), 0);
             return;
         }
 
         CraftResult result = craftingService.craft(player, recipe);
         sendCraftResult(player, result);
+        guiService.openCraft(player, holder.getCategory(), recipe, holder.getCategoryPage());
     }
 
     private void handleSkinClick(Player player, WorkshopSkinGuiHolder holder, int slot) {
-        if (slot == WorkshopGuiSlots.BACK) {
-            guiService.openCategory(player, holder.getCategory(), holder.getCategoryPage());
+        if (slot == WorkshopGuiLayout.BACK) {
+            guiService.openCraft(player, holder.getCategory(), holder.getRecipe(), holder.getCategoryPage());
             return;
         }
 
-        if (slot == WorkshopGuiSlots.PREVIOUS_PAGE) {
+        if (slot == WorkshopGuiLayout.CLOSE) {
+            player.closeInventory();
+            return;
+        }
+
+        if (slot == WorkshopGuiLayout.PREVIOUS_PAGE) {
             if (holder.getPage() > 0) {
                 guiService.openSkinSelection(player, holder.getCategory(), holder.getRecipe(), holder.getCategoryPage(), holder.getPage() - 1);
             }
@@ -136,7 +182,7 @@ public final class WorkshopGuiListener implements Listener {
             return;
         }
 
-        if (slot == WorkshopGuiSlots.NEXT_PAGE) {
+        if (slot == WorkshopGuiLayout.NEXT_PAGE) {
             guiService.openSkinSelection(player, holder.getCategory(), holder.getRecipe(), holder.getCategoryPage(), holder.getPage() + 1);
             return;
         }
@@ -163,7 +209,8 @@ public final class WorkshopGuiListener implements Listener {
     }
 
     private boolean isWorkshopGui(InventoryHolder holder) {
-        return holder instanceof WorkshopMainGuiHolder || holder instanceof WorkshopCategoryGuiHolder || holder instanceof WorkshopSkinGuiHolder;
+        return holder instanceof WorkshopMainGuiHolder || holder instanceof WorkshopCategoryGuiHolder
+                || holder instanceof WorkshopCraftGuiHolder || holder instanceof WorkshopSkinGuiHolder;
     }
 
     private String color(String text) {

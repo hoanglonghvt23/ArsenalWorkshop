@@ -1,6 +1,7 @@
 category:
   enabled: true
   display_name: "Armor"
+  short_name: "Armor"
   icon: arsenal:atg_ca
   slot: 28
   lore:

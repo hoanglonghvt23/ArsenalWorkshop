@@ -12,11 +12,12 @@ public final class WorkshopCategoryFactory {
 
         boolean enabled = section.getBoolean("enabled", true);
         String displayName = requireString(section, "display_name");
+        String shortName = section.getString("short_name");
         String icon = requireString(section, "icon");
         int slot = section.getInt("slot", -1);
         List<String> lore = section.getStringList("lore");
 
-        return new WorkshopCategoryTemplate(enabled, displayName, icon, slot, lore);
+        return new WorkshopCategoryTemplate(enabled, displayName, shortName, icon, slot, lore);
     }
 
     private String requireString(ConfigurationSection section, String path) {

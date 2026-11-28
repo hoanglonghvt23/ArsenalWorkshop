@@ -1,6 +1,7 @@
 category:
   enabled: true
   display_name: "Explosives"
+  short_name: "Bombs"
   icon: arsenal:m67
   slot: 14
   lore:
@@ -64,3 +65,15 @@ recipes:
         amount: 3
       - item: minecraft:paper
         amount: 2
+  rgn:
+    enabled: true
+
+    output:
+      explosive: rgn
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 7

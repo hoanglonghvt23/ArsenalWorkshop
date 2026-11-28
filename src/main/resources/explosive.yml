@@ -483,3 +483,45 @@ rocket_pg7:
       sound: "minecraft:entity.generic.explode"
       volume: 2.0
       pitch: 0.8
+
+rgn:
+  enabled: true
+  display_name: "RGN Grenade"
+
+  fuse_ticks: 50
+
+  throw:
+    velocity: 1.2
+    upward_velocity: 0.15
+
+  physics:
+    gravity: true
+    gravity_strength: 0.04
+    bounce: true
+    bounce_multiplier: 0.45
+
+  effects:
+    - type: TERRAIN
+      radius: 2.5
+      max_blast_resistance: 6.0
+      drop_chance: 0.2
+
+    - type: DAMAGE
+      damage: 11.0
+      radius: 7.0
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 8.0
+      strength: 1.3
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 8
+      radius: 2.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.0
+      pitch: 1.0

@@ -11,7 +11,14 @@ import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
 import me.model.arsenalWorkshop.registry.WorkshopRegistry;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.workshop.data.*;
+import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopCraftGuiHolder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiLayout;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder;
+import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder.Align;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiSlots;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopMainGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopSkinGuiHolder;
@@ -20,6 +27,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -36,7 +44,16 @@ public final class WorkshopGuiService {
     private final WeaponRegistry weaponRegistry;
     private final WeaponTooltipBuilder weaponTooltipBuilder = new WeaponTooltipBuilder();
 
+    private final double glyphExtra;
+
     private final Map<String, String> itemNameCache = new HashMap<>();
+    private final Set<String> warnedImages = new HashSet<>();
+
+    private static final TextColor TITLE_COLOR = TextColor.color(0x84D65A);
+    private static final TextColor NAME_COLOR = TextColor.color(0xE6E6E6);
+    private static final TextColor MUTED_COLOR = TextColor.color(0x9AA3AB);
+    private static final TextColor BAD_COLOR = TextColor.color(0xE0574B);
+    private static final TextColor BUTTON_TEXT_COLOR = TextColor.color(0x10210C);
 
     public WorkshopGuiService(
             WorkshopRegistry workshopRegistry,
@@ -46,8 +63,10 @@ public final class WorkshopGuiService {
             MagazineItemFactory magazineItemFactory,
             ExplosiveItemFactory explosiveItemFactory,
             ArmorTooltipBuilder armorTooltipBuilder,
-            WeaponRegistry weaponRegistry
+            WeaponRegistry weaponRegistry,
+            double glyphExtra
     ) {
+        this.glyphExtra = glyphExtra;
         this.workshopRegistry = Objects.requireNonNull(workshopRegistry, "workshopRegistry");
         this.itemResolver = Objects.requireNonNull(itemResolver, "itemResolver");
         this.weaponItemRegistry = Objects.requireNonNull(weaponItemRegistry, "weaponItemRegistry");
@@ -62,20 +81,36 @@ public final class WorkshopGuiService {
         Objects.requireNonNull(player, "player");
 
         WorkshopMainGuiHolder holder = new WorkshopMainGuiHolder();
-        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiSlots.SIZE, color("&8Arsenal Workshop"));
-        holder.bindInventory(inventory);
+        WorkshopTitleBuilder title = newTitle("gui_main");
+        title.text("ARSENAL WORKSHOP", 14, 10, 120, Align.LEFT, TITLE_COLOR);
 
-        for (WorkshopCategory category : workshopRegistry.categories()) {
+        Map<Integer, ItemStack> items = new HashMap<>();
+        List<WorkshopCategory> categories = enabledCategories();
+
+        for (WorkshopCategory category : categories) {
             WorkshopCategoryTemplate template = category.getTemplate();
-
-            if (!template.isEnabled()) continue;
-
             int slot = template.getSlot();
 
-            inventory.setItem(slot, createCategoryIcon(template));
+            items.put(slot, createCategoryIcon(template));
             holder.setCategory(slot, category);
         }
 
+        // Side panels (decoration + info).
+        sideLeft(title, 85, "WELCOME", Align.CENTER, TITLE_COLOR);
+        sideLeft(title, 94, player.getName(), Align.CENTER, NAME_COLOR);
+
+        sideRight(title, 40, "SECTIONS", Align.LEFT, TITLE_COLOR);
+        int[] tops = {49, 58, 67, 76, 85};
+        for (int index = 0; index < Math.min(categories.size(), tops.length); index++) {
+            WorkshopCategory category = categories.get(index);
+            sideRight(title, tops[index], stripColor(category.getTemplate().getShortName()) + " " + category.getRecipes().size(), Align.LEFT, NAME_COLOR);
+        }
+
+        items.put(WorkshopGuiLayout.MAIN_CLOSE, createControlItem(Material.BARRIER, "&cClose"));
+
+        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiLayout.SIZE, title.build());
+        holder.bindInventory(inventory);
+        items.forEach(inventory::setItem);
         player.openInventory(inventory);
     }
 
@@ -85,41 +120,146 @@ public final class WorkshopGuiService {
 
         List<WorkshopRecipeTemplate> recipes = category.getRecipes();
 
-        int maxPage = getMaxPage(recipes.size());
+        int maxPage = getMaxPage(recipes.size(), WorkshopGuiLayout.RECIPES_PER_PAGE);
         int safePage = Math.max(0, Math.min(page, maxPage));
 
         WorkshopCategoryGuiHolder holder = new WorkshopCategoryGuiHolder(category, safePage);
+        WorkshopTitleBuilder title = newTitle("gui_recipes");
+        title.text(stripColor(category.getTemplate().getDisplayName()).toUpperCase(Locale.ROOT), 14, 10, 120, Align.LEFT, TITLE_COLOR);
 
-        String title = "&8Workshop - " + category.getTemplate().getDisplayName();
-        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiSlots.SIZE, color(title));
+        Map<Integer, ItemStack> items = new HashMap<>();
 
-        holder.bindInventory(inventory);
+        // Tabs: one per enabled category, the current one gets the green underline.
+        List<WorkshopCategory> tabs = enabledCategories();
+        FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
 
-        int startIndex = safePage * WorkshopGuiSlots.CONTENT_SIZE;
-        int endIndex = Math.min(startIndex + WorkshopGuiSlots.CONTENT_SIZE, recipes.size());
+        for (int index = 0; index < Math.min(tabs.size(), WorkshopGuiLayout.TAB_COUNT); index++) {
+            WorkshopCategory tab = tabs.get(index);
+            int slot = WorkshopGuiLayout.TAB_FIRST + index;
 
-        int guiSlot = 0;
+            items.put(slot, createCategoryIcon(tab.getTemplate()));
+            holder.setTab(slot, tab);
+
+            if (tab == category && underline.exists()) {
+                title.glyph(underline, WorkshopGuiLayout.slotX(slot) - 1);
+            }
+        }
+
+        int startIndex = safePage * WorkshopGuiLayout.RECIPES_PER_PAGE;
+        int endIndex = Math.min(startIndex + WorkshopGuiLayout.RECIPES_PER_PAGE, recipes.size());
 
         for (int index = startIndex; index < endIndex; index++) {
             WorkshopRecipeTemplate recipe = recipes.get(index);
+            int slot = WorkshopGuiLayout.itemSlot(index - startIndex);
 
-            inventory.setItem(guiSlot, createRecipeIcon(recipe));
-            holder.setRecipe(guiSlot, recipe);
-
-            guiSlot++;
+            items.put(slot, createRecipeIcon(recipe));
+            holder.setRecipe(slot, recipe);
         }
 
-        inventory.setItem(WorkshopGuiSlots.BACK, createControlItem(Material.BARRIER, "&cBack"));
+        items.put(WorkshopGuiLayout.BACK, createControlItem(Material.ARROW, "&eBack"));
+        items.put(WorkshopGuiLayout.CLOSE, createControlItem(Material.BARRIER, "&cClose"));
 
         if (safePage > 0) {
-            inventory.setItem(WorkshopGuiSlots.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
+            items.put(WorkshopGuiLayout.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
         }
 
         if (safePage < maxPage) {
-            inventory.setItem(WorkshopGuiSlots.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
+            items.put(WorkshopGuiLayout.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
         }
 
-        player.openInventory(inventory);
+        title.text(String.valueOf(safePage + 1), 76, WorkshopGuiLayout.slotX(WorkshopGuiLayout.PAGE_NUMBER), 16, Align.CENTER, NAME_COLOR);
+
+        sideLeft(title, 40, stripColor(category.getTemplate().getShortName()).toUpperCase(Locale.ROOT), Align.CENTER, TITLE_COLOR);
+        sideLeft(title, 58, "Items " + recipes.size(), Align.LEFT, NAME_COLOR);
+        sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
+
+        String[] help = {"HELP", "Click an", "item to", "craft it.", "Hover for", "its info."};
+        int[] helpTops = {40, 49, 58, 67, 76, 85};
+        for (int index = 0; index < help.length; index++) {
+            sideRight(title, helpTops[index], help[index], Align.LEFT, index == 0 ? TITLE_COLOR : MUTED_COLOR);
+        }
+
+        open(player, holder, title, items);
+    }
+
+    public void openCraft(Player player, WorkshopCategory category, WorkshopRecipeTemplate recipe, int categoryPage) {
+        Objects.requireNonNull(player, "player");
+        Objects.requireNonNull(category, "category");
+        Objects.requireNonNull(recipe, "recipe");
+
+        WorkshopCraftGuiHolder holder = new WorkshopCraftGuiHolder(category, recipe, categoryPage);
+
+        List<WorkshopIngredient> ingredients = recipe.getIngredients();
+        int missing = 0;
+        for (WorkshopIngredient ingredient : ingredients) {
+            if (countItems(player, ingredient.itemId()) < ingredient.amount()) missing++;
+        }
+        boolean affordable = missing == 0;
+
+        WorkshopRecipeOutput output = recipe.getOutput();
+        ItemStack result = createOutputIcon(output);
+        String outputName = resolveOutputName(output, result);
+
+        WorkshopTitleBuilder title = newTitle(affordable ? "gui_craft" : "gui_craft_disabled");
+        title.text(outputName.toUpperCase(Locale.ROOT), 14, 10, 120, Align.LEFT, TITLE_COLOR);
+
+        Map<Integer, ItemStack> items = new HashMap<>();
+
+        int rows = WorkshopGuiLayout.INGREDIENTS.length;
+        for (int index = 0; index < Math.min(ingredients.size(), rows); index++) {
+            WorkshopIngredient ingredient = ingredients.get(index);
+            int slot = WorkshopGuiLayout.INGREDIENTS[index];
+            int have = countItems(player, ingredient.itemId());
+            boolean enough = have >= ingredient.amount();
+
+            ItemStack icon = itemResolver.create(ingredient.itemId(), 1);
+            ItemMeta meta = icon.getItemMeta();
+            if (meta != null) {
+                meta.setLore(List.of(
+                        color("&7Need: &f" + ingredient.amount()),
+                        color((enough ? "&a" : "&c") + "Have: " + have)
+                ));
+                icon.setItemMeta(meta);
+            }
+            items.put(slot, icon);
+
+            String label = ingredient.amount() + "x " + resolveItemName(ingredient.itemId());
+            title.text(label, WorkshopGuiLayout.slotY(slot) + 4, WorkshopGuiLayout.slotX(slot) + 21, 51, Align.LEFT, enough ? NAME_COLOR : BAD_COLOR);
+        }
+
+        if (ingredients.size() > rows) {
+            int slot = WorkshopGuiLayout.INGREDIENTS[rows - 1];
+            title.text("+" + (ingredients.size() - rows) + " more", WorkshopGuiLayout.slotY(slot) + 4, WorkshopGuiLayout.slotX(slot) + 21, 51, Align.LEFT, MUTED_COLOR);
+        }
+
+        items.put(WorkshopGuiLayout.RESULT, result);
+        title.text(outputName, 40, 98, 72, Align.CENTER, NAME_COLOR);
+
+        List<String> stats = buildStats(output);
+        int[] statTops = {76, 85, 94};
+        for (int index = 0; index < Math.min(stats.size(), statTops.length); index++) {
+            title.text(stats.get(index), statTops[index], 98, 72, Align.LEFT, MUTED_COLOR);
+        }
+
+        title.text(affordable ? "CRAFT" : "MISSING ITEMS", 112, 44, 88, Align.CENTER, affordable ? BUTTON_TEXT_COLOR : MUTED_COLOR);
+
+        sideLeft(title, 40, "NEEDS", Align.LEFT, TITLE_COLOR);
+        sideLeft(title, 49, ingredients.size() + " types", Align.LEFT, NAME_COLOR);
+        sideLeft(title, 58, affordable ? "Ready" : "Missing " + missing, Align.LEFT, affordable ? TITLE_COLOR : BAD_COLOR);
+
+        sideRight(title, 40, output.type() == WorkshopOutputType.WEAPON ? "STATS" : "INFO", Align.CENTER, TITLE_COLOR);
+        int[] infoTops = {58, 67, 76, 85, 94, 103, 112, 121, 130};
+        List<String> info = output.type() == WorkshopOutputType.WEAPON
+                ? buildWeaponStats(output.id())
+                : new ArrayList<>(List.of("Type " + output.type().name().charAt(0) + output.type().name().substring(1).toLowerCase(Locale.ROOT), "Amount x" + output.amount()));
+        for (int index = 0; index < Math.min(info.size(), infoTops.length); index++) {
+            sideRight(title, infoTops[index], info.get(index), Align.LEFT, NAME_COLOR);
+        }
+
+        items.put(WorkshopGuiLayout.BACK, createControlItem(Material.ARROW, "&eBack"));
+        items.put(WorkshopGuiLayout.CLOSE, createControlItem(Material.BARRIER, "&cClose"));
+
+        open(player, holder, title, items);
     }
 
     public void openSkinSelection(Player player, WorkshopCategory category, WorkshopRecipeTemplate recipe, int categoryPage, int page) {
@@ -137,38 +277,54 @@ public final class WorkshopGuiService {
 
         skins.sort(Comparator.comparing((WeaponItemMapping mapping) -> !mapping.isDefaultSkin()).thenComparing(WeaponItemMapping::getId));
 
-        int maxPage = getMaxPage(skins.size());
+        int maxPage = getMaxPage(skins.size(), WorkshopGuiLayout.RECIPES_PER_PAGE);
         int safePage = Math.max(0, Math.min(page, maxPage));
 
         WorkshopSkinGuiHolder holder = new WorkshopSkinGuiHolder(category, recipe, categoryPage, safePage);
-        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiSlots.SIZE, color("&8Select Weapon Skin"));
 
-        holder.bindInventory(inventory);
+        WorkshopTitleBuilder title = newTitle("gui_recipes");
+        title.text("SELECT SKIN", 14, 10, 120, Align.LEFT, TITLE_COLOR);
 
-        int startIndex = safePage * WorkshopGuiSlots.CONTENT_SIZE;
-        int endIndex = Math.min(startIndex + WorkshopGuiSlots.CONTENT_SIZE, skins.size());
+        Map<Integer, ItemStack> items = new HashMap<>();
 
-        int guiSlot = 0;
+        int startIndex = safePage * WorkshopGuiLayout.RECIPES_PER_PAGE;
+        int endIndex = Math.min(startIndex + WorkshopGuiLayout.RECIPES_PER_PAGE, skins.size());
 
         for (int index = startIndex; index < endIndex; index++) {
             WeaponItemMapping mapping = skins.get(index);
+            int slot = WorkshopGuiLayout.itemSlot(index - startIndex);
 
-            inventory.setItem(guiSlot, createSkinIcon(mapping));
-            holder.setSkin(guiSlot, mapping);
-
-            guiSlot++;
+            items.put(slot, createSkinIcon(mapping));
+            holder.setSkin(slot, mapping);
         }
 
-        inventory.setItem(WorkshopGuiSlots.BACK, createControlItem(Material.BARRIER, "&cBack"));
+        items.put(WorkshopGuiLayout.BACK, createControlItem(Material.ARROW, "&eBack"));
+        items.put(WorkshopGuiLayout.CLOSE, createControlItem(Material.BARRIER, "&cClose"));
 
         if (safePage > 0) {
-            inventory.setItem(WorkshopGuiSlots.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
+            items.put(WorkshopGuiLayout.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
         }
 
         if (safePage < maxPage) {
-            inventory.setItem(WorkshopGuiSlots.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
+            items.put(WorkshopGuiLayout.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
         }
 
+        title.text(String.valueOf(safePage + 1), 76, WorkshopGuiLayout.slotX(WorkshopGuiLayout.PAGE_NUMBER), 16, Align.CENTER, NAME_COLOR);
+
+        sideLeft(title, 40, "SKINS", Align.CENTER, TITLE_COLOR);
+        sideLeft(title, 58, "Owned " + skins.size(), Align.LEFT, NAME_COLOR);
+        sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
+
+        sideRight(title, 40, "STATS", Align.CENTER, TITLE_COLOR);
+        int[] statTops = {58, 67, 76, 85, 94, 103, 112, 121, 130};
+        List<String> stats = buildWeaponStats(output.id());
+        for (int index = 0; index < Math.min(stats.size(), statTops.length); index++) {
+            sideRight(title, statTops[index], stats.get(index), Align.LEFT, NAME_COLOR);
+        }
+
+        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiLayout.SIZE, title.build());
+        holder.bindInventory(inventory);
+        items.forEach(inventory::setItem);
         player.openInventory(inventory);
     }
 
@@ -273,6 +429,102 @@ public final class WorkshopGuiService {
         return icon;
     }
 
+    private static final int LEFT_PANEL_X = -57;
+    private static final int RIGHT_PANEL_X = 183;
+    private static final int PANEL_WIDTH = 52;
+
+    private void sideLeft(WorkshopTitleBuilder title, int top, String text, Align align, TextColor color) {
+        title.text(text, top + 1, LEFT_PANEL_X, PANEL_WIDTH, align, color, true);
+    }
+
+    private void sideRight(WorkshopTitleBuilder title, int top, String text, Align align, TextColor color) {
+        title.text(text, top + 1, RIGHT_PANEL_X, PANEL_WIDTH, align, color, true);
+    }
+
+    private List<String> buildWeaponStats(String weaponId) {
+        WeaponTemplate weapon = weaponRegistry.get(weaponId);
+        if (weapon == null) return List.of();
+
+        List<String> lines = new ArrayList<>();
+        lines.add("Head " + String.format(Locale.ROOT, "%.1f", weapon.getDamage().getHead()));
+        lines.add("Body " + String.format(Locale.ROOT, "%.1f", weapon.getDamage().getBody()));
+        lines.add("Legs " + String.format(Locale.ROOT, "%.1f", weapon.getDamage().getFeet()));
+        lines.add("RPM " + weapon.getFireRateRpm());
+        lines.add("Range " + (int) weapon.getRange());
+        for (var mode : weapon.getFireModes()) lines.add(mode.name());
+        return lines;
+    }
+
+    /** Both halves of a background (a glyph cannot be wider than 256 px, so each 304 px image is stored as two). */
+    private WorkshopTitleBuilder newTitle(String imageBase) {
+        WorkshopTitleBuilder builder = new WorkshopTitleBuilder(glyphExtra);
+        FontImageWrapper left = new FontImageWrapper("arsenal:workshop_" + imageBase + "_l");
+        FontImageWrapper right = new FontImageWrapper("arsenal:workshop_" + imageBase + "_r");
+
+        if (left.exists() && right.exists()) {
+            builder.glyph(left, -64);
+            builder.glyph(right, 88);
+        } else if (warnedImages.add(imageBase)) {
+            Bukkit.getLogger().warning("[ArsenalWorkshop] Workshop GUI font images 'arsenal:workshop_" + imageBase + "_l/_r' do not exist in ItemsAdder.");
+        }
+
+        return builder;
+    }
+
+    /** Creates the inventory with the finished title (the holder is bound to it) and opens it. */
+    private void open(Player player, InventoryHolder holder, WorkshopTitleBuilder title, Map<Integer, ItemStack> items) {
+        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiLayout.SIZE, title.build());
+
+        if (holder instanceof WorkshopCategoryGuiHolder categoryHolder) categoryHolder.bindInventory(inventory);
+        else if (holder instanceof WorkshopCraftGuiHolder craftHolder) craftHolder.bindInventory(inventory);
+
+        items.forEach(inventory::setItem);
+        player.openInventory(inventory);
+    }
+
+    private List<WorkshopCategory> enabledCategories() {
+        List<WorkshopCategory> categories = new ArrayList<>();
+        for (WorkshopCategory category : workshopRegistry.categories()) {
+            if (category.getTemplate().isEnabled()) categories.add(category);
+        }
+        categories.sort(Comparator.comparingInt(category -> category.getTemplate().getSlot()));
+        return categories;
+    }
+
+    private int countItems(Player player, String itemId) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().getStorageContents()) {
+            if (stack == null || stack.getType().isAir()) continue;
+            if (itemResolver.matches(stack, itemId)) total += stack.getAmount();
+        }
+        return total;
+    }
+
+    private String resolveOutputName(WorkshopRecipeOutput output, ItemStack icon) {
+        ItemMeta meta = icon.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) return stripColor(meta.getDisplayName());
+        return resolveItemName(output.id());
+    }
+
+    private List<String> buildStats(WorkshopRecipeOutput output) {
+        if (output.type() != WorkshopOutputType.WEAPON) {
+            return List.of("Amount: x" + output.amount());
+        }
+
+        WeaponTemplate weapon = weaponRegistry.get(output.id());
+        if (weapon == null) return List.of();
+
+        return List.of(
+                "Dmg " + String.format(Locale.ROOT, "%.1f", weapon.getDamage().getBody()),
+                "RPM " + weapon.getFireRateRpm(),
+                "Range " + (int) weapon.getRange()
+        );
+    }
+
+    private String stripColor(String value) {
+        return ChatColor.stripColor(color(value));
+    }
+
     private ItemStack createControlItem(Material material, String name) {
         ItemStack item = new ItemStack(material);
 
@@ -318,8 +570,12 @@ public final class WorkshopGuiService {
     }
 
     private int getMaxPage(int itemCount) {
+        return getMaxPage(itemCount, WorkshopGuiSlots.CONTENT_SIZE);
+    }
+
+    private int getMaxPage(int itemCount, int pageSize) {
         if (itemCount <= 0) return 0;
-        return (itemCount - 1) / WorkshopGuiSlots.CONTENT_SIZE;
+        return (itemCount - 1) / pageSize;
     }
 
     private String color(String value) {

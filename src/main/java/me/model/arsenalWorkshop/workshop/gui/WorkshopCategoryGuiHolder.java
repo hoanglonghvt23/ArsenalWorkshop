@@ -14,6 +14,7 @@ public final class WorkshopCategoryGuiHolder implements InventoryHolder {
     private final WorkshopCategory category;
     private final int page;
     private final Map<Integer, WorkshopRecipeTemplate> recipes = new HashMap<>();
+    private final Map<Integer, WorkshopCategory> tabs = new HashMap<>();
 
     private Inventory inventory;
 
@@ -40,6 +41,14 @@ public final class WorkshopCategoryGuiHolder implements InventoryHolder {
 
     public WorkshopRecipeTemplate getRecipe(int slot) {
         return recipes.get(slot);
+    }
+
+    public void setTab(int slot, WorkshopCategory tabCategory) {
+        tabs.put(slot, tabCategory);
+    }
+
+    public WorkshopCategory getTab(int slot) {
+        return tabs.get(slot);
     }
 
     @Override

@@ -1,6 +1,7 @@
 category:
   enabled: true
   display_name: "Magazines"
+  short_name: "Ammo"
   icon: arsenal:mag30_762x39mm
   slot: 12
   lore:

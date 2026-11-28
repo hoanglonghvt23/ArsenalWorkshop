@@ -433,7 +433,8 @@ public final class Bootstrap {
                 magazineItemFactory,
                 explosiveItemFactory,
                 armorTooltipBuilder,
-                weaponRegistry
+                weaponRegistry,
+                mainConfig.getWorkshopGuiGlyphExtra()
         );
         WorkshopGuiListener workshopGuiListener = new WorkshopGuiListener(workshopGuiService, workshopCraftingService);
         

@@ -1,6 +1,7 @@
 category:
   enabled: true
   display_name: "Air Support"
+  short_name: "Radio"
   icon: arsenal:air_strike_radio
   slot: 16
   lore:

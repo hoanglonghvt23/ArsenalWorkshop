@@ -68,6 +68,11 @@ public final class MainConfig extends AbstractConfig {
         return getConfiguration().getString("messages.death.gun", "{victim} was shot by {killer} using {weapon}");
     }
 
+    /** Extra pixels added to a font image width to get its advance (workshop GUI cursor calibration). */
+    public double getWorkshopGuiGlyphExtra() {
+        return getConfiguration().getDouble("workshop.gui.glyph_extra", 1.0);
+    }
+
     public String getWorkshopItemId() {
         return getConfiguration().getString("workshop.station.item", "arsenal:workshop");
     }
