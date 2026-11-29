@@ -316,7 +316,7 @@ public final class WorkshopGuiService {
         sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
 
         sideRight(title, 40, "STATS", Align.CENTER, TITLE_COLOR);
-        int[] statTops = {58, 67, 76, 85, 94, 103, 112, 121, 130};
+        int[] statTops = {49, 58, 67, 76, 85};
         List<String> stats = buildWeaponStats(output.id());
         for (int index = 0; index < Math.min(stats.size(), statTops.length); index++) {
             sideRight(title, statTops[index], stats.get(index), Align.LEFT, NAME_COLOR);

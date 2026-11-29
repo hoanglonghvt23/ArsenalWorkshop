@@ -78,7 +78,7 @@ public final class WeaponInteractionListener implements Listener {
         triggerService.stop(player);
         runtime.cycleFireMode();
         player.playSound(player.getLocation(), Sound.BLOCK_LEVER_CLICK, 0.8f, 1.4f);
-        hudService.update(player);
+        hudService.showFireMode(player);
     }
 
     @EventHandler

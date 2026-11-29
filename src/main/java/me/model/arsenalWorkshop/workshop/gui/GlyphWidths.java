@@ -4,7 +4,7 @@ package me.model.arsenalWorkshop.workshop.gui;
  * Advance widths (glyph width + 1 px spacing) of the vanilla ASCII font, which the workshop row fonts reuse.
  * The small font draws the same glyphs at 0.75 scale: advance = floor(0.5 + glyphWidth * 0.75) + 1, space = 3.
  */
-final class GlyphWidths {
+public final class GlyphWidths {
     private static final double SMALL_SCALE = 0.75;
 
     private GlyphWidths() {
@@ -30,7 +30,7 @@ final class GlyphWidths {
         };
     }
 
-    static int width(String text, boolean small) {
+    public static int width(String text, boolean small) {
         int width = 0;
         for (int i = 0; i < text.length(); i++) width += advance(text.charAt(i), small);
         return width;
