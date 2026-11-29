@@ -66,13 +66,6 @@ public final class PenetrationProcessor {
                 entity -> entity != context.getPlayer()
         );
 
-//        if (nextRayTrace == null) {
-//            Bukkit.getLogger().info("[DEBUG-PEN] Next ray trace hit nothing");
-//        } else {
-//            Bukkit.getLogger().info("[DEBUG-PEN] Next hit block: " + (nextRayTrace.getHitBlock() == null ? "null" : nextRayTrace.getHitBlock().getType()));
-//            Bukkit.getLogger().info("[DEBUG-PEN] Next hit entity: " + (nextRayTrace.getHitEntity() == null ? "null" : nextRayTrace.getHitEntity().getType()));
-//        }
-
         ShotResult nextShot = new ShotResult(nextOrigin, direction, remainingDistance, nextRayTrace);
         return PenetrationResult.penetrated(nextShot, newBlocksPenetrated);
     }

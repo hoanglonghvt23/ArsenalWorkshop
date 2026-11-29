@@ -24,7 +24,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.logging.Level;
 
-
 public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
     private static final String SUBCOMMAND_GIVE = "give";
