@@ -41,20 +41,38 @@ public final class TerrainEffectProcessor implements ExplosiveEffectProcessor<Te
 
         List<Block> blocks = new ArrayList<>();
 
+        double radiusSquared = radius * radius;
+        int minY = Math.max(world.getMinHeight(), cy - range);
+        int maxY = Math.min(world.getMaxHeight() - 1, cy + range);
+
         for (int x = cx - range; x <= cx + range; x++) {
-            for (int y = Math.max(world.getMinHeight(), cy - range); y <= Math.min(world.getMaxHeight() - 1, cy + range); y++) {
-                for (int z = cz - range; z <= cz + range; z++) {
-                    double dx = x + 0.5 - origin.getX();
+            double dx = x + 0.5 - origin.getX();
+            double dx2 = dx * dx;
+            if (dx2 > radiusSquared) continue;
+
+            for (int z = cz - range; z <= cz + range; z++) {
+                double dz = z + 0.5 - origin.getZ();
+                double dxz2 = dx2 + dz * dz;
+                if (dxz2 > radiusSquared) continue;
+
+                // Never load chunks from a blast: an unloaded chunk would be read synchronously on the main thread.
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+
+                for (int y = minY; y <= maxY; y++) {
                     double dy = y + 0.5 - origin.getY();
-                    double dz = z + 0.5 - origin.getZ();
-                    double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (distance > radius) continue;
+                    double distSquared = dxz2 + dy * dy;
+                    if (distSquared > radiusSquared) continue;
 
                     Block block = world.getBlockAt(x, y, z);
-                    if (!isBreakable(block)) continue;
+                    Material type = block.getType();
+                    // Cheap checks first; the container check (tile entity lookup) runs only for blocks that survive them.
+                    if (type.isAir() || type.getHardness() < 0.0F) continue;
 
+                    double distance = Math.sqrt(distSquared);
                     double limit = template.maxBlastResistance() * (1.0 - (1.0 - EDGE_STRENGTH) * (distance / radius));
-                    if (block.getType().getBlastResistance() > limit) continue;
+                    if (type.getBlastResistance() > limit) continue;
+
+                    if (!isBreakable(block)) continue;
 
                     blocks.add(block);
                 }
@@ -85,6 +103,7 @@ public final class TerrainEffectProcessor implements ExplosiveEffectProcessor<Te
         if (type.isAir() || block.isLiquid()) return false;
         if (type.getHardness() < 0.0F) return false; // bedrock, barrier, end portal frame, ...
         // Containers would spill or delete player items, so they survive like they would under a protection plugin.
-        return !(block.getState() instanceof Container);
+        // getState(false) skips the snapshot copy of the tile entity, we only need the type.
+        return !(block.getState(false) instanceof Container);
     }
 }
