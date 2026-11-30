@@ -16,7 +16,7 @@ public final class WeaponTriggerService {
     private final WeaponService weaponService;
 
     private final Map<UUID, WeaponTriggerState> activeTriggers = new HashMap<>();
-    private static final long AUTO_TRIGGER_TIMEOUT_MILLIS = 300L;
+    private static final long AUTO_TRIGGER_TIMEOUT_MILLIS = 230L;
     /**
      * Minecraft re-sends right-click about every 200 ms while the button stays down. A SEMI_AUTO / BURST trigger
      * must be released between shots, so a click arriving this soon after the previous one is a held button, not a new press.

@@ -56,6 +56,6 @@ public final class MagazineHudService {
         TextColor color = ammo <= 0 ? NamedTextColor.RED
                 : ammo * 5 <= template.getCapacity() ? NamedTextColor.GOLD
                 : NamedTextColor.YELLOW;
-        return AmmoHud.ammoLine(ammo + " / " + template.getCapacity(), color);
+        return AmmoHud.ammoLine(String.valueOf(ammo), color);
     }
 }

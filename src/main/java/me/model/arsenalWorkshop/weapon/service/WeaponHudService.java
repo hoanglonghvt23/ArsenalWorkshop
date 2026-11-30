@@ -24,7 +24,7 @@ import java.util.UUID;
 
 public final class WeaponHudService {
 
-    private static final long FIRE_MODE_SHOW_MILLIS = 1500L;
+    private static final long FIRE_MODE_SHOW_MILLIS = 1000L;
 
 
     private final WeaponRuntimeManager runtimeManager;

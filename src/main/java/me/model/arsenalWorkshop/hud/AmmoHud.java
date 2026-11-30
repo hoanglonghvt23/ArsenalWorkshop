@@ -18,7 +18,7 @@ public final class AmmoHud {
     private static final String ICON_CHAR = "";
     /** Pixels from the screen center to the left edge of the block (the hotbar edge is at 91). */
     private static final int START_X = 98;
-    private static final int ICON_GAP = 1;
+    private static final int ICON_GAP = 4;
     private static final int ICON_ADVANCE = 9;
 
     private AmmoHud() {
