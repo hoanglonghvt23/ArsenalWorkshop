@@ -352,7 +352,8 @@ public final class Bootstrap {
                 magazineItemData,
                 magazineItemFactory,
                 schedulerManager,
-                audioProcessor
+                audioProcessor,
+                new WeaponDurabilityService(weaponItemData)
         );
 
         WeaponScopeService weaponScopeService = new WeaponScopeService(runtimeManager);

@@ -36,7 +36,8 @@ public final class WeaponEquipmentService {
             return false;
         }
         MagazineRuntime magazine = weaponItemData.readMagazine(item);
-        runtimeManager.create(player.getUniqueId(), template, magazine);
+        WeaponRuntime runtime = runtimeManager.create(player.getUniqueId(), template, magazine);
+        runtime.setInternalAmmo(weaponItemData.readInternalAmmo(item));
 
         return true;
     }
@@ -51,6 +52,26 @@ public final class WeaponEquipmentService {
             weaponItemData.writeMagazine(item, runtime.getMagazine());
         }
         runtimeManager.remove(player.getUniqueId());
+    }
+
+    /** True when the live runtime no longer matches the weapon item in hand (the item data is the source of truth). */
+    public boolean isOutOfSync(Player player, ItemStack item) {
+        WeaponRuntime runtime = runtimeManager.get(player.getUniqueId());
+        if (runtime == null) return true;
+
+        String weaponId = weaponItemData.readWeaponId(item);
+        if (weaponId == null || !runtime.getTemplate().getId().equals(weaponId)) return true;
+
+        MagazineRuntime magazine = runtime.getMagazine();
+        String itemMagazineId = weaponItemData.readMagazineId(item);
+
+        if (magazine == null) {
+            if (itemMagazineId != null) return true;
+        } else if (!magazine.getTemplateId().equals(itemMagazineId) || magazine.getCurrentAmmo() != weaponItemData.readMagazineAmmo(item)) {
+            return true;
+        }
+
+        return runtime.getInternalAmmo() != weaponItemData.readInternalAmmo(item);
     }
 
     public WeaponRuntime getRuntime(Player player) {

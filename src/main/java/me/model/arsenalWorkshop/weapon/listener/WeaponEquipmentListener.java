@@ -8,7 +8,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -58,6 +62,62 @@ public final class WeaponEquipmentListener implements Listener {
         hudService.stop(player);
 
         if (weaponItemData.isWeapon(newItem) && equipmentService.equip(player, newItem)) hudService.start(player);
+    }
+
+    /** Moving, swapping or replacing items can change what is in the main hand without a held-slot event. */
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player player) scheduleResync(player);
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player) scheduleResync(player);
+    }
+
+    @EventHandler
+    public void onInventoryClose(InventoryCloseEvent event) {
+        if (event.getPlayer() instanceof Player player) scheduleResync(player);
+    }
+
+    @EventHandler
+    public void onSwapHands(PlayerSwapHandItemsEvent event) {
+        scheduleResync(event.getPlayer());
+    }
+
+    private void scheduleResync(Player player) {
+        schedulerManager.runLater(() -> resync(player), 1L);
+    }
+
+    private void resync(Player player) {
+        if (!player.isOnline()) return;
+
+        ItemStack mainHand = player.getInventory().getItemInMainHand();
+        WeaponRuntime runtime = equipmentService.getRuntime(player);
+
+        if (!weaponItemData.isWeapon(mainHand)) {
+            if (runtime == null) return;
+
+            triggerService.stop(player);
+            weaponService.cancelReload(player);
+            scopeService.disable(player);
+            equipmentService.unequip(player, null);
+            hudService.stop(player);
+            return;
+        }
+
+        if (!equipmentService.isOutOfSync(player, mainHand)) {
+            if (runtime != null) hudService.update(player);
+            return;
+        }
+
+        triggerService.stop(player);
+        weaponService.cancelReload(player);
+        scopeService.disable(player);
+        equipmentService.unequip(player, null);
+        hudService.stop(player);
+
+        if (equipmentService.equip(player, mainHand)) hudService.start(player);
     }
 
     @EventHandler

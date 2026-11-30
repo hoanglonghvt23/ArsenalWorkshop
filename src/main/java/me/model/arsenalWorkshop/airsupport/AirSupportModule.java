@@ -2,7 +2,7 @@ package me.model.arsenalWorkshop.airsupport;
 
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.airsupport.data.AirSupportSettings;
-import me.model.arsenalWorkshop.airsupport.gui.AirSupportGuiService;
+import me.model.arsenalWorkshop.airsupport.gui.AirSupportDialogService;
 import me.model.arsenalWorkshop.airsupport.input.CoordinatePromptService;
 import me.model.arsenalWorkshop.airsupport.listener.AirSupportListener;
 import me.model.arsenalWorkshop.airsupport.runtime.ActiveAirSupportRegistry;
@@ -18,8 +18,6 @@ import me.model.arsenalWorkshop.explosive.service.ExplosiveService;
 import me.model.arsenalWorkshop.item.ItemResolver;
 import me.model.arsenalWorkshop.registry.ExplosiveRegistry;
 import me.model.arsenalWorkshop.registry.SupplyDropRegistry;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.InventoryHolder;
 
 import java.util.Objects;
 
@@ -86,7 +84,7 @@ public final class AirSupportModule {
 
         this.planner = new AutoSupplyDropPlanner(plugin.getServer(), schedulerManager, service, plugin.getLogger());
         this.scheduler = new AirSupportScheduler(schedulerManager, service, planner, prompts, cooldowns);
-        this.listener = new AirSupportListener(service, prompts, new AirSupportGuiService(), chestManager, schedulerManager);
+        this.listener = new AirSupportListener(service, new AirSupportDialogService(service, schedulerManager), chestManager, schedulerManager);
 
         service.applySettings(parsed);
         eventManager.registerListener(listener);
@@ -132,10 +130,5 @@ public final class AirSupportModule {
         planner.stop();
         prompts.clear();
         service.shutdown();
-
-        for (Player player : plugin.getServer().getOnlinePlayers()) {
-            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-            if (holder instanceof me.model.arsenalWorkshop.airsupport.gui.AirSupportConfirmHolder) player.closeInventory();
-        }
     }
 }

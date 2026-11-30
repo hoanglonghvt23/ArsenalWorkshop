@@ -17,6 +17,7 @@ public final class WeaponItemData {
     private final NamespacedKey magazineAmmoKey;
     private final NamespacedKey projectileVisualKey;
     private final NamespacedKey internalAmmoKey;
+    private final NamespacedKey shotCountKey;
 
     public WeaponItemData(ArsenalWorkshop plugin) {
         Objects.requireNonNull(plugin, "plugin");
@@ -26,6 +27,7 @@ public final class WeaponItemData {
         this.magazineAmmoKey = new NamespacedKey(plugin, "weapon_magazine_ammo");
         this.projectileVisualKey = new NamespacedKey(plugin, "projectile_visual");
         this.internalAmmoKey = new NamespacedKey(plugin, "internal_ammo");
+        this.shotCountKey = new NamespacedKey(plugin, "durability_shots");
     }
 
     public void writeWeapon(ItemStack item, String weaponId) {
@@ -126,6 +128,20 @@ public final class WeaponItemData {
         if (item == null || !item.hasItemMeta()) return 0;
         Integer ammo = item.getItemMeta().getPersistentDataContainer().get(internalAmmoKey, PersistentDataType.INTEGER);
         return ammo != null ? Math.max(0, ammo) : 0;
+    }
+
+    public void writeShotCount(ItemStack item, int shots) {
+        Objects.requireNonNull(item, "item");
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        meta.getPersistentDataContainer().set(shotCountKey, PersistentDataType.INTEGER, Math.max(0, shots));
+        item.setItemMeta(meta);
+    }
+
+    public int readShotCount(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return 0;
+        Integer shots = item.getItemMeta().getPersistentDataContainer().get(shotCountKey, PersistentDataType.INTEGER);
+        return shots != null ? Math.max(0, shots) : 0;
     }
 
     public boolean hasMagazine(ItemStack item) {

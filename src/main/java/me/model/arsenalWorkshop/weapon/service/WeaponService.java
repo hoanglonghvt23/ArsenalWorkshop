@@ -36,6 +36,7 @@ public final class WeaponService {
     private final MagazineItemData magazineItemData;
     private final SchedulerManager schedulerManager;
     private final MagazineItemFactory magazineItemFactory;
+    private final WeaponDurabilityService durabilityService;
     private final Random random = new Random();
 
     public WeaponService(
@@ -46,7 +47,8 @@ public final class WeaponService {
             MagazineItemData magazineItemData,
             MagazineItemFactory magazineItemFactory,
             SchedulerManager schedulerManager,
-            WeaponAudioProcessor audioProcessor
+            WeaponAudioProcessor audioProcessor,
+            WeaponDurabilityService durabilityService
     ) {
         this.runtimeManager = Objects.requireNonNull(runtimeManager, "runtimeManager");
         this.fireProcessor = Objects.requireNonNull(fireProcessor, "fireProcessor");
@@ -56,6 +58,7 @@ public final class WeaponService {
         this.magazineItemFactory = Objects.requireNonNull(magazineItemFactory, "magazineItemFactory");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
         this.audioProcessor = Objects.requireNonNull(audioProcessor, "audioProcessor");
+        this.durabilityService = Objects.requireNonNull(durabilityService, "durabilityService");
     }
 
     public FireResult fire(Player player) {
@@ -97,6 +100,12 @@ public final class WeaponService {
 
         if (currentTime - runtime.getLastFireTime() < fireInterval) return FireResult.COOLDOWN;
 
+        if (durabilityService.isBroken(player.getInventory().getItemInMainHand())) {
+            durabilityService.explode(player);
+            runtimeManager.remove(player.getUniqueId());
+            return FireResult.BROKEN;
+        }
+
         double jamChance = template.getJamChance();
 
         if (jamChance > 0.0 && random.nextDouble() < jamChance) {
@@ -130,6 +139,7 @@ public final class WeaponService {
         runtime.setLastFireTime(currentTime);
 
         audioProcessor.playFire(player, template);
+        durabilityService.registerShot(player, weaponItem);
 
         FireContext context = new FireContext(player, runtime);
         fireProcessor.process(context);

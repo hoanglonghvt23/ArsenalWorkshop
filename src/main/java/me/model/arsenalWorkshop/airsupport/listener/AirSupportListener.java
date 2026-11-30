@@ -1,21 +1,14 @@
 package me.model.arsenalWorkshop.airsupport.listener;
 
-import io.papermc.paper.event.player.AsyncChatEvent;
-import me.model.arsenalWorkshop.airsupport.AirSupportRequestResult;
 import me.model.arsenalWorkshop.airsupport.AirSupportService;
-import me.model.arsenalWorkshop.airsupport.TargetValidator;
 import me.model.arsenalWorkshop.airsupport.data.AirSupportSettings;
 import me.model.arsenalWorkshop.airsupport.data.AirSupportType;
-import me.model.arsenalWorkshop.airsupport.gui.AirSupportConfirmHolder;
-import me.model.arsenalWorkshop.airsupport.gui.AirSupportGuiService;
-import me.model.arsenalWorkshop.airsupport.input.CoordinatePromptService;
+import me.model.arsenalWorkshop.airsupport.gui.AirSupportDialogService;
 import me.model.arsenalWorkshop.airsupport.runtime.SupplyDropRuntime;
 import me.model.arsenalWorkshop.airsupport.supply.SupplyChestManager;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -24,21 +17,15 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
- * Radio interaction, chat coordinate input, the confirmation GUI and supply chest events.
+ * Radio interaction (opens the coordinate dialog) and supply chest events.
  * Accepted requests live in the registry, so quitting or dying never cancels them.
  */
 public final class AirSupportListener implements Listener {
@@ -46,21 +33,18 @@ public final class AirSupportListener implements Listener {
     public static final String PERMISSION_STRIKE = "arsenal.airsupport.airstrike";
 
     private final AirSupportService service;
-    private final CoordinatePromptService prompts;
-    private final AirSupportGuiService guiService;
+    private final AirSupportDialogService dialogService;
     private final SupplyChestManager chestManager;
     private final SchedulerManager schedulerManager;
 
     public AirSupportListener(
             AirSupportService service,
-            CoordinatePromptService prompts,
-            AirSupportGuiService guiService,
+            AirSupportDialogService dialogService,
             SupplyChestManager chestManager,
             SchedulerManager schedulerManager
     ) {
         this.service = Objects.requireNonNull(service, "service");
-        this.prompts = Objects.requireNonNull(prompts, "prompts");
-        this.guiService = Objects.requireNonNull(guiService, "guiService");
+        this.dialogService = Objects.requireNonNull(dialogService, "dialogService");
         this.chestManager = Objects.requireNonNull(chestManager, "chestManager");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
     }
@@ -75,7 +59,6 @@ public final class AirSupportListener implements Listener {
         ItemStack item = event.getItem();
         if (item == null || item.getType().isAir()) return;
 
-        AirSupportSettings settings = service.getSettings();
         AirSupportSettings.Radio radio = service.identifyRadio(item);
         if (radio == null) return;
 
@@ -98,132 +81,13 @@ public final class AirSupportListener implements Listener {
             return;
         }
 
-        prompts.begin(player.getUniqueId(), radio.id(), player.getWorld().getUID(), settings.promptTimeoutSeconds());
-
-        player.sendMessage(ChatColor.GOLD + ChatColor.translateAlternateColorCodes('&', radio.displayName())
-                + ChatColor.YELLOW + ": type the target coordinates in chat as " + ChatColor.WHITE + "X Y Z"
-                + ChatColor.YELLOW + " (world: " + player.getWorld().getName() + "), or type " + ChatColor.WHITE + "cancel"
-                + ChatColor.YELLOW + ". Expires in " + settings.promptTimeoutSeconds() + "s.");
-    }
-
-    // ---------------------------------------------------------------- chat input
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onChat(AsyncChatEvent event) {
-        Player player = event.getPlayer();
-
-        if (!prompts.isPrompting(player.getUniqueId())) return;
-
-        event.setCancelled(true);
-
-        String text = PlainTextComponentSerializer.plainText().serialize(event.message());
-
-        // Bukkit/world access must happen on the main thread.
-        schedulerManager.runSync(() -> handleChatInput(player, text));
-    }
-
-    private void handleChatInput(Player player, String text) {
-        UUID playerId = player.getUniqueId();
-        CoordinatePromptService.Session session = prompts.get(playerId);
-
-        if (session == null || !player.isOnline()) return;
-
-        if (text.trim().equalsIgnoreCase("cancel")) {
-            prompts.end(playerId);
-            player.sendMessage(ChatColor.YELLOW + "Request cancelled.");
-            return;
-        }
-
-        int[] coordinates = CoordinatePromptService.parseCoordinates(text);
-
-        if (coordinates == null) {
-            player.sendMessage(ChatColor.RED + "Invalid input. Type three numbers like: 120 70 -340 (or cancel).");
-            return;
-        }
-
-        World world = player.getServer().getWorld(session.worldId());
-
-        if (world == null) {
-            prompts.end(playerId);
-            player.sendMessage(ChatColor.RED + "The target world is not available.");
-            return;
-        }
-
-        AirSupportSettings.Radio radio = service.getSettings().radio(session.radioId());
-
-        if (radio == null || !service.getSettings().radioUsable(radio)) {
-            prompts.end(playerId);
-            player.sendMessage(ChatColor.RED + "This radio is no longer available.");
-            return;
-        }
-
-        TargetValidator.Result validation = service.previewTarget(radio, world, coordinates[0], coordinates[1], coordinates[2]);
-
-        if (!validation.valid()) {
-            player.sendMessage(ChatColor.RED + validation.reason() + " Type new coordinates or cancel.");
-            return;
-        }
-
-        prompts.end(playerId);
-        guiService.openConfirm(player, radio, session.worldId(), coordinates[0], coordinates[1], coordinates[2]);
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        prompts.end(event.getPlayer().getUniqueId());
-    }
-
-    // ---------------------------------------------------------------- confirmation GUI
-
-    @EventHandler
-    public void onGuiClick(InventoryClickEvent event) {
-        Inventory top = event.getView().getTopInventory();
-
-        if (!(top.getHolder() instanceof AirSupportConfirmHolder holder)) return;
-
-        event.setCancelled(true);
-
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (event.getClickedInventory() != top) return;
-
-        int slot = event.getRawSlot();
-
-        if (slot == AirSupportConfirmHolder.CANCEL_SLOT) {
-            if (holder.resolve()) player.sendMessage(ChatColor.YELLOW + "Request cancelled.");
-            player.closeInventory();
-            return;
-        }
-
-        if (slot != AirSupportConfirmHolder.CONFIRM_SLOT) return;
-        if (!holder.resolve()) return;
-
-        player.closeInventory();
-
-        AirSupportRequestResult result = service.requestManual(
-                player.getUniqueId(),
-                holder.getRadioId(),
-                holder.getWorldId(),
-                holder.getX(),
-                holder.getY(),
-                holder.getZ()
-        );
-
-        player.sendMessage((result.accepted() ? ChatColor.GREEN : ChatColor.RED) + result.message());
-    }
-
-    @EventHandler
-    public void onGuiDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof AirSupportConfirmHolder) event.setCancelled(true);
+        dialogService.open(player, radio);
     }
 
     // ---------------------------------------------------------------- supply chests
 
     @EventHandler
     public void onChestClose(InventoryCloseEvent event) {
-        InventoryHolder holder = event.getInventory().getHolder();
-
-        if (holder instanceof AirSupportConfirmHolder) return;
-
         Location location = event.getInventory().getLocation();
         if (location == null) return;
 
