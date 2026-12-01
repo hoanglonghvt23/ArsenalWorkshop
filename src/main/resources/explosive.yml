@@ -63,16 +63,16 @@ smoke_grenade:
 
   effects:
     - type: SMOKE
-      radius: 8.0
-      height: 5.0
+      radius: 5.0
       duration_seconds: 25
       expand_seconds: 4
       update_interval_ticks: 4
       particle_count: 12
-      particle: LARGE_SMOKE
-      # Opaque body made of block display entities: blocks sight from outside and inside.
-      solid_block: LIGHT_GRAY_CONCRETE_POWDER
-      solid_layers: 4
+      particle: CLOUD
+      # Opaque body: one item display (1 block in size) per free block cell inside the spherical smoke.
+      solid_block: WHITE_CONCRETE_POWDER
+      interior_skip: 0.2   # fraction of the inner cells left out (the outer shell stays complete)
+      max_cells: 1500   # safety cap on the number of display entities per smoke
 
     - type: AUDIO
       sound: "minecraft:block.fire.extinguish"

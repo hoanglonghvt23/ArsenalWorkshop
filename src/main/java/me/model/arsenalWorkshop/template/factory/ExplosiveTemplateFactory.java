@@ -158,14 +158,14 @@ public final class ExplosiveTemplateFactory extends AbstractTemplateFactory<Expl
     private SmokeEffectTemplate parseSmokeEffect(Map<?, ?> map) {
         return new SmokeEffectTemplate(
                 getDouble(map, "radius", 1.0),
-                getDouble(map, "height", 3.0),
                 secondsToTicks(getDouble(map, "duration_seconds", 5.0)),
                 secondsToTicks(getDouble(map, "expand_seconds", 0.0)),
                 getInt(map, "update_interval_ticks", 4),
                 getInt(map, "particle_count", 20),
                 parseParticle(getRequiredString(map, "particle")),
                 parseSolidBlock(map.get("solid_block")),
-                getInt(map, "solid_layers", 4)
+                getInt(map, "max_cells", 1500),
+                getDouble(map, "interior_skip", 0.2)
         );
     }
 

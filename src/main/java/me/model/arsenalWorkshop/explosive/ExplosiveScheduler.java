@@ -13,23 +13,29 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.World;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class ExplosiveScheduler {
     private static final int SMOKE_SHRINK_TICKS = 40;
+    private static final int SMOKE_CELLS_PER_TICK = 150;
+    private static final double SMOKE_CENTER_LIFT = 1.0;
 
     private final Server server;
     private final SchedulerManager schedulerManager;
@@ -149,21 +155,26 @@ public final class ExplosiveScheduler {
         ThreadLocalRandom random = ThreadLocalRandom.current();
 
         for (int i = 0; i < template.particleCount(); i++) {
-            double angle = random.nextDouble(0.0, Math.PI * 2.0);
-            double distance = Math.sqrt(random.nextDouble()) * radius;
+            double x;
+            double y;
+            double z;
 
-            double x = runtime.getX() + Math.cos(angle) * distance;
-            double y = runtime.getY() + random.nextDouble(0.0, template.height());
-            double z = runtime.getZ() + Math.sin(angle) * distance;
+            // Uniform random point inside the sphere (rejection sampling).
+            do {
+                x = random.nextDouble(-1.0, 1.0);
+                y = random.nextDouble(-1.0, 1.0);
+                z = random.nextDouble(-1.0, 1.0);
+            } while (x * x + y * y + z * z > 1.0);
 
-            world.spawnParticle(template.particle(), x, y, z, 1, 0.15, 0.15, 0.15, 0.0);
+            world.spawnParticle(template.particle(), runtime.getX() + x * radius, smokeCenterY(runtime) + y * radius, runtime.getZ() + z * radius, 1, 0.15, 0.15, 0.15, 0.0);
         }
     }
 
     /**
-     * Opaque smoke body: a few block displays at different yaw angles form a round column. Each box is paired with
-     * an inverted twin (negative scale) so it is opaque both from outside and from inside, which blocks sight in both
-     * directions. The client animates growing and shrinking, so there is no per-tick server cost.
+     * Opaque smoke body: one item display per block cell inside the smoke sphere, each exactly one block in size,
+     * so a cell is a solid cube both from outside and from inside (a neighbouring cube's outer face always faces the
+     * viewer). Cells are spawned in batches ordered from the centre outwards, which also makes the cloud expand. The
+     * client animates growing and shrinking, so there is no per-tick server cost.
      */
     private void updateSmokeBody(World world, SmokeEffectRuntime runtime) {
         SmokeEffectTemplate template = runtime.getTemplate();
@@ -181,55 +192,128 @@ public final class ExplosiveScheduler {
     }
 
     private void spawnSmokeBody(World world, SmokeEffectRuntime runtime, SmokeEffectTemplate template) {
-        BlockData data = template.solidBlock().createBlockData();
-        Location base = new Location(world, runtime.getX(), runtime.getY() + template.height() / 2.0, runtime.getZ());
+        List<int[]> cells = collectSmokeCells(world, runtime, template);
+        int growTicks = Math.max(2, template.expandTicks() / 4);
 
-        for (int layer = 0; layer < template.solidLayers(); layer++) {
-            float yaw = (float) Math.toRadians(90.0 * layer / template.solidLayers());
+        for (int start = 0, batch = 0; start < cells.size(); start += SMOKE_CELLS_PER_TICK, batch++) {
+            List<int[]> slice = cells.subList(start, Math.min(cells.size(), start + SMOKE_CELLS_PER_TICK));
+            int delay = template.expandTicks() <= 0 ? 0 : (int) ((long) batch * template.expandTicks() / Math.max(1, cells.size() / SMOKE_CELLS_PER_TICK + 1));
 
-            for (int twin = 0; twin < 2; twin++) {
-                boolean inverted = twin == 1;
-                BlockDisplay display = world.spawn(base, BlockDisplay.class, entity -> {
-                    entity.setBlock(data);
-                    entity.setPersistent(false);
-                    entity.setBrightness(new Display.Brightness(15, 15));
-                    entity.setShadowRadius(0.0f);
-                    entity.setViewRange(2.0f);
-                    entity.setTransformation(boxTransformation(template, yaw, inverted, 0.0f));
-                });
-                runtime.getBoxes().add(new SmokeEffectRuntime.SmokeBox(display.getUniqueId(), yaw, inverted));
+            schedulerManager.runLater(() -> spawnSmokeBatch(world, runtime, template, slice, growTicks), delay);
+        }
+    }
+
+    private void spawnSmokeBatch(World world, SmokeEffectRuntime runtime, SmokeEffectTemplate template, List<int[]> cells, int growTicks) {
+        if (runtime.isExpired() || runtime.isShrinking()) return;
+
+        ItemStack item = new ItemStack(template.solidBlock());
+        List<ItemDisplay> spawned = new ArrayList<>(cells.size());
+
+        for (int[] cell : cells) {
+            Location center = new Location(world, cell[0] + 0.5, cell[1] + 0.5, cell[2] + 0.5);
+
+            ItemDisplay display = world.spawn(center, ItemDisplay.class, entity -> {
+                entity.setItemStack(item);
+                entity.setPersistent(false);
+                entity.setBrightness(new Display.Brightness(15, 15));
+                entity.setShadowRadius(0.0f);
+                entity.setViewRange(2.0f);
+                entity.setTransformation(cellTransformation(0.0f));
+            });
+
+            runtime.getBoxes().add(new SmokeEffectRuntime.SmokeBox(display.getUniqueId()));
+            spawned.add(display);
+        }
+
+        // A moment later the cells animate from nothing to a full block; the client interpolates the growth.
+        List<UUID> ids = spawned.stream().map(Entity::getUniqueId).toList();
+        schedulerManager.runLater(() -> {
+            if (runtime.isExpired() || runtime.isShrinking()) return;
+
+            for (UUID id : ids) {
+                if (!(world.getEntity(id) instanceof ItemDisplay display)) continue;
+                display.setInterpolationDelay(0);
+                display.setInterpolationDuration(growTicks);
+                display.setTransformation(cellTransformation(1.0f));
+            }
+        }, 2L);
+    }
+
+    /** The smoke is a sphere resting on the ground: its centre is a little above the grenade's position. */
+    private double smokeCenterY(SmokeEffectRuntime runtime) {
+        return runtime.getY() + SMOKE_CENTER_LIFT;
+    }
+
+    /** Free (non-solid) block cells inside the smoke sphere, nearest to the centre first, capped by max_cells. */
+    private List<int[]> collectSmokeCells(World world, SmokeEffectRuntime runtime, SmokeEffectTemplate template) {
+        double radius = template.radius();
+        int cx = (int) Math.floor(runtime.getX());
+        int cz = (int) Math.floor(runtime.getZ());
+        double centerY = smokeCenterY(runtime);
+        int cy = (int) Math.floor(centerY);
+        int reach = (int) Math.ceil(radius);
+
+        double innerRadius = Math.max(0.0, radius - 1.0);
+        double innerRadiusSquared = innerRadius * innerRadius;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+
+        List<int[]> cells = new ArrayList<>();
+
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                double ox = cx + dx + 0.5 - runtime.getX();
+                double oz = cz + dz + 0.5 - runtime.getZ();
+                if (ox * ox + oz * oz > radius * radius) continue;
+
+                int x = cx + dx;
+                int z = cz + dz;
+
+                // Never force chunks to load: unloaded columns are simply skipped.
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+
+                for (int dy = -reach; dy <= reach; dy++) {
+                    int y = cy + dy;
+                    double oy = y + 0.5 - centerY;
+                    if (ox * ox + oy * oy + oz * oz > radius * radius) continue;
+                    if (y < world.getMinHeight() || y >= world.getMaxHeight()) continue;
+                    if (!world.getBlockAt(x, y, z).isPassable()) continue;
+
+                    // Deep inside the sphere (every neighbouring cell is also inside) some cells are left out:
+                    // the outer shell stays complete, so sight is still blocked, but there are fewer entities.
+                    if (ox * ox + oy * oy + oz * oz <= innerRadiusSquared && random.nextDouble() < template.interiorSkip()) continue;
+
+                    cells.add(new int[]{x, y, z});
+                }
             }
         }
 
-        // A moment later the boxes animate from nothing to full size; the client interpolates the growth.
-        int growTicks = Math.max(1, template.expandTicks());
-        schedulerManager.runLater(() -> animateSmokeBody(world, runtime, 1.0f, growTicks), 2L);
+        double cxx = runtime.getX();
+        double czz = runtime.getZ();
+
+        cells.sort(Comparator.comparingDouble(c -> {
+            double ddx = c[0] + 0.5 - cxx;
+            double ddy = c[1] + 0.5 - centerY;
+            double ddz = c[2] + 0.5 - czz;
+            return ddx * ddx + ddy * ddy + ddz * ddz;
+        }));
+
+        return cells.size() > template.maxCells() ? new ArrayList<>(cells.subList(0, template.maxCells())) : cells;
     }
 
     private void animateSmokeBody(World world, SmokeEffectRuntime runtime, float factor, int ticks) {
-        SmokeEffectTemplate template = runtime.getTemplate();
-
         for (SmokeEffectRuntime.SmokeBox box : runtime.getBoxes()) {
-            if (!(world.getEntity(box.entityId()) instanceof BlockDisplay display)) continue;
+            if (!(world.getEntity(box.entityId()) instanceof ItemDisplay display)) continue;
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(ticks);
-            display.setTransformation(boxTransformation(template, box.yaw(), box.inverted(), factor));
+            display.setTransformation(cellTransformation(factor));
         }
     }
 
-    /** Box of width 1.5 x radius and the template height, scaled by {@code factor}, centered on the entity position. */
-    private Transformation boxTransformation(SmokeEffectTemplate template, float yaw, boolean inverted, float factor) {
-        float f = Math.max(0.001f, factor);
-        float side = (float) (template.radius() * 1.5) * f;
-        float height = (float) template.height() * f;
-        float sign = inverted ? -1.0f : 1.0f;
+    /** A cube of {@code factor} blocks (1 = exactly one block), centered on the entity position. */
+    private Transformation cellTransformation(float factor) {
+        float size = Math.max(0.001f, factor);
 
-        Vector3f scale = new Vector3f(side * sign, height * sign, side * sign);
-        Quaternionf rotation = new Quaternionf().rotationY(yaw);
-        // Block displays are scaled from their corner, so shift by half the (rotated) size to keep the box centered.
-        Vector3f translation = rotation.transform(new Vector3f(scale).mul(0.5f)).negate();
-
-        return new Transformation(translation, rotation, scale, new Quaternionf());
+        return new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(size, size, size), new Quaternionf());
     }
 
     private void updateZone(World world, ZoneEffectRuntime runtime) {

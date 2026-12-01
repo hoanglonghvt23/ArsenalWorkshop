@@ -14,8 +14,8 @@ public final class SmokeEffectRuntime extends PersistentEffectRuntime {
     private boolean solidSpawned;
     private boolean shrinking;
 
-    /** One block display of the opaque body: ids and numbers only, never entity references. */
-    public record SmokeBox(UUID entityId, float yaw, boolean inverted) {
+    /** One display of the opaque body: ids only, never entity references. */
+    public record SmokeBox(UUID entityId) {
     }
 
     public SmokeEffectRuntime(UUID worldId, double x, double y, double z, SmokeEffectTemplate template) {
