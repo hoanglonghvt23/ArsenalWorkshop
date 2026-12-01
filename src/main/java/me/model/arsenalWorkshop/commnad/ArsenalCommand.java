@@ -22,10 +22,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
+    private static final String SUBCOMMAND_RELOAD = "reload";
     private static final String SUBCOMMAND_GIVE = "give";
     private static final String SUBCOMMAND_SKIN = "skin";
     private static final String SUBCOMMAND_WORKSHOP = "workshop";
@@ -51,6 +53,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private final PlayerSkinService playerSkinService;
     private final WorkshopGuiService workshopGuiService;
     private final AirSupportCommand airSupportCommand;
+    private final Supplier<String> reloader;
 
     public ArsenalCommand(
             ArsenalWorkshop plugin,
@@ -62,7 +65,8 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             ExplosiveRegistry explosiveRegistry,
             PlayerSkinService playerSkinService,
             WorkshopGuiService workshopGuiService,
-            AirSupportCommand airSupportCommand
+            AirSupportCommand airSupportCommand,
+            Supplier<String> reloader
     ) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.weaponItemFactory = Objects.requireNonNull(weaponItemFactory, "weaponItemFactory");
@@ -74,10 +78,17 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         this.playerSkinService = Objects.requireNonNull(playerSkinService, "playerSkinService");
         this.workshopGuiService = Objects.requireNonNull(workshopGuiService, "workshopGuiService");
         this.airSupportCommand = Objects.requireNonNull(airSupportCommand, "airSupportCommand");
+        this.reloader = Objects.requireNonNull(reloader, "reloader");
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1 && args[0].equalsIgnoreCase(SUBCOMMAND_RELOAD)) {
+            String error = reloader.get();
+            sender.sendMessage(error == null ? "ArsenalWorkshop reloaded: all configs reread and gameplay rebuilt." : error);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Only players can use this command.");
             return true;
@@ -259,7 +270,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             return sender.hasPermission(AirSupportCommand.PERMISSION_ADMIN) ? airSupportCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length)) : List.of();
         }
 
-        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT), args[0]);
+        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT, SUBCOMMAND_RELOAD), args[0]);
 
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase(SUBCOMMAND_GIVE)) return filter(List.of(TYPE_WEAPON, TYPE_MAGAZINE, TYPE_EXPLOSIVE), args[1]);

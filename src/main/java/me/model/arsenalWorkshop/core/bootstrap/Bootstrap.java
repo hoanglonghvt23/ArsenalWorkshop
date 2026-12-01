@@ -60,6 +60,7 @@ import me.model.arsenalWorkshop.workshop.service.WorkshopCraftingService;
 import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
 import me.model.arsenalWorkshop.workshop.service.WorkshopWeaponSkinService;
 import org.bukkit.Bukkit;
+import org.bukkit.event.HandlerList;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -70,7 +71,9 @@ import java.util.logging.Level;
 public final class Bootstrap {
     private final ArsenalWorkshop plugin;
 
-    private final ServiceContainer services;
+    private ServiceContainer services;
+    private ConfigManager configManager;
+    private boolean gameplayEnabled;
     private final SchedulerManager schedulerManager;
     private final EventManager eventManager;
     private final CommandManager commandManager;
@@ -102,13 +105,11 @@ public final class Bootstrap {
         plugin.getLogger().info("Paper Version : " + plugin.getServer().getVersion());
         plugin.getLogger().info("Plugin Version: " + plugin.getPluginMeta().getVersion());
 
-        services.registerService(SchedulerManager.class, schedulerManager);
-        services.registerService(EventManager.class, eventManager);
-        services.registerService(CommandManager.class, commandManager);
+        registerCoreServices();
 
         ConfigLoader configLoader = new ConfigLoader(plugin);
         ConfigRegistry configRegistry = new ConfigRegistry();
-        ConfigManager configManager = new ConfigManager(configRegistry);
+        configManager = new ConfigManager(configRegistry);
 
         configManager.register(new MainConfig(configLoader));
         configManager.register(new WeaponConfig(configLoader));
@@ -128,15 +129,93 @@ public final class Bootstrap {
 
     public void disable() {
         active = false;
+        gameplayEnabled = false;
 
+        stopGameplay();
+        if (databaseManager != null) databaseManager.close();
+    }
+
+    private void registerCoreServices() {
+        services.registerService(SchedulerManager.class, schedulerManager);
+        services.registerService(EventManager.class, eventManager);
+        services.registerService(CommandManager.class, commandManager);
+    }
+
+    private void stopGameplay() {
         if (weaponScheduler != null) weaponScheduler.stop();
         if (weaponTriggerService != null) weaponTriggerService.clear();
         if (rocketService != null) rocketService.clear();
         if (flameService != null) flameService.clear();
         if (playerSkinService != null) playerSkinService.clear();
-        if (databaseManager != null) databaseManager.close();
         if (airSupportModule != null) airSupportModule.stop();
         if (explosiveScheduler != null) explosiveScheduler.stop();
+    }
+
+    /**
+     * Rereads every config file and rebuilds all gameplay objects (registries, services, listeners, timers).
+     * The database connection is kept. Thrown explosives, flying rockets and flames, and pending radio
+     * strikes are dropped. If a config file cannot be parsed nothing is touched; if a template is invalid
+     * gameplay stays down until the file is fixed and the command is run again.
+     *
+     * @return null on success, otherwise a message for the sender
+     */
+    public String reload() {
+        if (!active || !gameplayEnabled) return "Gameplay is not enabled yet (database still starting, or a previous reload failed: fix the config and retry).";
+
+        try {
+            configManager.reloadAll();
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(Level.SEVERE, "Reload aborted, a config file could not be read.", exception);
+            return "Reload aborted, nothing changed: " + exception.getMessage();
+        }
+
+        releaseHeldWeapons();
+        gameplayEnabled = false;
+        stopGameplay();
+        HandlerList.unregisterAll(plugin);
+        Bukkit.getScheduler().cancelTasks(plugin);
+
+        services = new ServiceContainer();
+        registerCoreServices();
+        services.registerService(ConfigManager.class, configManager);
+        services.registerService(DatabaseManager.class, databaseManager);
+
+        try {
+            enableGameplay(configManager);
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(Level.SEVERE, "Reload failed, gameplay is disabled until the config is fixed.", exception);
+            return "Reload failed, gameplay is disabled until fixed (run /arsenal reload again): " + exception.getMessage();
+        }
+
+        restoreHeldWeapons();
+
+        return null;
+    }
+
+    /** Gives back pending magazines and writes the live ammo to the items before the runtimes are dropped. */
+    private void releaseHeldWeapons() {
+        if (!services.containsService(WeaponService.class)) return;
+
+        WeaponService weaponService = services.getService(WeaponService.class);
+        WeaponEquipmentService equipmentService = services.getService(WeaponEquipmentService.class);
+        WeaponHudService hudService = services.getService(WeaponHudService.class);
+        WeaponScopeService scopeService = services.getService(WeaponScopeService.class);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            weaponService.cancelReload(player);
+            scopeService.disable(player);
+            equipmentService.unequip(player, player.getInventory().getItemInMainHand());
+            hudService.stop(player);
+        }
+    }
+
+    private void restoreHeldWeapons() {
+        WeaponEquipmentService equipmentService = services.getService(WeaponEquipmentService.class);
+        WeaponHudService hudService = services.getService(WeaponHudService.class);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (equipmentService.equip(player, player.getInventory().getItemInMainHand())) hudService.start(player);
+        }
     }
 
     private void initializeDatabase(ConfigManager configManager) {
@@ -477,9 +556,12 @@ public final class Bootstrap {
                 explosiveRegistry,
                 playerSkinService,
                 workshopGuiService,
-                new AirSupportCommand(airSupportModule)
+                new AirSupportCommand(airSupportModule),
+                this::reload
         );
         commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);
+
+        gameplayEnabled = true;
 
         plugin.getLogger().info("ArsenalWorkshop started successfully.");
         plugin.getLogger().info("========================================");
