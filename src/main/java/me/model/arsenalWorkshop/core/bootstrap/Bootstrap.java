@@ -8,6 +8,7 @@ import me.model.arsenalWorkshop.armor.processor.ArmorProcessor;
 import me.model.arsenalWorkshop.item.ArmorTooltipBuilder;
 import me.model.arsenalWorkshop.armor.type.ArmorSlot;
 import me.model.arsenalWorkshop.commnad.ArsenalCommand;
+import me.model.arsenalWorkshop.commnad.SkinCommand;
 import me.model.arsenalWorkshop.config.ConfigManager;
 import me.model.arsenalWorkshop.config.loader.ConfigException;
 import me.model.arsenalWorkshop.config.loader.ConfigLoader;
@@ -560,6 +561,7 @@ public final class Bootstrap {
                 this::reload
         );
         commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);
+        commandManager.registerCommand("skin", new SkinCommand(workshopGuiService));
 
         gameplayEnabled = true;
 

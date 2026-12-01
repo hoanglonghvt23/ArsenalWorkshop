@@ -19,6 +19,7 @@ import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder.Align;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import me.model.arsenalWorkshop.workshop.gui.SkinCollectionGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiSlots;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopMainGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopSkinGuiHolder;
@@ -326,6 +327,118 @@ public final class WorkshopGuiService {
         holder.bindInventory(inventory);
         items.forEach(inventory::setItem);
         player.openInventory(inventory);
+    }
+
+    /**
+     * View-only list of every unlockable weapon skin at a fixed position: the ones the player owns show the skin,
+     * the others a barrier named after the skin. Nothing here can be crafted or taken.
+     */
+    public void openSkinCollection(Player player, int page) {
+        Objects.requireNonNull(player, "player");
+
+        if (!weaponSkinService.isLoaded(player)) {
+            player.sendMessage(color("&cYour skin data is still loading, try again in a moment."));
+            return;
+        }
+
+        List<WeaponItemMapping> skins = weaponSkinService.getCollectionSkins();
+        int ownedCount = (int) skins.stream().filter(mapping -> weaponSkinService.isAvailable(player, mapping)).count();
+
+        int maxPage = getMaxPage(skins.size(), WorkshopGuiLayout.RECIPES_PER_PAGE);
+        int safePage = Math.max(0, Math.min(page, maxPage));
+
+        SkinCollectionGuiHolder holder = new SkinCollectionGuiHolder(safePage);
+        WorkshopTitleBuilder title = newTitle("gui_recipes");
+        title.text("MY SKINS", 14, 10, 120, Align.LEFT, TITLE_COLOR);
+
+        Map<Integer, ItemStack> items = new HashMap<>();
+
+        // One tab for now (guns), drawn like the selected tab of the recipe list.
+        WorkshopCategory weaponCategory = enabledCategories().stream()
+                .filter(category -> category.getRecipes().stream().anyMatch(recipe -> recipe.getOutput().type() == WorkshopOutputType.WEAPON))
+                .findFirst()
+                .orElse(null);
+
+        if (weaponCategory != null) {
+            items.put(WorkshopGuiLayout.TAB_FIRST, createCategoryIcon(weaponCategory.getTemplate()));
+
+            FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
+            if (underline.exists()) title.glyph(underline, WorkshopGuiLayout.slotX(WorkshopGuiLayout.TAB_FIRST) - 1);
+        }
+
+        int startIndex = safePage * WorkshopGuiLayout.RECIPES_PER_PAGE;
+        int endIndex = Math.min(startIndex + WorkshopGuiLayout.RECIPES_PER_PAGE, skins.size());
+
+        for (int index = startIndex; index < endIndex; index++) {
+            WeaponItemMapping mapping = skins.get(index);
+
+            boolean owned = weaponSkinService.isAvailable(player, mapping);
+
+            items.put(WorkshopGuiLayout.itemSlot(index - startIndex), owned ? createCollectionIcon(mapping) : createLockedIcon(mapping));
+        }
+
+        items.put(WorkshopGuiLayout.CLOSE, createControlItem(Material.BARRIER, "&cClose"));
+
+        if (safePage > 0) items.put(WorkshopGuiLayout.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
+        if (safePage < maxPage) items.put(WorkshopGuiLayout.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
+
+        title.text(String.valueOf(safePage + 1), 76, WorkshopGuiLayout.slotX(WorkshopGuiLayout.PAGE_NUMBER), 16, Align.CENTER, NAME_COLOR);
+
+        if (skins.isEmpty()) {
+            title.text("No skins exist yet", 60, 8, 144, Align.CENTER, MUTED_COLOR);
+        }
+
+        sideLeft(title, 40, "SKINS", Align.CENTER, TITLE_COLOR);
+        sideLeft(title, 58, "Owned " + ownedCount + "/" + skins.size(), Align.LEFT, NAME_COLOR);
+        sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
+
+        String[] info = {"INFO", "View only"};
+        int[] infoTops = {40, 49, 58, 67, 76, 85, 94};
+        for (int index = 0; index < info.length; index++) {
+            sideRight(title, infoTops[index], info[index], Align.LEFT, index == 0 ? TITLE_COLOR : MUTED_COLOR);
+        }
+
+        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiLayout.SIZE, title.build());
+        holder.bindInventory(inventory);
+        items.forEach(inventory::setItem);
+        player.openInventory(inventory);
+    }
+
+    /** Barrier standing in for a skin the player does not own; it keeps the skin's name and says "Not Owned". */
+    private ItemStack createLockedIcon(WeaponItemMapping mapping) {
+        ItemStack icon = new ItemStack(Material.BARRIER);
+        ItemMeta meta = icon.getItemMeta();
+
+        if (meta != null) {
+            // Keep the skin's own name (and its colours) from the ItemsAdder item.
+            ItemMeta skinMeta = itemResolver.create(mapping.getId(), 1).getItemMeta();
+            if (skinMeta != null && skinMeta.hasDisplayName()) meta.displayName(skinMeta.displayName());
+            else meta.setDisplayName(color("&f" + resolveItemName(mapping.getId())));
+
+            meta.setLore(List.of(color("&cNot Owned")));
+            icon.setItemMeta(meta);
+        }
+
+        return icon;
+    }
+
+    private ItemStack createCollectionIcon(WeaponItemMapping mapping) {
+        ItemStack icon = withWeaponTooltip(itemResolver.create(mapping.getId(), 1), mapping.getWeaponId());
+
+        ItemMeta meta = icon.getItemMeta();
+
+        if (meta != null) {
+            List<String> lore = new ArrayList<>();
+            if (meta.hasLore() && meta.getLore() != null) {
+                lore.addAll(meta.getLore());
+                lore.add("");
+            }
+            lore.add(color("&aUnlocked Skin"));
+            meta.setLore(lore);
+            icon.setItemMeta(meta);
+        }
+
+        return icon;
     }
 
     private ItemStack createCategoryIcon(WorkshopCategoryTemplate template) {

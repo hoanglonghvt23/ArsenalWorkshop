@@ -27,6 +27,19 @@ public final class WorkshopWeaponSkinService {
                 .toList();
     }
 
+    public boolean isLoaded(Player player) {
+        return playerSkinService.isLoaded(player.getUniqueId());
+    }
+
+    /** Every unlockable (non-default) skin that exists, sorted by weapon then skin id. */
+    public List<WeaponItemMapping> getCollectionSkins() {
+        return weaponItemRegistry.values()
+                .stream()
+                .filter(mapping -> !mapping.isDefaultSkin())
+                .sorted(java.util.Comparator.comparing(WeaponItemMapping::getWeaponId).thenComparing(WeaponItemMapping::getId))
+                .toList();
+    }
+
     public List<WeaponItemMapping> getAllSkins(String weaponId) {
         Objects.requireNonNull(weaponId, "weaponId");
 

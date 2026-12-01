@@ -2,6 +2,7 @@ package me.model.arsenalWorkshop.workshop.listener;
 
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.workshop.data.*;
+import me.model.arsenalWorkshop.workshop.gui.SkinCollectionGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCraftGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiLayout;
@@ -73,6 +74,22 @@ public final class WorkshopGuiListener implements Listener {
 
         if (holder instanceof WorkshopSkinGuiHolder skinHolder) {
             handleSkinClick(player, skinHolder, rawSlot);
+            return;
+        }
+
+        if (holder instanceof SkinCollectionGuiHolder collectionHolder) {
+            handleCollectionClick(player, collectionHolder, rawSlot);
+        }
+    }
+
+    /** View only: only the page buttons and Close do anything. */
+    private void handleCollectionClick(Player player, SkinCollectionGuiHolder holder, int slot) {
+        if (slot == WorkshopGuiLayout.CLOSE) {
+            player.closeInventory();
+        } else if (slot == WorkshopGuiLayout.PREVIOUS_PAGE) {
+            if (holder.getPage() > 0) guiService.openSkinCollection(player, holder.getPage() - 1);
+        } else if (slot == WorkshopGuiLayout.NEXT_PAGE) {
+            guiService.openSkinCollection(player, holder.getPage() + 1);
         }
     }
 
@@ -210,7 +227,8 @@ public final class WorkshopGuiListener implements Listener {
 
     private boolean isWorkshopGui(InventoryHolder holder) {
         return holder instanceof WorkshopMainGuiHolder || holder instanceof WorkshopCategoryGuiHolder
-                || holder instanceof WorkshopCraftGuiHolder || holder instanceof WorkshopSkinGuiHolder;
+                || holder instanceof WorkshopCraftGuiHolder || holder instanceof WorkshopSkinGuiHolder
+                || holder instanceof SkinCollectionGuiHolder;
     }
 
     private String color(String text) {

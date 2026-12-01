@@ -10,6 +10,10 @@ commands:
     description: Arsenal administration and testing command
     usage: /arsenal
     permission: arsenal.admin
+  skin:
+    description: View the weapon skins you own
+    usage: /skin
+    aliases: [skins]
 permissions:
   arsenal.airsupport.supplydrop:
     description: Use the Supply Drop Radio
