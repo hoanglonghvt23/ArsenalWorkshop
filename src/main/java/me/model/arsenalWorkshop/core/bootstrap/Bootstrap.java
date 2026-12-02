@@ -8,7 +8,9 @@ import me.model.arsenalWorkshop.armor.processor.ArmorProcessor;
 import me.model.arsenalWorkshop.item.ArmorTooltipBuilder;
 import me.model.arsenalWorkshop.armor.type.ArmorSlot;
 import me.model.arsenalWorkshop.commnad.ArsenalCommand;
-import me.model.arsenalWorkshop.commnad.SkinCommand;
+import me.model.arsenalWorkshop.config.model.ToolSkinConfig;
+import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
+import me.model.arsenalWorkshop.toolskin.ToolSkinService;
 import me.model.arsenalWorkshop.config.ConfigManager;
 import me.model.arsenalWorkshop.config.loader.ConfigException;
 import me.model.arsenalWorkshop.config.loader.ConfigLoader;
@@ -120,6 +122,7 @@ public final class Bootstrap {
         configManager.register(new WorkshopConfig(configLoader));
         configManager.register(new ItemConfig(configLoader));
         configManager.register(new AirSupportConfig(configLoader));
+        configManager.register(new ToolSkinConfig(configLoader));
 
         configManager.loadAll();
 
@@ -506,6 +509,12 @@ public final class Bootstrap {
                 playerSkinService
         );
 
+        ToolSkinRegistry toolSkinRegistry = new ToolSkinRegistry();
+        toolSkinRegistry.load(configManager.get(ToolSkinConfig.class).getConfiguration(), itemResolver);
+        ToolSkinService toolSkinService = new ToolSkinService(plugin, toolSkinRegistry, playerSkinService, itemResolver, weaponItemData);
+        services.registerService(ToolSkinRegistry.class, toolSkinRegistry);
+        services.registerService(ToolSkinService.class, toolSkinService);
+
         WorkshopGuiService workshopGuiService = new WorkshopGuiService(
                 workshopRegistry,
                 itemResolver,
@@ -515,9 +524,11 @@ public final class Bootstrap {
                 explosiveItemFactory,
                 armorTooltipBuilder,
                 weaponRegistry,
+                toolSkinRegistry,
+                toolSkinService,
                 mainConfig.getWorkshopGuiGlyphExtra()
         );
-        WorkshopGuiListener workshopGuiListener = new WorkshopGuiListener(workshopGuiService, workshopCraftingService);
+        WorkshopGuiListener workshopGuiListener = new WorkshopGuiListener(workshopGuiService, workshopCraftingService, toolSkinService);
         
         String workshopItemId = mainConfig.getWorkshopItemId();
         WorkshopInteractionListener workshopInteractionListener = new WorkshopInteractionListener(workshopItemId, workshopGuiService);
@@ -557,11 +568,11 @@ public final class Bootstrap {
                 explosiveRegistry,
                 playerSkinService,
                 workshopGuiService,
+                toolSkinRegistry,
                 new AirSupportCommand(airSupportModule),
                 this::reload
         );
         commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);
-        commandManager.registerCommand("skin", new SkinCommand(workshopGuiService));
 
         gameplayEnabled = true;
 

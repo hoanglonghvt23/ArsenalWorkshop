@@ -86,7 +86,7 @@ public final class WeaponFireProcessor {
         Player player = context.getPlayer();
         WeaponTemplate template = context.getTemplate();
 
-        Vector direction = spreadProcessor.apply(player.getEyeLocation().getDirection(), template.getSpread());
+        Vector direction = spreadProcessor.apply(player.getEyeLocation().getDirection(), template.getSpread() * context.getRuntime().getWearSpreadMultiplier());
         rocketService.launch(player, template.getRocket(), template.getRange(), direction);
 
         recoilProcessor.process(context);
@@ -108,9 +108,9 @@ public final class WeaponFireProcessor {
 
         Location origin = player.getEyeLocation();
         // Shotgun pellets keep their full pattern; every other weapon is tight on a tap and blooms while firing rapidly.
-        double spread = template.getWeaponType() == WeaponType.SHOTGUN
+        double spread = (template.getWeaponType() == WeaponType.SHOTGUN
                 ? template.getSpread()
-                : template.getSpread() * context.getRuntime().getSpreadMultiplier();
+                : template.getSpread() * context.getRuntime().getSpreadMultiplier()) * context.getRuntime().getWearSpreadMultiplier();
         Vector direction = spreadProcessor.apply(origin.getDirection(), spread);
         double range = template.getRange();
 

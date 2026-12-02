@@ -42,9 +42,20 @@ public final class WeaponRuntime {
      * Spread bloom: a fresh shot (first shot, or a tap after a pause) uses only a small part of the weapon's spread,
      * and the spread grows back to the full value over a few rapid shots.
      */
+    private double wearSpreadMultiplier = 1.0;
+
     public void registerShot(long now, long previousFireTime) {
         if (now - previousFireTime > BLOOM_RESET_MILLIS) bloom = 0.0;
         else bloom = Math.min(1.0, bloom + BLOOM_PER_SHOT);
+    }
+
+    /** Extra spread of a worn weapon (1 = none). Set by {@code WeaponService} before every shot. */
+    public double getWearSpreadMultiplier() {
+        return wearSpreadMultiplier;
+    }
+
+    public void setWearSpreadMultiplier(double wearSpreadMultiplier) {
+        this.wearSpreadMultiplier = wearSpreadMultiplier;
     }
 
     public double getSpreadMultiplier() {

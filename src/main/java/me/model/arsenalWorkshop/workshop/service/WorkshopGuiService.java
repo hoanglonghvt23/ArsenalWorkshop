@@ -19,6 +19,9 @@ import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopTitleBuilder.Align;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import me.model.arsenalWorkshop.toolskin.ToolSkin;
+import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
+import me.model.arsenalWorkshop.toolskin.ToolSkinService;
 import me.model.arsenalWorkshop.workshop.gui.SkinCollectionGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiSlots;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopMainGuiHolder;
@@ -43,6 +46,8 @@ public final class WorkshopGuiService {
     private final ExplosiveItemFactory explosiveItemFactory;
     private final ArmorTooltipBuilder armorTooltipBuilder;
     private final WeaponRegistry weaponRegistry;
+    private final ToolSkinRegistry toolSkinRegistry;
+    private final ToolSkinService toolSkinService;
     private final WeaponTooltipBuilder weaponTooltipBuilder = new WeaponTooltipBuilder();
 
     private final double glyphExtra;
@@ -65,6 +70,8 @@ public final class WorkshopGuiService {
             ExplosiveItemFactory explosiveItemFactory,
             ArmorTooltipBuilder armorTooltipBuilder,
             WeaponRegistry weaponRegistry,
+            ToolSkinRegistry toolSkinRegistry,
+            ToolSkinService toolSkinService,
             double glyphExtra
     ) {
         this.glyphExtra = glyphExtra;
@@ -76,6 +83,8 @@ public final class WorkshopGuiService {
         this.explosiveItemFactory = Objects.requireNonNull(explosiveItemFactory, "explosiveItemFactory");
         this.armorTooltipBuilder = Objects.requireNonNull(armorTooltipBuilder, "armorTooltipBuilder");
         this.weaponRegistry = Objects.requireNonNull(weaponRegistry, "weaponRegistry");
+        this.toolSkinRegistry = Objects.requireNonNull(toolSkinRegistry, "toolSkinRegistry");
+        this.toolSkinService = Objects.requireNonNull(toolSkinService, "toolSkinService");
     }
 
     public void openMain(Player player) {
@@ -347,24 +356,13 @@ public final class WorkshopGuiService {
         int maxPage = getMaxPage(skins.size(), WorkshopGuiLayout.RECIPES_PER_PAGE);
         int safePage = Math.max(0, Math.min(page, maxPage));
 
-        SkinCollectionGuiHolder holder = new SkinCollectionGuiHolder(safePage);
+        SkinCollectionGuiHolder holder = new SkinCollectionGuiHolder(SkinCollectionGuiHolder.Tab.WEAPONS, safePage);
         WorkshopTitleBuilder title = newTitle("gui_recipes");
         title.text("MY SKINS", 14, 10, 120, Align.LEFT, TITLE_COLOR);
 
         Map<Integer, ItemStack> items = new HashMap<>();
 
-        // One tab for now (guns), drawn like the selected tab of the recipe list.
-        WorkshopCategory weaponCategory = enabledCategories().stream()
-                .filter(category -> category.getRecipes().stream().anyMatch(recipe -> recipe.getOutput().type() == WorkshopOutputType.WEAPON))
-                .findFirst()
-                .orElse(null);
-
-        if (weaponCategory != null) {
-            items.put(WorkshopGuiLayout.TAB_FIRST, createCategoryIcon(weaponCategory.getTemplate()));
-
-            FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
-            if (underline.exists()) title.glyph(underline, WorkshopGuiLayout.slotX(WorkshopGuiLayout.TAB_FIRST) - 1);
-        }
+        addCollectionTabs(items, title, SkinCollectionGuiHolder.Tab.WEAPONS);
 
         int startIndex = safePage * WorkshopGuiLayout.RECIPES_PER_PAGE;
         int endIndex = Math.min(startIndex + WorkshopGuiLayout.RECIPES_PER_PAGE, skins.size());
@@ -402,6 +400,124 @@ public final class WorkshopGuiService {
         holder.bindInventory(inventory);
         items.forEach(inventory::setItem);
         player.openInventory(inventory);
+    }
+
+    /** Tool skins: owned ones can be clicked to apply them to the vanilla tool in the main hand. */
+    public void openToolSkins(Player player, int page) {
+        Objects.requireNonNull(player, "player");
+
+        if (!toolSkinService.isLoaded(player)) {
+            player.sendMessage(color("&cYour skin data is still loading, try again in a moment."));
+            return;
+        }
+
+        List<ToolSkin> skins = new ArrayList<>(toolSkinRegistry.values());
+        int ownedCount = (int) skins.stream().filter(skin -> toolSkinService.owns(player, skin)).count();
+
+        int maxPage = getMaxPage(skins.size(), WorkshopGuiLayout.RECIPES_PER_PAGE);
+        int safePage = Math.max(0, Math.min(page, maxPage));
+
+        SkinCollectionGuiHolder holder = new SkinCollectionGuiHolder(SkinCollectionGuiHolder.Tab.TOOLS, safePage);
+        WorkshopTitleBuilder title = newTitle("gui_recipes");
+        title.text("MY SKINS", 14, 10, 120, Align.LEFT, TITLE_COLOR);
+
+        Map<Integer, ItemStack> items = new HashMap<>();
+        addCollectionTabs(items, title, SkinCollectionGuiHolder.Tab.TOOLS);
+
+        int startIndex = safePage * WorkshopGuiLayout.RECIPES_PER_PAGE;
+        int endIndex = Math.min(startIndex + WorkshopGuiLayout.RECIPES_PER_PAGE, skins.size());
+
+        for (int index = startIndex; index < endIndex; index++) {
+            ToolSkin skin = skins.get(index);
+            int slot = WorkshopGuiLayout.itemSlot(index - startIndex);
+
+            items.put(slot, toolSkinService.owns(player, skin) ? createToolSkinIcon(skin) : createLockedToolIcon(skin));
+            holder.setToolSkin(slot, skin);
+        }
+
+        items.put(SkinCollectionGuiHolder.REMOVE_SLOT, createControlItem(Material.STRUCTURE_VOID, "&eRemove skin from held tool"));
+        items.put(WorkshopGuiLayout.CLOSE, createControlItem(Material.BARRIER, "&cClose"));
+
+        if (safePage > 0) items.put(WorkshopGuiLayout.PREVIOUS_PAGE, createControlItem(Material.ARROW, "&ePrevious Page"));
+        if (safePage < maxPage) items.put(WorkshopGuiLayout.NEXT_PAGE, createControlItem(Material.ARROW, "&eNext Page"));
+
+        title.text(String.valueOf(safePage + 1), 76, WorkshopGuiLayout.slotX(WorkshopGuiLayout.PAGE_NUMBER), 16, Align.CENTER, NAME_COLOR);
+
+        if (skins.isEmpty()) title.text("No tool skins exist yet", 60, 8, 144, Align.CENTER, MUTED_COLOR);
+
+        sideLeft(title, 40, "TOOLS", Align.CENTER, TITLE_COLOR);
+        sideLeft(title, 58, "Owned " + ownedCount + "/" + skins.size(), Align.LEFT, NAME_COLOR);
+        sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
+
+        String[] info = {"INFO", "Click to", "apply"};
+        int[] infoTops = {40, 49, 58};
+        for (int index = 0; index < info.length; index++) {
+            sideRight(title, infoTops[index], info[index], Align.LEFT, index == 0 ? TITLE_COLOR : MUTED_COLOR);
+        }
+
+        Inventory inventory = Bukkit.createInventory(holder, WorkshopGuiLayout.SIZE, title.build());
+        holder.bindInventory(inventory);
+        items.forEach(inventory::setItem);
+        player.openInventory(inventory);
+    }
+
+    /** The two tabs of the skin collection; the active one gets the green underline. */
+    private void addCollectionTabs(Map<Integer, ItemStack> items, WorkshopTitleBuilder title, SkinCollectionGuiHolder.Tab active) {
+        WorkshopCategory weaponCategory = enabledCategories().stream()
+                .filter(category -> category.getRecipes().stream().anyMatch(recipe -> recipe.getOutput().type() == WorkshopOutputType.WEAPON))
+                .findFirst()
+                .orElse(null);
+
+        items.put(SkinCollectionGuiHolder.WEAPON_TAB_SLOT, weaponCategory != null
+                ? createCategoryIcon(weaponCategory.getTemplate())
+                : createControlItem(Material.IRON_HOE, "&eWeapons"));
+        items.put(SkinCollectionGuiHolder.TOOL_TAB_SLOT, createControlItem(Material.IRON_SWORD, "&eTools"));
+
+        FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
+        if (underline.exists()) {
+            int slot = active == SkinCollectionGuiHolder.Tab.WEAPONS ? SkinCollectionGuiHolder.WEAPON_TAB_SLOT : SkinCollectionGuiHolder.TOOL_TAB_SLOT;
+            title.glyph(underline, WorkshopGuiLayout.slotX(slot) - 1);
+        }
+    }
+
+    private ItemStack createToolSkinIcon(ToolSkin skin) {
+        ItemStack icon = itemResolver.create(skin.itemId(), 1);
+        ItemMeta meta = icon.getItemMeta();
+
+        if (meta != null) {
+            meta.setLore(List.of(color("&aOwned"), color("&7Fits: &f" + readableMaterial(skin.material())), "", color("&eClick to apply to the tool in your hand")));
+            icon.setItemMeta(meta);
+        }
+
+        return icon;
+    }
+
+    /** Barrier standing in for a tool skin the player does not own; it keeps the skin's name and says "Not Owned". */
+    private ItemStack createLockedToolIcon(ToolSkin skin) {
+        ItemStack icon = new ItemStack(Material.BARRIER);
+        ItemMeta meta = icon.getItemMeta();
+
+        if (meta != null) {
+            ItemMeta skinMeta = itemResolver.create(skin.itemId(), 1).getItemMeta();
+            if (skinMeta != null && skinMeta.hasDisplayName()) meta.displayName(skinMeta.displayName());
+            else meta.setDisplayName(color("&f" + resolveItemName(skin.itemId())));
+
+            meta.setLore(List.of(color("&cNot Owned")));
+            icon.setItemMeta(meta);
+        }
+
+        return icon;
+    }
+
+    private String readableMaterial(Material material) {
+        StringBuilder builder = new StringBuilder();
+
+        for (String part : material.name().toLowerCase(Locale.ROOT).split("_")) {
+            if (!builder.isEmpty()) builder.append(' ');
+            builder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        }
+
+        return builder.toString();
     }
 
     /** Barrier standing in for a skin the player does not own; it keeps the skin's name and says "Not Owned". */

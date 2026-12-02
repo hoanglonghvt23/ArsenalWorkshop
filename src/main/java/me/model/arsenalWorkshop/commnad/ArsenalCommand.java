@@ -12,6 +12,7 @@ import me.model.arsenalWorkshop.registry.ExplosiveRegistry;
 import me.model.arsenalWorkshop.registry.MagazineRegistry;
 import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
+import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
 import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -27,6 +28,7 @@ import java.util.logging.Level;
 
 public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
+    private static final String PERMISSION_ADMIN = "arsenal.admin";
     private static final String SUBCOMMAND_RELOAD = "reload";
     private static final String SUBCOMMAND_GIVE = "give";
     private static final String SUBCOMMAND_SKIN = "skin";
@@ -52,6 +54,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
     private final PlayerSkinService playerSkinService;
     private final WorkshopGuiService workshopGuiService;
+    private final ToolSkinRegistry toolSkinRegistry;
     private final AirSupportCommand airSupportCommand;
     private final Supplier<String> reloader;
 
@@ -65,6 +68,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             ExplosiveRegistry explosiveRegistry,
             PlayerSkinService playerSkinService,
             WorkshopGuiService workshopGuiService,
+            ToolSkinRegistry toolSkinRegistry,
             AirSupportCommand airSupportCommand,
             Supplier<String> reloader
     ) {
@@ -77,12 +81,20 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         this.explosiveRegistry = Objects.requireNonNull(explosiveRegistry, "explosiveRegistry");
         this.playerSkinService = Objects.requireNonNull(playerSkinService, "playerSkinService");
         this.workshopGuiService = Objects.requireNonNull(workshopGuiService, "workshopGuiService");
+        this.toolSkinRegistry = Objects.requireNonNull(toolSkinRegistry, "toolSkinRegistry");
         this.airSupportCommand = Objects.requireNonNull(airSupportCommand, "airSupportCommand");
         this.reloader = Objects.requireNonNull(reloader, "reloader");
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // Everyone may open their skin collection; every other subcommand is admin only.
+        boolean skinView = args.length == 1 && args[0].equalsIgnoreCase(SUBCOMMAND_SKIN);
+        if (!skinView && !sender.hasPermission(PERMISSION_ADMIN)) {
+            sender.sendMessage("You do not have permission to use this command. Use /arsenal skin to view your skins.");
+            return true;
+        }
+
         if (args.length == 1 && args[0].equalsIgnoreCase(SUBCOMMAND_RELOAD)) {
             String error = reloader.get();
             sender.sendMessage(error == null ? "ArsenalWorkshop reloaded: all configs reread and gameplay rebuilt." : error);
@@ -100,6 +112,11 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         }
 
         String subCommand = args[0].toLowerCase(Locale.ROOT);
+
+        if (skinView) {
+            workshopGuiService.openSkinCollection(player, 0);
+            return true;
+        }
 
         switch (subCommand) {
             case SUBCOMMAND_GIVE -> handleGive(player, args);
@@ -168,12 +185,12 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         String itemId = args[3];
         WeaponItemMapping mapping = weaponItemRegistry.get(itemId);
 
-        if (mapping == null) {
-            sender.sendMessage("Unknown weapon skin: " + itemId);
+        if (mapping == null && !toolSkinRegistry.contains(itemId)) {
+            sender.sendMessage("Unknown weapon or tool skin: " + itemId);
             return;
         }
 
-        if (mapping.isDefaultSkin()) {
+        if (mapping != null && mapping.isDefaultSkin()) {
             sender.sendMessage("Default skins do not need to be unlocked.");
             return;
         }
@@ -259,6 +276,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private void sendUsage(Player player) {
         player.sendMessage("Usage:");
         player.sendMessage("/arsenal give <weapon|magazine|explosive> <id>");
+        player.sendMessage("/arsenal skin");
         player.sendMessage("/arsenal skin add <player> <item_id>");
         player.sendMessage("/arsenal workshop");
         AirSupportCommand.sendUsage(player);
@@ -266,6 +284,8 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!sender.hasPermission(PERMISSION_ADMIN)) return args.length == 1 ? filter(List.of(SUBCOMMAND_SKIN), args[0]) : List.of();
+
         if (args.length >= 2 && args[0].equalsIgnoreCase(SUBCOMMAND_AIRSUPPORT)) {
             return sender.hasPermission(AirSupportCommand.PERMISSION_ADMIN) ? airSupportCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length)) : List.of();
         }
@@ -288,7 +308,9 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 4 && args[0].equalsIgnoreCase(SUBCOMMAND_SKIN) && args[1].equalsIgnoreCase(SKIN_ADD)) {
-            return filter(weaponItemRegistry.values().stream().filter(mapping -> !mapping.isDefaultSkin()).map(WeaponItemMapping::getId).toList(), args[3]);
+            List<String> skinIds = new ArrayList<>(weaponItemRegistry.values().stream().filter(mapping -> !mapping.isDefaultSkin()).map(WeaponItemMapping::getId).toList());
+            toolSkinRegistry.values().forEach(skin -> skinIds.add(skin.itemId()));
+            return filter(skinIds, args[3]);
         }
 
         return List.of();

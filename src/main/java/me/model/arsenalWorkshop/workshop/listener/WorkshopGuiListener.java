@@ -2,6 +2,9 @@ package me.model.arsenalWorkshop.workshop.listener;
 
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.workshop.data.*;
+import me.model.arsenalWorkshop.toolskin.ToolSkin;
+import me.model.arsenalWorkshop.toolskin.ToolSkinResult;
+import me.model.arsenalWorkshop.toolskin.ToolSkinService;
 import me.model.arsenalWorkshop.workshop.gui.SkinCollectionGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCraftGuiHolder;
@@ -26,10 +29,12 @@ import java.util.Objects;
 public final class WorkshopGuiListener implements Listener {
     private final WorkshopGuiService guiService;
     private final WorkshopCraftingService craftingService;
+    private final ToolSkinService toolSkinService;
 
-    public WorkshopGuiListener(WorkshopGuiService guiService, WorkshopCraftingService craftingService) {
+    public WorkshopGuiListener(WorkshopGuiService guiService, WorkshopCraftingService craftingService, ToolSkinService toolSkinService) {
         this.guiService = Objects.requireNonNull(guiService, "guiService");
         this.craftingService = Objects.requireNonNull(craftingService, "craftingService");
+        this.toolSkinService = Objects.requireNonNull(toolSkinService, "toolSkinService");
     }
 
     @EventHandler
@@ -82,14 +87,42 @@ public final class WorkshopGuiListener implements Listener {
         }
     }
 
-    /** View only: only the page buttons and Close do anything. */
+    /** Weapons tab: view only (tabs, pages and Close). Tools tab: owned skins can be applied to the held tool. */
     private void handleCollectionClick(Player player, SkinCollectionGuiHolder holder, int slot) {
+        boolean tools = holder.getTab() == SkinCollectionGuiHolder.Tab.TOOLS;
+
         if (slot == WorkshopGuiLayout.CLOSE) {
             player.closeInventory();
+        } else if (slot == SkinCollectionGuiHolder.WEAPON_TAB_SLOT) {
+            if (tools) guiService.openSkinCollection(player, 0);
+        } else if (slot == SkinCollectionGuiHolder.TOOL_TAB_SLOT) {
+            if (!tools) guiService.openToolSkins(player, 0);
         } else if (slot == WorkshopGuiLayout.PREVIOUS_PAGE) {
-            if (holder.getPage() > 0) guiService.openSkinCollection(player, holder.getPage() - 1);
+            if (holder.getPage() > 0) open(player, tools, holder.getPage() - 1);
         } else if (slot == WorkshopGuiLayout.NEXT_PAGE) {
-            guiService.openSkinCollection(player, holder.getPage() + 1);
+            open(player, tools, holder.getPage() + 1);
+        } else if (tools && slot == SkinCollectionGuiHolder.REMOVE_SLOT) {
+            sendToolResult(player, toolSkinService.remove(player));
+        } else if (tools) {
+            ToolSkin skin = holder.getToolSkin(slot);
+            if (skin != null) sendToolResult(player, toolSkinService.apply(player, skin));
+        }
+    }
+
+    private void open(Player player, boolean tools, int page) {
+        if (tools) guiService.openToolSkins(player, page);
+        else guiService.openSkinCollection(player, page);
+    }
+
+    private void sendToolResult(Player player, ToolSkinResult result) {
+        switch (result) {
+            case APPLIED -> player.sendMessage(color("&aSkin applied to the tool in your hand."));
+            case REMOVED -> player.sendMessage(color("&eSkin removed from the tool in your hand."));
+            case NOT_LOADED -> player.sendMessage(color("&cYour skin data is still loading."));
+            case NOT_OWNED -> player.sendMessage(color("&cYou have not unlocked this skin."));
+            case WRONG_TOOL -> player.sendMessage(color("&cHold the matching tool (for example an iron sword) to use this skin."));
+            case NOT_VANILLA -> player.sendMessage(color("&cThis skin can only be applied to a plain vanilla tool."));
+            case NO_SKIN -> player.sendMessage(color("&cThe tool in your hand has no skin."));
         }
     }
 

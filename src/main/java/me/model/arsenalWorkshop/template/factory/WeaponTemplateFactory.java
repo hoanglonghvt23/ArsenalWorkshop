@@ -31,6 +31,7 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
         builder.recoil(parseRecoil(section.getConfigurationSection("recoil")));
         builder.penetration(parsePenetration(section.getConfigurationSection("penetration")));
         builder.jamChance(section.getDouble("jam.chance", 0.0));
+        builder.shotsPerDurability(section.getInt("shots_per_point", 5));
         builder.audio(parseAudio(section.getConfigurationSection("audio")));
         builder.scope(parseScope(section.getConfigurationSection("scope")));
         builder.rocket(parseRocket(id, section.getConfigurationSection("rocket")));

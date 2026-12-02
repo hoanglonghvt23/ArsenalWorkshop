@@ -106,7 +106,8 @@ public final class WeaponService {
             return FireResult.BROKEN;
         }
 
-        double jamChance = template.getJamChance();
+        ItemStack heldWeapon = player.getInventory().getItemInMainHand();
+        double jamChance = template.getJamChance() + durabilityService.extraJamChance(heldWeapon);
 
         if (jamChance > 0.0 && random.nextDouble() < jamChance) {
             runtime.setJammed(true);
@@ -139,7 +140,8 @@ public final class WeaponService {
         runtime.setLastFireTime(currentTime);
 
         audioProcessor.playFire(player, template);
-        durabilityService.registerShot(player, weaponItem);
+        runtime.setWearSpreadMultiplier(durabilityService.spreadMultiplier(weaponItem));
+        durabilityService.registerShot(player, weaponItem, template.getShotsPerDurability());
 
         FireContext context = new FireContext(player, runtime);
         fireProcessor.process(context);

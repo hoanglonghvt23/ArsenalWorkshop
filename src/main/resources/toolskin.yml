@@ -1,0 +1,10 @@
+# Tool skins: ItemsAdder items whose model is copied onto the vanilla tool a player holds (/skin -> Tools tab).
+# A skin only fits a tool of the same material as the ItemsAdder item (the resource pack overrides that vanilla item),
+# for example an item with `material: IRON_SWORD` is applied to an iron sword.
+# Players unlock skins with `/arsenal skin add <player> <item_id>`, the same way as weapon skins.
+skins:
+  - arsenal:batons
+  - arsenal:dagger
+  - arsenal:karambit
+  - arsenal:katana
+  - arsenal:silencefd

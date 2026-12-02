@@ -16,12 +16,17 @@ import java.util.Objects;
 
 /**
  * Gun wear, shown as the item's vanilla durability bar (ItemsAdder {@code durability.max_durability});
- * items without a durability bar never wear out. Every {@link #SHOTS_PER_DURABILITY} shots costs one
- * point, tracked in the item's PersistentDataContainer. A gun at 0 durability explodes in the
- * shooter's hands when the trigger is pulled.
+ * items without a durability bar never wear out. The weapon's {@code shots_per_point} shots cost
+ * one point, tracked in the item's PersistentDataContainer. A worn gun gets worse before it fails: at or
+ * below {@link #WORN} of its durability it jams more often, at or below {@link #BADLY_WORN} it also spreads
+ * its shots more. A gun at 0 durability explodes in the shooter's hands when the trigger is pulled.
  */
 public final class WeaponDurabilityService {
-    public static final int SHOTS_PER_DURABILITY = 5;
+    public static final double WORN = 0.30;
+    public static final double BADLY_WORN = 0.15;
+    public static final double WORN_EXTRA_JAM = 0.03;
+    public static final double BADLY_WORN_EXTRA_JAM = 0.08;
+    public static final double BADLY_WORN_SPREAD = 1.5;
     public static final double EXPLOSION_DAMAGE = 12.0;
 
     private final WeaponItemData weaponItemData;
@@ -39,8 +44,32 @@ public final class WeaponDurabilityService {
         return max > 0 && damageable.getDamage() >= max;
     }
 
-    /** Counts one shot and removes a durability point every {@link #SHOTS_PER_DURABILITY} shots. */
-    public void registerShot(Player player, ItemStack item) {
+    /** Remaining durability from 0 to 1; 1 for a weapon without a durability bar. */
+    public double remaining(ItemStack item) {
+        if (!(meta(item) instanceof Damageable damageable)) return 1.0;
+
+        int max = maxDurability(item, damageable);
+        if (max <= 0) return 1.0;
+
+        return Math.max(0.0, 1.0 - (double) damageable.getDamage() / max);
+    }
+
+    /** Added to the weapon's own jam chance while it is worn. */
+    public double extraJamChance(ItemStack item) {
+        double remaining = remaining(item);
+
+        if (remaining <= BADLY_WORN) return BADLY_WORN_EXTRA_JAM;
+        if (remaining <= WORN) return WORN_EXTRA_JAM;
+        return 0.0;
+    }
+
+    /** Spread multiplier of a badly worn weapon (1 = none). */
+    public double spreadMultiplier(ItemStack item) {
+        return remaining(item) <= BADLY_WORN ? BADLY_WORN_SPREAD : 1.0;
+    }
+
+    /** Counts one shot and removes a durability point every {@code shotsPerPoint} shots. */
+    public void registerShot(Player player, ItemStack item, int shotsPerPoint) {
         if (!(meta(item) instanceof Damageable damageable)) return;
 
         int max = maxDurability(item, damageable);
@@ -48,7 +77,7 @@ public final class WeaponDurabilityService {
 
         int shots = weaponItemData.readShotCount(item) + 1;
 
-        if (shots < SHOTS_PER_DURABILITY) {
+        if (shots < shotsPerPoint) {
             weaponItemData.writeShotCount(item, shots);
             return;
         }
@@ -61,8 +90,15 @@ public final class WeaponDurabilityService {
         damageable.setDamage(damage);
         item.setItemMeta(damageable);
 
+        double before = 1.0 - (double) (damage - 1) / max;
+        double after = 1.0 - (double) damage / max;
+
         if (damage >= max) {
             player.sendMessage(Component.text("Your weapon is worn out! Firing it again will make it explode.", NamedTextColor.RED));
+        } else if (before > BADLY_WORN && after <= BADLY_WORN) {
+            player.sendMessage(Component.text("Your weapon is badly worn: it jams often and shoots less accurately.", NamedTextColor.RED));
+        } else if (before > WORN && after <= WORN) {
+            player.sendMessage(Component.text("Your weapon is getting worn and may jam.", NamedTextColor.GOLD));
         }
     }
 

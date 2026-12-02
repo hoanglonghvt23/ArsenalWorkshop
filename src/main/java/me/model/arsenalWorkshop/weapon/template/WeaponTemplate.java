@@ -20,6 +20,7 @@ public final class WeaponTemplate extends AbstractTemplate {
     private final RecoilTemplate recoil;
     private final PenetrationTemplate penetration;
     private final double jamChance;
+    private final int shotsPerDurability;
     private final AudioTemplate audio;
     private final ScopeTemplate scope;
     private final RocketTemplate rocket;
@@ -41,6 +42,7 @@ public final class WeaponTemplate extends AbstractTemplate {
         this.recoil = builder.recoil;
         this.penetration = builder.penetration;
         this.jamChance = builder.jamChance;
+        this.shotsPerDurability = builder.shotsPerDurability;
         this.audio = builder.audio;
         this.scope = builder.scope;
         this.rocket = builder.rocket;
@@ -105,6 +107,11 @@ public final class WeaponTemplate extends AbstractTemplate {
         return jamChance;
     }
 
+    /** Shots that cost one durability point of the weapon item. */
+    public int getShotsPerDurability() {
+        return shotsPerDurability;
+    }
+
     public AudioTemplate getAudio() {
         return audio;
     }
@@ -135,6 +142,7 @@ public final class WeaponTemplate extends AbstractTemplate {
         private RecoilTemplate recoil;
         private PenetrationTemplate penetration;
         private double jamChance;
+        private int shotsPerDurability = 5;
         private AudioTemplate audio;
         private ScopeTemplate scope;
         private RocketTemplate rocket;
@@ -202,6 +210,12 @@ public final class WeaponTemplate extends AbstractTemplate {
 
         public Builder penetration(PenetrationTemplate penetration) {
             this.penetration = penetration;
+            return this;
+        }
+
+        public Builder shotsPerDurability(int shotsPerDurability) {
+            if (shotsPerDurability < 1) throw new IllegalArgumentException("shots_per_point must be >= 1");
+            this.shotsPerDurability = shotsPerDurability;
             return this;
         }
 
