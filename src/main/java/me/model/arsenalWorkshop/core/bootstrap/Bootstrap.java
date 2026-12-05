@@ -9,6 +9,14 @@ import me.model.arsenalWorkshop.item.ArmorTooltipBuilder;
 import me.model.arsenalWorkshop.armor.type.ArmorSlot;
 import me.model.arsenalWorkshop.commnad.ArsenalCommand;
 import me.model.arsenalWorkshop.config.model.ToolSkinConfig;
+import me.model.arsenalWorkshop.config.model.RepairConfig;
+import me.model.arsenalWorkshop.config.model.MedicalConfig;
+import me.model.arsenalWorkshop.medical.MedicalListener;
+import me.model.arsenalWorkshop.medical.MedicalService;
+import me.model.arsenalWorkshop.medical.MedicalSettings;
+import me.model.arsenalWorkshop.repair.RepairListener;
+import me.model.arsenalWorkshop.repair.RepairService;
+import me.model.arsenalWorkshop.repair.RepairSettings;
 import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
 import me.model.arsenalWorkshop.toolskin.ToolSkinService;
 import me.model.arsenalWorkshop.config.ConfigManager;
@@ -84,6 +92,8 @@ public final class Bootstrap {
     private WeaponScheduler weaponScheduler;
     private ExplosiveScheduler explosiveScheduler;
     private WeaponTriggerService weaponTriggerService;
+    private RepairService repairService;
+    private MedicalService medicalService;
     private RocketService rocketService;
     private FlameService flameService;
     private AirSupportModule airSupportModule;
@@ -123,6 +133,8 @@ public final class Bootstrap {
         configManager.register(new ItemConfig(configLoader));
         configManager.register(new AirSupportConfig(configLoader));
         configManager.register(new ToolSkinConfig(configLoader));
+        configManager.register(new RepairConfig(configLoader));
+        configManager.register(new MedicalConfig(configLoader));
 
         configManager.loadAll();
 
@@ -148,6 +160,8 @@ public final class Bootstrap {
     private void stopGameplay() {
         if (weaponScheduler != null) weaponScheduler.stop();
         if (weaponTriggerService != null) weaponTriggerService.clear();
+        if (repairService != null) repairService.clear();
+        if (medicalService != null) medicalService.clear();
         if (rocketService != null) rocketService.clear();
         if (flameService != null) flameService.clear();
         if (playerSkinService != null) playerSkinService.clear();
@@ -427,6 +441,9 @@ public final class Bootstrap {
                 weaponItemData
         );
 
+        ItemResolver itemResolver = new NamespacedItemResolver();
+        WeaponDurabilityService durabilityService = new WeaponDurabilityService(weaponItemData);
+
         WeaponService weaponService = new WeaponService(
                 runtimeManager,
                 fireProcessor,
@@ -436,7 +453,7 @@ public final class Bootstrap {
                 magazineItemFactory,
                 schedulerManager,
                 audioProcessor,
-                new WeaponDurabilityService(weaponItemData)
+                durabilityService
         );
 
         WeaponScopeService weaponScopeService = new WeaponScopeService(runtimeManager);
@@ -457,8 +474,19 @@ public final class Bootstrap {
         services.registerService(WeaponScheduler.class, weaponScheduler);
         services.registerService(WeaponScopeService.class, weaponScopeService);
 
+        repairService = new RepairService(plugin, schedulerManager, itemResolver, weaponItemData, durabilityService,
+                RepairSettings.load(configManager.get(RepairConfig.class).getConfiguration()));
+        services.registerService(RepairService.class, repairService);
+        eventManager.registerListener(new RepairListener(repairService, schedulerManager));
+
+        medicalService = new MedicalService(plugin, schedulerManager, itemResolver,
+                MedicalSettings.load(configManager.get(MedicalConfig.class).getConfiguration()));
+        services.registerService(MedicalService.class, medicalService);
+        eventManager.registerListener(new MedicalListener(medicalService, gunHitTracker));
+        Bukkit.getOnlinePlayers().forEach(medicalService::restore);
+
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
-        eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService));
+        eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService, repairService::isRepairing));
         eventManager.registerListener(new WeaponEquipmentListener(weaponEquipmentService, weaponService, weaponItemData, weaponHudService, schedulerManager, weaponTriggerService, weaponScopeService));
 
         //Weapon Item
@@ -476,7 +504,6 @@ public final class Bootstrap {
         services.registerService(WeaponItemFactory.class, weaponItemFactory);
 
         //Workshop
-        ItemResolver itemResolver = new NamespacedItemResolver();
 
         WorkshopRegistry workshopRegistry = new WorkshopRegistry();
         WorkshopCategoryFactory workshopCategoryFactory = new WorkshopCategoryFactory();

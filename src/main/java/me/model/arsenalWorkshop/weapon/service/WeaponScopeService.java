@@ -39,6 +39,8 @@ public final class WeaponScopeService {
         ScopeTemplate scope = runtime.getTemplate().getScope();
         if (scope == null || !scope.isEnabled()) return;
 
+        if (runtime.isDrawing(System.currentTimeMillis())) return;
+
         if (runtime.isScoped()) disable(player);
         else enable(player, runtime, scope);
     }

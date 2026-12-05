@@ -21,6 +21,7 @@ public final class WeaponTemplate extends AbstractTemplate {
     private final PenetrationTemplate penetration;
     private final double jamChance;
     private final int shotsPerDurability;
+    private final long equipTimeMillis;
     private final AudioTemplate audio;
     private final ScopeTemplate scope;
     private final RocketTemplate rocket;
@@ -43,6 +44,7 @@ public final class WeaponTemplate extends AbstractTemplate {
         this.penetration = builder.penetration;
         this.jamChance = builder.jamChance;
         this.shotsPerDurability = builder.shotsPerDurability;
+        this.equipTimeMillis = builder.equipTimeMillis;
         this.audio = builder.audio;
         this.scope = builder.scope;
         this.rocket = builder.rocket;
@@ -107,6 +109,11 @@ public final class WeaponTemplate extends AbstractTemplate {
         return jamChance;
     }
 
+    /** Time after drawing the weapon before it can fire, reload or scope. */
+    public long getEquipTimeMillis() {
+        return equipTimeMillis;
+    }
+
     /** Shots that cost one durability point of the weapon item. */
     public int getShotsPerDurability() {
         return shotsPerDurability;
@@ -143,6 +150,7 @@ public final class WeaponTemplate extends AbstractTemplate {
         private PenetrationTemplate penetration;
         private double jamChance;
         private int shotsPerDurability = 5;
+        private long equipTimeMillis;
         private AudioTemplate audio;
         private ScopeTemplate scope;
         private RocketTemplate rocket;
@@ -210,6 +218,11 @@ public final class WeaponTemplate extends AbstractTemplate {
 
         public Builder penetration(PenetrationTemplate penetration) {
             this.penetration = penetration;
+            return this;
+        }
+
+        public Builder equipTimeMillis(long equipTimeMillis) {
+            this.equipTimeMillis = Math.max(0L, equipTimeMillis);
             return this;
         }
 

@@ -70,6 +70,8 @@ public final class WeaponService {
         if (runtime.isReloading()) return FireResult.RELOADING;
         if (runtime.isJammed()) return FireResult.JAMMED;
 
+        if (runtime.isDrawing(System.currentTimeMillis())) return FireResult.EQUIPPING;
+
         WeaponTemplate template = runtime.getTemplate();
         ReloadTemplate reload = template.getReload();
 
@@ -196,6 +198,7 @@ public final class WeaponService {
         if (runtime == null) return ReloadResult.NO_WEAPON;
         if (runtime.isReloading()) return ReloadResult.ALREADY_RELOADING;
         if (runtime.isJammed()) return ReloadResult.JAMMED;
+        if (runtime.isDrawing(System.currentTimeMillis())) return ReloadResult.EQUIPPING;
 
         ReloadTemplate reload = runtime.getTemplate().getReload();
         if (reload == null) return ReloadResult.NO_MAGAZINE;

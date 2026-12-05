@@ -11,3 +11,12 @@
 # class3_helmet:
 #   block_ratio: 0.45
 #   penetration_threshold: 0.55
+atg_lshz_2dtm_v1:
+  block_ratio: 0.45
+  penetration_threshold: 0.55
+atg_lshz_2dtm_v2:
+  block_ratio: 0.5
+  penetration_threshold: 0.55
+attacker:
+  block_ratio: 0.3
+  penetration_threshold: 0.45

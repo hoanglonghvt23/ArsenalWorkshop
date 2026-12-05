@@ -18,7 +18,8 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
     public WeaponTemplate create(String id, ConfigurationSection section) {
         WeaponTemplate.Builder builder = applyCommonFields(WeaponTemplate.builder(), id, section);
 
-        builder.weaponType(parseWeaponType(Objects.requireNonNull(section.getString("gun_type", "RIFLE"))));
+        WeaponType type = parseWeaponType(Objects.requireNonNull(section.getString("gun_type", "RIFLE")));
+        builder.weaponType(type);
         builder.fireModes(parseFireModes(id, section));
         builder.projectiles(section.getInt("projectiles", 1));
         builder.burstShots(section.getInt("burst_shots", 3));
@@ -32,12 +33,26 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
         builder.penetration(parsePenetration(section.getConfigurationSection("penetration")));
         builder.jamChance(section.getDouble("jam.chance", 0.0));
         builder.shotsPerDurability(section.getInt("shots_per_point", 5));
+        builder.equipTimeMillis(Math.round(section.getDouble("equip_time", defaultEquipSeconds(type)) * 1000.0));
         builder.audio(parseAudio(section.getConfigurationSection("audio")));
         builder.scope(parseScope(section.getConfigurationSection("scope")));
         builder.rocket(parseRocket(id, section.getConfigurationSection("rocket")));
         builder.flamethrower(parseFlamethrower(id, section.getConfigurationSection("flame")));
 
         return builder.build();
+    }
+
+    /** Draw time in seconds when the weapon has no {@code equip_time}: heavier weapon classes take longer. */
+    private static double defaultEquipSeconds(WeaponType type) {
+        return switch (type) {
+            case PISTOL -> 0.3;
+            case SMG -> 0.45;
+            case RIFLE -> 0.6;
+            case SHOTGUN -> 0.7;
+            case FLAMETHROWER -> 0.8;
+            case SNIPER -> 0.9;
+            case MACHINEGUN, LAUNCHER -> 1.0;
+        };
     }
 
     private WeaponType parseWeaponType(String value) {

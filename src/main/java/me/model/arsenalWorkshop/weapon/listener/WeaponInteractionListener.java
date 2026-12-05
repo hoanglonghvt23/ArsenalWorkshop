@@ -25,6 +25,7 @@ public final class WeaponInteractionListener implements Listener {
     private final WeaponHudService hudService;
     private final WeaponTriggerService triggerService;
     private final WeaponScopeService scopeService;
+    private final java.util.function.Predicate<Player> busy;
 
     public WeaponInteractionListener(
             WeaponService weaponService,
@@ -32,8 +33,10 @@ public final class WeaponInteractionListener implements Listener {
             WeaponEquipmentService equipmentService,
             WeaponItemData weaponItemData,
             WeaponHudService hudService,
-            WeaponScopeService scopeService
+            WeaponScopeService scopeService,
+            java.util.function.Predicate<Player> busy
     ) {
+        this.busy = Objects.requireNonNull(busy, "busy");
         this.weaponService = Objects.requireNonNull(weaponService, "weaponService");
         this.triggerService = Objects.requireNonNull(triggerService, "triggerService");
         this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService");
@@ -50,6 +53,12 @@ public final class WeaponInteractionListener implements Listener {
         ItemStack item = event.getItem();
 
         if (!weaponItemData.isWeapon(item)) return;
+
+        // Busy (repairing a weapon): the weapon must not react at all.
+        if (busy.test(player)) {
+            event.setCancelled(true);
+            return;
+        }
 
         Action action = event.getAction();
 

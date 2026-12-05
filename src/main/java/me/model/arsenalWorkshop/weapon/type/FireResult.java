@@ -12,5 +12,6 @@ public enum FireResult {
     UNJAMMING,
     NO_MAGAZINE,
     MAGAZINE_FULL,
-    BROKEN
+    BROKEN,
+    EQUIPPING
 }

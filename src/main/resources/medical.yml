@@ -1,0 +1,15 @@
+# Medical items. Right click with one in the main hand to use it; using takes time, the player is slowed,
+# and switching slot or taking damage interrupts it (nothing is consumed then).
+#   first_aid:  stops bleeding and heals a broken leg (3 s)
+#   bandage:    same as the first aid kit, but takes twice as long (6 s)
+#   medkit:     stops bleeding, heals a broken leg and restores 6 HP (8 s)
+#   hemostatic: stops bleeding and prevents any new bleeding for 180 s (2 s to take; cleared by death)
+# Bleeding: 40% chance per bullet hit, 20% for any other damage (mobs, arrows, fire, poison, falls...);
+# 1 HP every 3 s until treated.
+# Broken leg: a fall dealing 5+ damage; -35% move speed and -50% jump until treated.
+# Both stay after relogging and are cured by death.
+items:
+  first_aid: "arsenal:carfak_medkit"
+  bandage: "arsenal:bandages"
+  medkit: "arsenal:ai2_medkit"
+  hemostatic: "arsenal:hemostatic"

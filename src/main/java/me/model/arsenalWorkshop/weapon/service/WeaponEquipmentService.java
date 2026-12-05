@@ -6,6 +6,7 @@ import me.model.arsenalWorkshop.weapon.WeaponRuntimeManager;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemData;
 import me.model.arsenalWorkshop.weapon.data.WeaponRuntime;
 import me.model.arsenalWorkshop.weapon.template.WeaponTemplate;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -38,6 +39,8 @@ public final class WeaponEquipmentService {
         MagazineRuntime magazine = weaponItemData.readMagazine(item);
         WeaponRuntime runtime = runtimeManager.create(player.getUniqueId(), template, magazine);
         runtime.setInternalAmmo(weaponItemData.readInternalAmmo(item));
+        runtime.startDraw(System.currentTimeMillis());
+        if (template.getEquipTimeMillis() > 0) player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.5f, 1.3f);
 
         return true;
     }

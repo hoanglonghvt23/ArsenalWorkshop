@@ -133,7 +133,7 @@ public final class WeaponTriggerService {
         WeaponTemplate template = runtime.getTemplate();
         FireResult result = weaponService.fire(player);
 
-        if (result != FireResult.SUCCESS && result != FireResult.COOLDOWN) return;
+        if (result != FireResult.SUCCESS && result != FireResult.COOLDOWN && result != FireResult.EQUIPPING) return;
 
         long currentTime = System.currentTimeMillis();
         long nextFireTime = currentTime + calculateFireIntervalMillis(template.getFireRateRpm());
@@ -145,7 +145,7 @@ public final class WeaponTriggerService {
     private void processBurst(Player player, WeaponTriggerState state, Iterator<Map.Entry<UUID, WeaponTriggerState>> iterator, long currentTime) {
         FireResult result = weaponService.fire(player);
 
-        if (result == FireResult.COOLDOWN) return;
+        if (result == FireResult.COOLDOWN || result == FireResult.EQUIPPING) return;
 
         if (result != FireResult.SUCCESS) {
             iterator.remove();
@@ -179,7 +179,7 @@ public final class WeaponTriggerService {
 
         FireResult result = weaponService.fire(player);
 
-        if (result == FireResult.COOLDOWN) return;
+        if (result == FireResult.COOLDOWN || result == FireResult.EQUIPPING) return;
 
         if (result != FireResult.SUCCESS) {
             iterator.remove();

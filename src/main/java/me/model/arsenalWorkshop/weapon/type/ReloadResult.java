@@ -8,5 +8,6 @@ public enum ReloadResult {
     MAGAZINE_FULL,
     NO_MAGAZINE,
     INVALID_MAGAZINE,
-    NO_AMMUNITION
+    NO_AMMUNITION,
+    EQUIPPING
 }

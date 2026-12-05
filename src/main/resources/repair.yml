@@ -1,0 +1,13 @@
+# Gun maintenance. A repair kit is dragged onto a weapon in the inventory; the player cannot move or act
+# until the repair is done, then the weapon is back to full durability and the kit loses one use.
+kit:
+  # ItemsAdder id (or minecraft:<material>) of the kit. Craft it in a workshop recipe (output `item:`);
+  # a new kit has `uses` uses, the remaining uses are stored on the item and shown in its lore.
+  item: "arsenal:repair_kit"
+  uses: 8
+
+repair:
+  # Time to repair a weapon at 0% durability. A weapon at 50% takes half of it.
+  full_seconds: 30.0
+  # Shortest repair time, however little is missing.
+  min_seconds: 5.0

@@ -28,10 +28,20 @@ public final class WeaponRuntime {
     private int internalAmmo;
     private int fireModeIndex;
     private double bloom;
+    private long drawReadyAt;
 
     public WeaponRuntime(WeaponTemplate template, MagazineRuntime magazine) {
         this.template = Objects.requireNonNull(template, "template");
         this.magazine = magazine;
+    }
+
+    /** Starts the draw delay: the weapon cannot fire, reload or scope until it is over. */
+    public void startDraw(long now) {
+        drawReadyAt = now + template.getEquipTimeMillis();
+    }
+
+    public boolean isDrawing(long now) {
+        return now < drawReadyAt;
     }
 
     public WeaponTemplate getTemplate() {
