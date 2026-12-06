@@ -43,7 +43,7 @@ m320:
     pitch: 0.9
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.8
 
 rpg7:
@@ -84,7 +84,7 @@ rpg7:
     pitch: 0.8
   scope:
     enabled: true
-    zoom_level: 5
+    zoom_level: 2
     recoil_multiplier: 0.75
   # Fires a flying rocket instead of a hitscan shot; range above is the maximum flight distance.
   rocket:

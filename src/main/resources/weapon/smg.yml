@@ -15,9 +15,9 @@ hk_mp5a5:
   spread: 1.8
   range: 75.0
   damage:
-    head: 7.0
-    body: 4.8
-    feet: 2.3
+    head: 10.5
+    body: 7.2
+    feet: 3.5
   magazine:
     - mag30_9x19mm
   reload:
@@ -46,7 +46,7 @@ hk_mp5a5:
     pitch: 1.08
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 p90:
@@ -59,9 +59,9 @@ p90:
   spread: 1.65
   range: 85.0
   damage:
-    head: 8.0
-    body: 5.3
-    feet: 2.6
+    head: 12.0
+    body: 8.0
+    feet: 3.9
   magazine:
     - mag50_57x28mm
   reload:
@@ -90,7 +90,7 @@ p90:
     pitch: 1.1
   scope:
     enabled: true
-    zoom_level: 5
+    zoom_level: 2
     recoil_multiplier: 0.7
 
 ump45:
@@ -103,9 +103,9 @@ ump45:
   spread: 1.85
   range: 70.0
   damage:
-    head: 8.5
-    body: 5.8
-    feet: 2.8
+    head: 12.8
+    body: 8.7
+    feet: 4.2
   magazine:
     - mag25_45acp
   reload:
@@ -134,7 +134,7 @@ ump45:
     pitch: 1.0
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 uzi:
@@ -147,9 +147,9 @@ uzi:
   spread: 2.1
   range: 65.0
   damage:
-    head: 7.0
-    body: 4.8
-    feet: 2.3
+    head: 10.5
+    body: 7.2
+    feet: 3.5
   magazine:
     - mag25_9x19mm
     - mag32_9x19mm
@@ -179,7 +179,7 @@ uzi:
     pitch: 1.08
   scope:
     enabled: true
-    zoom_level: 3
+    zoom_level: 2
     recoil_multiplier: 0.8
 
 vector45:
@@ -192,9 +192,9 @@ vector45:
   spread: 1.75
   range: 75.0
   damage:
-    head: 8.0
-    body: 5.5
-    feet: 2.7
+    head: 12.0
+    body: 8.3
+    feet: 4.1
   magazine:
     - mag25_45acp
     - mag30_45acp
@@ -224,7 +224,7 @@ vector45:
     pitch: 1.05
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 hk_mp7a1:
@@ -237,9 +237,9 @@ hk_mp7a1:
   spread: 1.7
   range: 70.0
   damage:
-    head: 6.5
-    body: 4.5
-    feet: 2.1
+    head: 9.8
+    body: 6.8
+    feet: 3.2
   magazine:
     - mag40_436x30mm
   reload:
@@ -268,7 +268,7 @@ hk_mp7a1:
     pitch: 1.2
   scope:
     enabled: true
-    zoom_level: 3
+    zoom_level: 2
     recoil_multiplier: 0.7
 
 tac_9:
@@ -281,9 +281,9 @@ tac_9:
   spread: 2.6
   range: 50.0
   damage:
-    head: 6.0
-    body: 4.2
-    feet: 2.0
+    head: 9.0
+    body: 6.3
+    feet: 3.0
   magazine:
     - mag30_9x19mm
     - mag32_9x19mm

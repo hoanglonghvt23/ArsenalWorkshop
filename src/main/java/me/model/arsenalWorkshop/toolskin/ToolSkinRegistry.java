@@ -23,9 +23,9 @@ public final class ToolSkinRegistry {
         List<String> ids = configuration.getStringList("skins");
 
         for (String id : ids) {
-            if (id == null || id.isBlank()) throw new ConfigException("toolskin.yml: blank skin id.");
-            if (skins.containsKey(id)) throw new ConfigException("toolskin.yml: duplicate skin '" + id + "'.");
-            if (!itemResolver.exists(id)) throw new ConfigException("toolskin.yml: skin '" + id + "' is not an existing item.");
+            if (id == null || id.isBlank()) throw new ConfigException("skins/tool_skins.yml: blank skin id.");
+            if (skins.containsKey(id)) throw new ConfigException("skins/tool_skins.yml: duplicate skin '" + id + "'.");
+            if (!itemResolver.exists(id)) throw new ConfigException("skins/tool_skins.yml: skin '" + id + "' is not an existing item.");
 
             skins.put(id, new ToolSkin(id, itemResolver.create(id, 1).getType()));
         }

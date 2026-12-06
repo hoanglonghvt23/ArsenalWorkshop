@@ -1,5 +1,7 @@
 package me.model.arsenalWorkshop.item;
 
+import me.model.arsenalWorkshop.magazine.MagazineTemplate;
+import me.model.arsenalWorkshop.registry.MagazineRegistry;
 import me.model.arsenalWorkshop.weapon.template.DamageTemplate;
 import me.model.arsenalWorkshop.weapon.template.PenetrationTemplate;
 import me.model.arsenalWorkshop.weapon.template.ReloadTemplate;
@@ -22,6 +24,11 @@ public final class WeaponTooltipBuilder {
     private static final double MAX_WALL = 6.0;
     private static final double MAX_JAM = 0.1;
 
+    private final MagazineRegistry magazineRegistry;
+
+    public WeaponTooltipBuilder(MagazineRegistry magazineRegistry) {
+        this.magazineRegistry = magazineRegistry;
+    }
 
     public List<String> build(WeaponTemplate weapon) {
         List<String> lines = new ArrayList<>();
@@ -51,6 +58,19 @@ public final class WeaponTooltipBuilder {
 
         if (weapon.getJamChance() > 0) {
             lines.add(TooltipBars.bar("Jam Risk", weapon.getJamChance() / MAX_JAM, TooltipBars.rating(weapon.getJamChance() / MAX_JAM)));
+        }
+
+        if (!weapon.getMagazineIds().isEmpty()) {
+            lines.add("&8&m                              ");
+            lines.add("&7Magazines:");
+            for (String id : weapon.getMagazineIds()) {
+                MagazineTemplate magazine = magazineRegistry.get(id);
+                if (magazine == null) {
+                    lines.add("&8 - &f" + id);
+                } else {
+                    lines.add("&8 - &f" + magazine.getDisplayName() + " &7(" + magazine.getCapacity() + " rounds)");
+                }
+            }
         }
 
         return lines.stream().map(l -> ChatColor.translateAlternateColorCodes('&', l)).toList();

@@ -16,7 +16,7 @@ public record MedicalSettings(String firstAid, String bandage, String medkit, St
 
     private static String id(FileConfiguration configuration, String path, String fallback) {
         String value = configuration.getString(path, fallback);
-        if (value == null || !value.contains(":")) throw new ConfigException("medical.yml: " + path + " must be a namespaced item id.");
+        if (value == null || !value.contains(":")) throw new ConfigException("gameplay/medical.yml: " + path + " must be a namespaced item id.");
         return value;
     }
 }

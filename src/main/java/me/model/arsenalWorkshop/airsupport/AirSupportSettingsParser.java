@@ -59,7 +59,7 @@ public final class AirSupportSettingsParser {
             require(maxCoordinate >= 1 && maxCoordinate <= 30_000_000, "input.max_coordinate must be between 1 and 30000000");
             require(maxActive >= 1, "limits.max_active_operations must be >= 1");
         } catch (IllegalArgumentException exception) {
-            logger.severe("[AirSupport] Invalid airsupport.yml, module disabled: " + exception.getMessage());
+            logger.severe("[AirSupport] Invalid airsupport/airsupport.yml, module disabled: " + exception.getMessage());
             return new Result(disabled(), List.of());
         }
 

@@ -48,7 +48,7 @@ public final class WorkshopGuiService {
     private final WeaponRegistry weaponRegistry;
     private final ToolSkinRegistry toolSkinRegistry;
     private final ToolSkinService toolSkinService;
-    private final WeaponTooltipBuilder weaponTooltipBuilder = new WeaponTooltipBuilder();
+    private final WeaponTooltipBuilder weaponTooltipBuilder;
 
     private final double glyphExtra;
 
@@ -72,8 +72,10 @@ public final class WorkshopGuiService {
             WeaponRegistry weaponRegistry,
             ToolSkinRegistry toolSkinRegistry,
             ToolSkinService toolSkinService,
-            double glyphExtra
+            double glyphExtra,
+            me.model.arsenalWorkshop.registry.MagazineRegistry magazineRegistry
     ) {
+        this.weaponTooltipBuilder = new WeaponTooltipBuilder(Objects.requireNonNull(magazineRegistry, "magazineRegistry"));
         this.glyphExtra = glyphExtra;
         this.workshopRegistry = Objects.requireNonNull(workshopRegistry, "workshopRegistry");
         this.itemResolver = Objects.requireNonNull(itemResolver, "itemResolver");

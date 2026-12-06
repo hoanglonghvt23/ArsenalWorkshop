@@ -10,6 +10,6 @@ public final class ToolSkinConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "toolskin.yml";
+        return "skins/tool_skins.yml";
     }
 }

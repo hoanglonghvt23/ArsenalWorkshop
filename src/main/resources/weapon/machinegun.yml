@@ -15,9 +15,9 @@ fn_evolys:
   spread: 1.85
   range: 130.0
   damage:
-    head: 11.0
-    body: 7.5
-    feet: 3.7
+    head: 16.5
+    body: 11.3
+    feet: 5.6
   magazine:
     - belt100_556x45mm
     - belt200_556x45mm
@@ -47,7 +47,7 @@ fn_evolys:
     pitch: 0.95
   scope:
     enabled: true
-    zoom_level: 6
+    zoom_level: 2
     recoil_multiplier: 0.65
 
 m249:
@@ -60,9 +60,9 @@ m249:
   spread: 2.0
   range: 130.0
   damage:
-    head: 10.8
-    body: 7.3
-    feet: 3.6
+    head: 16.2
+    body: 11.0
+    feet: 5.4
   magazine:
     - belt100_556x45mm
     - belt200_556x45mm
@@ -92,7 +92,7 @@ m249:
     pitch: 0.95
   scope:
     enabled: true
-    zoom_level: 5
+    zoom_level: 2
     recoil_multiplier: 0.7
 
 minigun:
@@ -105,9 +105,9 @@ minigun:
   spread: 2.6
   range: 140.0
   damage:
-    head: 12.5
-    body: 8.5
-    feet: 4.0
+    head: 18.8
+    body: 12.8
+    feet: 6.0
   magazine:
     - belt500_762x51mm
   reload:
@@ -149,9 +149,9 @@ rpk:
   spread: 1.9
   range: 120.0
   damage:
-    head: 11.5
-    body: 7.8
-    feet: 3.8
+    head: 17.3
+    body: 11.7
+    feet: 5.7
   magazine:
     - mag40_762x39mm
     - drum75_762x39mm
@@ -181,7 +181,7 @@ rpk:
     pitch: 0.95
   scope:
     enabled: true
-    zoom_level: 5
+    zoom_level: 2
     recoil_multiplier: 0.7
 
 pkm:
@@ -194,9 +194,9 @@ pkm:
   spread: 2.0
   range: 120.0
   damage:
-    head: 12.0
-    body: 8.0
-    feet: 4.0
+    head: 18.0
+    body: 12.0
+    feet: 6.0
   magazine:
     - belt500_762x51mm
   reload:
@@ -225,5 +225,5 @@ pkm:
     pitch: 0.85
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.5

@@ -101,6 +101,12 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        // Console may add skins (DeluxeMenus point shop runs it as console after taking points).
+        if (args.length >= 2 && args[0].equalsIgnoreCase(SUBCOMMAND_SKIN) && args[1].equalsIgnoreCase(SKIN_ADD)) {
+            addSkin(sender, args);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Only players can use this command.");
             return true;
@@ -169,7 +175,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private void addSkin(Player sender, String[] args) {
+    private void addSkin(CommandSender sender, String[] args) {
         if (args.length != 4) {
             sender.sendMessage("Usage: /arsenal skin add <player> <item_id>");
             return;

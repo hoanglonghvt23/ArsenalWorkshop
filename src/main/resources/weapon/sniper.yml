@@ -6,6 +6,8 @@
 # scope.recoil_multiplier is remaining recoil while scoped.
 # scope.overlay (optional) is an ItemsAdder font image id (namespace:id) shown full-screen while scoped,
 # for example "arsenal:sniper_scope". The image itself is not in this repo; see README/ItemsAdder setup.
+# scope.camera_overlay (optional, preferred) is a full-screen texture key like "arsenal:misc/sniper_scope" (a 1920x1080
+# png in the ItemsAdder pack under textures/misc), drawn at screen resolution like the pumpkin blur.
 
 awp:
   enabled: true
@@ -17,9 +19,9 @@ awp:
   spread: 0.22
   range: 220.0
   damage:
-    head: 26.0
-    body: 16.0
-    feet: 8.0
+    head: 32.5
+    body: 20.0
+    feet: 10.0
   magazine:
     - mag5_338lapua
     - mag10_338lapua
@@ -52,6 +54,7 @@ awp:
     zoom_level: 10
     recoil_multiplier: 0.35
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 kar98:
   enabled: true
@@ -63,9 +66,9 @@ kar98:
   spread: 0.28
   range: 180.0
   damage:
-    head: 22.0
-    body: 14.0
-    feet: 7.0
+    head: 27.5
+    body: 17.5
+    feet: 8.8
   magazine:
     - round_792x57mm
   reload:
@@ -98,6 +101,7 @@ kar98:
     zoom_level: 9
     recoil_multiplier: 0.4
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 m107:
   enabled: true
@@ -109,9 +113,9 @@ m107:
   spread: 0.25
   range: 240.0
   damage:
-    head: 28.0
-    body: 18.0
-    feet: 9.0
+    head: 35.0
+    body: 22.5
+    feet: 11.3
   magazine:
     - mag10_50bmg
   reload:
@@ -143,6 +147,7 @@ m107:
     zoom_level: 10
     recoil_multiplier: 0.4
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 m700:
   enabled: true
@@ -154,9 +159,9 @@ m700:
   spread: 0.2
   range: 200.0
   damage:
-    head: 22.0
-    body: 14.0
-    feet: 7.0
+    head: 27.5
+    body: 17.5
+    feet: 8.8
   magazine:
     - round_762x51mm
   reload:
@@ -189,6 +194,7 @@ m700:
     zoom_level: 10
     recoil_multiplier: 0.35
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 m95:
   enabled: true
@@ -200,9 +206,9 @@ m95:
   spread: 0.18
   range: 240.0
   damage:
-    head: 30.0
-    body: 19.0
-    feet: 9.0
+    head: 37.5
+    body: 23.8
+    feet: 11.3
   magazine:
     - mag5_50bmg
   reload:
@@ -234,6 +240,7 @@ m95:
     zoom_level: 10
     recoil_multiplier: 0.4
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 springfield1873:
   enabled: true
@@ -245,9 +252,9 @@ springfield1873:
   spread: 0.35
   range: 150.0
   damage:
-    head: 20.0
-    body: 13.0
-    feet: 6.5
+    head: 25.0
+    body: 16.3
+    feet: 8.1
   magazine:
     - round_45_70gov
   reload:
@@ -280,6 +287,7 @@ springfield1873:
     zoom_level: 8
     recoil_multiplier: 0.45
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 mrad:
   enabled: true
@@ -291,9 +299,9 @@ mrad:
   spread: 0.15
   range: 250.0
   damage:
-    head: 30.0
-    body: 18.0
-    feet: 9.0
+    head: 37.5
+    body: 22.5
+    feet: 11.3
   magazine:
     - mag5_338lapua
     - mag10_338lapua
@@ -326,6 +334,7 @@ mrad:
     zoom_level: 12
     recoil_multiplier: 0.3
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"
 
 svd:
   enabled: true
@@ -337,9 +346,9 @@ svd:
   spread: 0.4
   range: 180.0
   damage:
-    head: 20.0
-    body: 13.0
-    feet: 6.5
+    head: 25.0
+    body: 16.3
+    feet: 8.1
   magazine:
     - mag10_762x54mm
   reload:
@@ -371,3 +380,4 @@ svd:
     zoom_level: 10
     recoil_multiplier: 0.35
     overlay: "arsenal:sniper_scope"
+    camera_overlay: "arsenal:misc/sniper_scope"

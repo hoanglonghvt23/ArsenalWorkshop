@@ -10,6 +10,6 @@ public final class RepairConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "repair.yml";
+        return "gameplay/repair.yml";
     }
 }

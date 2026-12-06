@@ -10,6 +10,6 @@ public final class AirSupportConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "airsupport.yml";
+        return "airsupport/airsupport.yml";
     }
 }

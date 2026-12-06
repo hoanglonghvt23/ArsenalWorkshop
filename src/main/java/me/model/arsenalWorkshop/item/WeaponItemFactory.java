@@ -2,6 +2,7 @@ package me.model.arsenalWorkshop.item;
 
 import dev.lone.itemsadder.api.ItemsAdder;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
+import me.model.arsenalWorkshop.registry.MagazineRegistry;
 import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import org.bukkit.NamespacedKey;
@@ -22,9 +23,10 @@ public final class WeaponItemFactory {
     private final WeaponItemRegistry registry;
 
     private final WeaponRegistry weaponRegistry;
-    private final WeaponTooltipBuilder tooltipBuilder = new WeaponTooltipBuilder();
+    private final WeaponTooltipBuilder tooltipBuilder;
 
-    public WeaponItemFactory(ArsenalWorkshop plugin, WeaponItemRegistry registry, WeaponRegistry weaponRegistry) {
+    public WeaponItemFactory(ArsenalWorkshop plugin, WeaponItemRegistry registry, WeaponRegistry weaponRegistry, MagazineRegistry magazineRegistry) {
+        this.tooltipBuilder = new WeaponTooltipBuilder(Objects.requireNonNull(magazineRegistry, "magazineRegistry"));
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.registry = Objects.requireNonNull(registry, "registry");
         this.weaponRegistry = Objects.requireNonNull(weaponRegistry, "weaponRegistry");

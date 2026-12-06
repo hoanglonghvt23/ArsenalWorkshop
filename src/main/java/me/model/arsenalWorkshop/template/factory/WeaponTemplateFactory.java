@@ -175,6 +175,7 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
                 .zoomLevel(section.getInt("zoom_level", 1))
                 .recoilMultiplier(section.getDouble("recoil_multiplier", 0.5))
                 .overlay(section.getString("overlay"))
+                .cameraOverlay(section.getString("camera_overlay"))
                 .build();
     }
 

@@ -11,7 +11,7 @@ public final class MagazineConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "magazine.yml";
+        return "ammo/magazine.yml";
     }
 
 }

@@ -9,6 +9,6 @@ public final class ExplosiveConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "explosive.yml";
+        return "explosive/explosive.yml";
     }
 }

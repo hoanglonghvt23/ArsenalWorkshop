@@ -5,12 +5,14 @@ public final class ScopeTemplate {
     private final int zoomLevel;
     private final double recoilMultiplier;
     private final String overlay;
+    private final String cameraOverlay;
 
     private ScopeTemplate(Builder builder) {
         this.enabled = builder.enabled;
         this.zoomLevel = builder.zoomLevel;
         this.recoilMultiplier = builder.recoilMultiplier;
         this.overlay = builder.overlay;
+        this.cameraOverlay = builder.cameraOverlay;
     }
 
     public boolean isEnabled() { return enabled; }
@@ -22,6 +24,13 @@ public final class ScopeTemplate {
     /** ItemsAdder font image id (namespace:id) shown full-screen while scoped, or null for no overlay. */
     public String getOverlay() { return overlay; }
 
+    /**
+     * Texture key (for example {@code arsenal:misc/sniper_scope}, file {@code textures/misc/sniper_scope.png}) of a
+     * full-screen camera overlay, drawn like the pumpkin blur at the screen's own resolution, or null. Preferred
+     * over {@link #getOverlay()} when both are set.
+     */
+    public String getCameraOverlay() { return cameraOverlay; }
+
     public static Builder builder() { return new Builder(); }
 
     public static final class Builder {
@@ -29,6 +38,7 @@ public final class ScopeTemplate {
         private int zoomLevel = 1;
         private double recoilMultiplier = 0.5;
         private String overlay;
+        private String cameraOverlay;
 
         public Builder enabled(boolean enabled) {
             this.enabled = enabled;
@@ -47,6 +57,11 @@ public final class ScopeTemplate {
 
         public Builder overlay(String overlay) {
             this.overlay = overlay == null || overlay.isBlank() ? null : overlay.trim();
+            return this;
+        }
+
+        public Builder cameraOverlay(String cameraOverlay) {
+            this.cameraOverlay = cameraOverlay == null || cameraOverlay.isBlank() ? null : cameraOverlay.trim();
             return this;
         }
 

@@ -9,7 +9,7 @@ import java.util.Set;
 
 public final class WeaponConfig extends AbstractConfig {
     /** Weapon skin mappings live inside the weapon directory but are not weapon definitions. */
-    public static final String SKINS_FILE = "weapon/skins.yml";
+    public static final String SKINS_FILE = "skins/weapon_skins.yml";
 
     private List<YamlConfiguration> configurations;
     public WeaponConfig(ConfigLoader loader) {

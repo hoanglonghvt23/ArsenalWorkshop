@@ -5,10 +5,19 @@ api-version: '1.21'
 authors: [ longturtle ]
 depend:
   - ItemsAdder
+softdepend:
+  - PlaceholderAPI
 commands:
   arsenal:
     description: Arsenal administration and testing command
     usage: /arsenal
+  sit:
+    description: Sit down on the spot (run again or sneak to get up)
+    usage: /sit
+  lay:
+    description: Lie down and crawl (run again or sneak to get up)
+    usage: /lay
+    aliases: [lie, crawl]
 permissions:
   arsenal.admin:
     description: Use the /arsenal admin subcommands (everyone can use /arsenal skin)

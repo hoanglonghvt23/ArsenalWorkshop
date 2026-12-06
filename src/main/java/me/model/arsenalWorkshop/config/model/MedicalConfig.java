@@ -10,6 +10,6 @@ public final class MedicalConfig extends AbstractConfig {
 
     @Override
     public String getFileName() {
-        return "medical.yml";
+        return "gameplay/medical.yml";
     }
 }

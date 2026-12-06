@@ -14,6 +14,9 @@ import me.model.arsenalWorkshop.config.model.MedicalConfig;
 import me.model.arsenalWorkshop.medical.MedicalListener;
 import me.model.arsenalWorkshop.medical.MedicalService;
 import me.model.arsenalWorkshop.medical.MedicalSettings;
+import me.model.arsenalWorkshop.pose.PoseCommand;
+import me.model.arsenalWorkshop.pose.PoseListener;
+import me.model.arsenalWorkshop.pose.PoseService;
 import me.model.arsenalWorkshop.repair.RepairListener;
 import me.model.arsenalWorkshop.repair.RepairService;
 import me.model.arsenalWorkshop.repair.RepairSettings;
@@ -94,6 +97,9 @@ public final class Bootstrap {
     private WeaponTriggerService weaponTriggerService;
     private RepairService repairService;
     private MedicalService medicalService;
+    private PoseService poseService;
+    /** PlaceholderAPI expansion (typed Object so the class is only loaded when PlaceholderAPI is present). */
+    private Object skinPlaceholders;
     private RocketService rocketService;
     private FlameService flameService;
     private AirSupportModule airSupportModule;
@@ -157,11 +163,30 @@ public final class Bootstrap {
         services.registerService(CommandManager.class, commandManager);
     }
 
+    private void registerSkinPlaceholders() {
+        unregisterSkinPlaceholders();
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return;
+        me.model.arsenalWorkshop.player.skin.SkinPlaceholders expansion =
+                new me.model.arsenalWorkshop.player.skin.SkinPlaceholders(playerSkinService);
+        expansion.register();
+        skinPlaceholders = expansion;
+    }
+
+    private void unregisterSkinPlaceholders() {
+        if (skinPlaceholders instanceof me.model.arsenalWorkshop.player.skin.SkinPlaceholders expansion) {
+            expansion.unregister();
+        }
+        skinPlaceholders = null;
+    }
+
     private void stopGameplay() {
         if (weaponScheduler != null) weaponScheduler.stop();
         if (weaponTriggerService != null) weaponTriggerService.clear();
         if (repairService != null) repairService.clear();
         if (medicalService != null) medicalService.clear();
+        if (poseService != null) poseService.clear();
+        if (services.containsService(WeaponScopeService.class)) services.getService(WeaponScopeService.class).clear();
+        unregisterSkinPlaceholders();
         if (rocketService != null) rocketService.clear();
         if (flameService != null) flameService.clear();
         if (playerSkinService != null) playerSkinService.clear();
@@ -456,7 +481,9 @@ public final class Bootstrap {
                 durabilityService
         );
 
-        WeaponScopeService weaponScopeService = new WeaponScopeService(runtimeManager);
+        WeaponScopeService weaponScopeService = new WeaponScopeService(plugin, runtimeManager);
+        armorProcessor.setHelmetOverride(weaponScopeService::effectiveHelmet);
+        eventManager.registerListener(new me.model.arsenalWorkshop.weapon.listener.ScopeHelmetListener(plugin, weaponScopeService));
         weaponTriggerService = new WeaponTriggerService(runtimeManager, weaponService);
         weaponScheduler = new WeaponScheduler(schedulerManager, weaponTriggerService, recoilProcessor);
         weaponScheduler.start();
@@ -485,6 +512,15 @@ public final class Bootstrap {
         eventManager.registerListener(new MedicalListener(medicalService, gunHitTracker));
         Bukkit.getOnlinePlayers().forEach(medicalService::restore);
 
+        registerSkinPlaceholders();
+
+        poseService = new PoseService(plugin);
+        services.registerService(PoseService.class, poseService);
+        eventManager.registerListener(new PoseListener(poseService));
+        PoseCommand poseCommand = new PoseCommand(poseService);
+        commandManager.registerCommand("sit", poseCommand);
+        commandManager.registerCommand("lay", poseCommand);
+
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
         eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService, repairService::isRepairing));
         eventManager.registerListener(new WeaponEquipmentListener(weaponEquipmentService, weaponService, weaponItemData, weaponHudService, schedulerManager, weaponTriggerService, weaponScopeService));
@@ -498,7 +534,7 @@ public final class Bootstrap {
         weaponItemRegistry.rebuildIndexes();
         weaponItemRegistry.validateDefaults();
 
-        WeaponItemFactory weaponItemFactory = new WeaponItemFactory(plugin, weaponItemRegistry, weaponRegistry);
+        WeaponItemFactory weaponItemFactory = new WeaponItemFactory(plugin, weaponItemRegistry, weaponRegistry, magazineRegistry);
 
         services.registerService(WeaponItemRegistry.class, weaponItemRegistry);
         services.registerService(WeaponItemFactory.class, weaponItemFactory);
@@ -553,7 +589,8 @@ public final class Bootstrap {
                 weaponRegistry,
                 toolSkinRegistry,
                 toolSkinService,
-                mainConfig.getWorkshopGuiGlyphExtra()
+                mainConfig.getWorkshopGuiGlyphExtra(),
+                magazineRegistry
         );
         WorkshopGuiListener workshopGuiListener = new WorkshopGuiListener(workshopGuiService, workshopCraftingService, toolSkinService);
         

@@ -22,11 +22,17 @@ public final class ArmorProcessor {
     private final ArmorRegistry registry;
     private final double netheriteBlockRatio;
     private final double netheritePenetrationThreshold;
+    /** Returns the helmet to count instead of the worn one (a scoped player wears the scope helmet), or null. */
+    private java.util.function.Function<LivingEntity, ItemStack> helmetOverride = entity -> null;
 
     public ArmorProcessor(ArmorRegistry registry, double netheriteBlockRatio, double netheritePenetrationThreshold) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.netheriteBlockRatio = Math.max(0.0, Math.min(1.0, netheriteBlockRatio));
         this.netheritePenetrationThreshold = netheritePenetrationThreshold;
+    }
+
+    public void setHelmetOverride(java.util.function.Function<LivingEntity, ItemStack> helmetOverride) {
+        this.helmetOverride = Objects.requireNonNull(helmetOverride, "helmetOverride");
     }
 
     /**
@@ -42,7 +48,7 @@ public final class ArmorProcessor {
         for (ArmorSlot slot : ArmorSlot.values()) {
             if (slot.getCovers() != location) continue;
 
-            passing *= 1.0 - blockRatioOf(pieceOf(equipment, slot), slot, weaponPenetration);
+            passing *= 1.0 - blockRatioOf(pieceOf(entity, equipment, slot), slot, weaponPenetration);
         }
 
         return 1.0 - passing;
@@ -65,9 +71,12 @@ public final class ArmorProcessor {
         return netheriteBlockRatio;
     }
 
-    private ItemStack pieceOf(EntityEquipment equipment, ArmorSlot slot) {
+    private ItemStack pieceOf(LivingEntity entity, EntityEquipment equipment, ArmorSlot slot) {
         return switch (slot) {
-            case HELMET -> equipment.getHelmet();
+            case HELMET -> {
+                ItemStack override = helmetOverride.apply(entity);
+                yield override != null ? override : equipment.getHelmet();
+            }
             case CHESTPLATE -> equipment.getChestplate();
             case LEGGINGS -> equipment.getLeggings();
             case FEET -> equipment.getBoots();

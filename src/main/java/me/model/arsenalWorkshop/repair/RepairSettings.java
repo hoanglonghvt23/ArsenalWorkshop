@@ -17,9 +17,9 @@ public record RepairSettings(String kitItem, int uses, double fullSeconds, doubl
         double fullSeconds = configuration.getDouble("repair.full_seconds", 12.0);
         double minSeconds = configuration.getDouble("repair.min_seconds", 2.0);
 
-        if (kitItem == null || !kitItem.contains(":")) throw new ConfigException("repair.yml: kit.item must be a namespaced item id.");
-        if (uses < 1) throw new ConfigException("repair.yml: kit.uses must be at least 1.");
-        if (fullSeconds <= 0 || minSeconds < 0) throw new ConfigException("repair.yml: repair times must be positive.");
+        if (kitItem == null || !kitItem.contains(":")) throw new ConfigException("gameplay/repair.yml: kit.item must be a namespaced item id.");
+        if (uses < 1) throw new ConfigException("gameplay/repair.yml: kit.uses must be at least 1.");
+        if (fullSeconds <= 0 || minSeconds < 0) throw new ConfigException("gameplay/repair.yml: repair times must be positive.");
 
         return new RepairSettings(kitItem, uses, fullSeconds, Math.min(minSeconds, fullSeconds));
     }

@@ -23,9 +23,9 @@ aa12:
   range: 45.0
 
   damage:
-    head: 2.2
-    body: 1.5
-    feet: 0.8
+    head: 3.3
+    body: 2.3
+    feet: 1.2
 
   magazine:
     - mag20_12gauge
@@ -62,7 +62,7 @@ aa12:
 
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 
@@ -77,9 +77,9 @@ db_long:
   range: 55.0
 
   damage:
-    head: 2.5
-    body: 1.8
-    feet: 0.9
+    head: 3.8
+    body: 2.7
+    feet: 1.4
 
   magazine:
     - box_12gauge
@@ -131,9 +131,9 @@ db_short:
   range: 35.0
 
   damage:
-    head: 2.3
-    body: 1.7
-    feet: 0.8
+    head: 3.5
+    body: 2.6
+    feet: 1.2
 
   magazine:
     - box_12gauge
@@ -185,9 +185,9 @@ m1014:
   range: 50.0
 
   damage:
-    head: 2.2
-    body: 1.5
-    feet: 0.75
+    head: 3.3
+    body: 2.3
+    feet: 1.1
 
   magazine:
     - box_12gauge
@@ -224,7 +224,7 @@ m1014:
 
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 
@@ -239,9 +239,9 @@ m870:
   range: 45.0
 
   damage:
-    head: 2.3
-    body: 1.6
-    feet: 0.8
+    head: 3.5
+    body: 2.4
+    feet: 1.2
 
   magazine:
     - box_12gauge
@@ -278,7 +278,7 @@ m870:
 
   scope:
     enabled: true
-    zoom_level: 3
+    zoom_level: 2
     recoil_multiplier: 0.8
 
 
@@ -293,9 +293,9 @@ spas_12:
   range: 48.0
 
   damage:
-    head: 2.3
-    body: 1.55
-    feet: 0.8
+    head: 3.5
+    body: 2.3
+    feet: 1.2
 
   magazine:
     - box_12gauge
@@ -332,7 +332,7 @@ spas_12:
 
   scope:
     enabled: true
-    zoom_level: 4
+    zoom_level: 2
     recoil_multiplier: 0.75
 
 m1897:
@@ -345,9 +345,9 @@ m1897:
   spread: 6.0
   range: 40.0
   damage:
-    head: 2.4
-    body: 1.7
-    feet: 0.8
+    head: 3.6
+    body: 2.6
+    feet: 1.2
   magazine:
     - box_12gauge
   reload:

@@ -104,12 +104,12 @@ public final class AirSupportService {
         for (AirSupportSettings.Strike strike : settings.strikes().values()) {
             if (explosiveTemplate(strike.explosiveId()) == null) {
                 logger.severe("[AirSupport] strikes." + strike.id() + ".explosive_id '" + strike.explosiveId()
-                        + "' is not an enabled explosive in explosive.yml. This strike will be rejected until it is configured.");
+                        + "' is not an enabled explosive in explosive/explosive.yml. This strike will be rejected until it is configured.");
             }
 
             if (strike.cluster() != null && explosiveTemplate(strike.cluster().explosiveId()) == null) {
                 logger.severe("[AirSupport] strikes." + strike.id() + ".cluster.explosive_id '" + strike.cluster().explosiveId()
-                        + "' is not an enabled explosive in explosive.yml. This strike will be rejected until it is configured.");
+                        + "' is not an enabled explosive in explosive/explosive.yml. This strike will be rejected until it is configured.");
             }
         }
     }
