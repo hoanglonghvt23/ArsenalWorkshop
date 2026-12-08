@@ -1329,7 +1329,8 @@ public final class VehicleService {
             at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 4.0f, 0.7f);
         }
         double riderDamage = vehicle.template.durability().destroyRiderDamage();
-        if (riderDamage > 0) aboard.forEach(player -> player.damage(riderDamage));
+        if (riderDamage > 0) aboard.forEach(player -> player.damage(riderDamage,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.EXPLOSION).build()));
     }
 
     private static double wrapDegrees(double degrees) {

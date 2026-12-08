@@ -243,7 +243,7 @@ public record VehicleTemplate(
                 section.getBoolean("durability.protect_riders", false),
                 multipliers,
                 nonNegative(section, "durability.smoke_below", 0.3, where),
-                nonNegative(section, "durability.destroy_rider_damage", 8.0, where),
+                nonNegative(section, "durability.destroy_rider_damage", 1000.0, where),
                 positive(section, "durability.repair_seconds", 30.0, where),
                 List.copyOf(hitboxes));
     }
