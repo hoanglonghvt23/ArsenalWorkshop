@@ -581,3 +581,47 @@ fpv_warhead:
       sound: "minecraft:entity.generic.explode"
       volume: 2.0
       pitch: 1.0
+
+tank_shell_medium:
+  enabled: true
+  display_name: "Medium Tank Shell"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 30.0
+      radius: 4.5
+      reduce_damage: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 4
+      radius: 1.5
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.9
+
+tank_shell_light:
+  enabled: true
+  display_name: "Light Tank Shell"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 20.0
+      radius: 3.5
+      reduce_damage: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 4
+      radius: 1.5
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.9

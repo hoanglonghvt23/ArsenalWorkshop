@@ -52,7 +52,8 @@ public record VehicleTemplate(
         Gun gun,
         Cannon cannon,
         Durability durability,
-        int storageRows
+        int storageRows,
+        boolean hideRiders
 ) {
     private static final double TICKS = 20.0;
     private static final int MAX_EXTRA_SEATS = 7;
@@ -156,7 +157,8 @@ public record VehicleTemplate(
         return new VehicleTemplate(id, section.getString("display_name", id), baseEntity, baseScale, stepHeight,
                 modelItem, offset, scale, yawOffset, transform, viewRange,
                 maxSpeed, reverseSpeed, acceleration, brake, drag, turnRate, turnInPlace, seats, turret, gun, cannon, parseDurability(section, baseScale, where),
-                Math.max(0, Math.min(6, section.getInt("storage.rows", 0))));
+                Math.max(0, Math.min(6, section.getInt("storage.rows", 0))),
+                section.getBoolean("hide_riders", false));
     }
 
     private static Part parsePart(ConfigurationSection section, String path, String where) {

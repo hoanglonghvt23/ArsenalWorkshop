@@ -75,6 +75,8 @@ public final class VehicleService {
     private static final double PART_EPSILON = 0.3;
     /** Plausible height of the seat attach point above the vehicle origin; anything else means the measurement failed. */
     private static final double MAX_ATTACH_HEIGHT = 8.0;
+    private static final double MIN_ATTACH_HEIGHT = 0.1;
+    private static final long CALIBRATE_RETRY_TICKS = 10L;
     private static final long ACTION_GAP_MILLIS = 150L;
     private static final int STATUS_PERIOD_TICKS = 5;
     /** A vehicle that rolls further than this (blocks) interrupts its repair. */
@@ -91,6 +93,7 @@ public final class VehicleService {
     private final RocketService rocketService;
     private final VehicleHotbar hotbar;
     private final WeaponScopeService scopeService;
+    private final java.util.Set<UUID> hidden = new java.util.HashSet<>();
     private final Map<UUID, Long> lastAction = new java.util.HashMap<>();
     private final NamespacedKey templateKey;
     private final NamespacedKey yawKey;
@@ -238,7 +241,7 @@ public final class VehicleService {
         display.setItemStack(itemResolver.create(template.modelItem(), 1));
         display.setItemDisplayTransform(template.modelTransform());
         display.setBillboard(org.bukkit.entity.Display.Billboard.FIXED);
-        display.setViewRange(template.viewRange());
+        display.setViewRange(template.turret() == null ? template.viewRange() : 0.0f);
         display.setPersistent(false);
         display.setInvulnerable(true);
         display.setTransformation(template.transformation(yaw, 0.0));
@@ -307,6 +310,7 @@ public final class VehicleService {
 
         vehicle.driverId = player.getUniqueId();
         riders.put(player.getUniqueId(), vehicle.baseId);
+        hide(player, vehicle.template);
         if (vehicle.template.cannon() != null) hotbar.take(player);
         ensureTimer();
         return null;
@@ -334,6 +338,7 @@ public final class VehicleService {
         vehicle.seatOccupants[index] = player.getUniqueId();
         carriers.put(carrier.getUniqueId(), vehicle.baseId);
         riders.put(player.getUniqueId(), vehicle.baseId);
+        hide(player, vehicle.template);
         if (vehicle.hasController()) ensureTimer();
 
         UUID baseId = vehicle.baseId;
@@ -366,7 +371,7 @@ public final class VehicleService {
     /** The player left their seat (sneak, quit, teleport, death or the vehicle went away). */
     public void onDismount(Player player) {
         UUID id = player.getUniqueId();
-        UUID baseId = riders.remove(id);
+        UUID baseId = dropRider(id);
         lastAction.remove(id);
         releaseControls(player);
         if (baseId == null) return;
@@ -391,7 +396,7 @@ public final class VehicleService {
     /** Frees an extra seat; its carrier is removed next tick (this may run inside a dismount event). */
     private void releaseSeat(VehicleRuntime vehicle, int index) {
         UUID occupant = vehicle.seatOccupants[index];
-        if (occupant != null) riders.remove(occupant);
+        if (occupant != null) dropRider(occupant);
         vehicle.seatOccupants[index] = null;
 
         UUID carrierId = vehicle.seatEntityIds[index];
@@ -454,6 +459,36 @@ public final class VehicleService {
                 saveState(vehicle);
             }
         };
+    }
+
+    /** Hides a rider from everyone else, for vehicles that cover their crew (as the drone does with its pilot). */
+    private void hide(Player player, VehicleTemplate template) {
+        if (!template.hideRiders()) return;
+
+        hidden.add(player.getUniqueId());
+        for (Player other : plugin.getServer().getOnlinePlayers()) {
+            if (!other.equals(player)) other.hidePlayer(plugin, player);
+        }
+    }
+
+    /** Forgets that the player rides a vehicle and shows them again. @return the vehicle they were in, or null. */
+    private UUID dropRider(UUID playerId) {
+        UUID baseId = riders.remove(playerId);
+        Player player = hidden.remove(playerId) ? plugin.getServer().getPlayer(playerId) : null;
+        if (player != null) {
+            for (Player other : plugin.getServer().getOnlinePlayers()) {
+                if (!other.equals(player)) other.showPlayer(plugin, player);
+            }
+        }
+        return baseId;
+    }
+
+    /** Somebody who joins must not see riders that are hidden. */
+    void hideRidersFrom(Player viewer) {
+        for (UUID id : hidden) {
+            Player rider = plugin.getServer().getPlayer(id);
+            if (rider != null && !rider.equals(viewer)) viewer.hidePlayer(plugin, rider);
+        }
     }
 
     void onBaseDied(Entity base) {
@@ -546,14 +581,14 @@ public final class VehicleService {
         List<UUID> carrierIds = new ArrayList<>();
 
         if (vehicle.driverId != null) {
-            riders.remove(vehicle.driverId);
+            dropRider(vehicle.driverId);
             Player driver = plugin.getServer().getPlayer(vehicle.driverId);
             if (driver != null) releaseControls(driver);
         }
         vehicle.driverId = null;
 
         for (int index = 0; index < vehicle.seatOccupants.length; index++) {
-            if (vehicle.seatOccupants[index] != null) riders.remove(vehicle.seatOccupants[index]);
+            if (vehicle.seatOccupants[index] != null) dropRider(vehicle.seatOccupants[index]);
             vehicle.seatOccupants[index] = null;
 
             UUID carrierId = vehicle.seatEntityIds[index];
@@ -600,6 +635,8 @@ public final class VehicleService {
         PersistentDataContainer data = base.getPersistentDataContainer();
         String templateId = data.get(templateKey, PersistentDataType.STRING);
         if (templateId == null) return;
+
+        if (templateId.equals("test_tank") && registry.get(templateId) == null) templateId = "heavy_tank"; // renamed
 
         VehicleTemplate template = registry.get(templateId);
         if (template == null) {
@@ -807,7 +844,7 @@ public final class VehicleService {
 
         if (vehicle.driverId != null) {
             // The driver is gone without a dismount event reaching us; free the seat.
-            riders.remove(vehicle.driverId);
+            dropRider(vehicle.driverId);
             Player gone = plugin.getServer().getPlayer(vehicle.driverId);
             if (gone != null) releaseControls(gone);
             vehicle.driverId = null;
@@ -880,9 +917,16 @@ public final class VehicleService {
         Entity model = plugin.getServer().getEntity(vehicle.displayId);
         if (base == null || model == null) return;
 
+        // The display only reaches the seat attach point once the base has ticked; right after a chunk or the
+        // server loads that can take a while, and a height of 0 would leave the whole model floating.
         double measured = model.getY() - base.getY();
-        vehicle.attachHeight = measured > 0.0 && measured < MAX_ATTACH_HEIGHT ? measured : 0.0;
+        if (measured < MIN_ATTACH_HEIGHT || measured > MAX_ATTACH_HEIGHT) {
+            schedulerManager.runLater(() -> calibrateParts(baseId), CALIBRATE_RETRY_TICKS);
+            return;
+        }
+        vehicle.attachHeight = measured;
         vehicle.partsReady = true;
+        ((ItemDisplay) model).setViewRange(vehicle.template.viewRange());
 
         for (UUID id : new UUID[]{vehicle.turretId, vehicle.gunId}) {
             if (id != null && plugin.getServer().getEntity(id) instanceof ItemDisplay display) display.setViewRange(vehicle.template.viewRange());

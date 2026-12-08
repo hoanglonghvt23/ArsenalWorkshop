@@ -206,6 +206,7 @@ public final class VehicleListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         hotbar.restore(event.getPlayer());
+        service.hideRidersFrom(event.getPlayer());
     }
 
     /** The base mob never takes damage itself, and protected riders cannot be hurt by attacks. */

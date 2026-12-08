@@ -3,8 +3,8 @@
 #  Mỗi khóa ở ngoài cùng là id của một xe. Spawn: /arsenal vehicle spawn <id>
 #  Sửa xong: /arsenal reload (xe đã đặt trong thế giới sẽ nhận thông số mới).
 #
-#  THÊM XE MỚI: copy nguyên khối của một xe có sẵn (jeep cho xe thường, test_tank cho
-#  xe tăng), đổi id, rồi sửa số. Model ItemsAdder mới cần /iazip trước.
+#  THÊM XE MỚI: copy nguyên khối của một xe có sẵn (test_box cho xe thường, một xe tăng
+#  có sẵn cho xe tăng), đổi id, rồi sửa số. Model ItemsAdder mới cần /iazip trước.
 #    - Viết sai cú pháp hoặc sai giá trị: plugin báo lỗi, ghi rõ id xe và trường sai.
 #    - Item hoặc explosive không tồn tại: chỉ xe đó bị bỏ qua, console có cảnh báo.
 #
@@ -22,6 +22,7 @@
 #  GIẢI THÍCH CÁC TRƯỜNG (không ghi thì dùng giá trị mặc định trong ngoặc)
 #
 #  display_name        Tên xe, hiện làm tiêu đề kho đồ.
+#  hide_riders         true = người khác không nhìn thấy người đang ngồi trong xe (false).
 #
 #  base:               "Con mob vô hình" lo vật lý và va chạm.
 #    entity            Loại sinh vật (PIG). Kích thước của nó quyết định va chạm với tường.
@@ -30,7 +31,7 @@
 #    step_height       Số block xe tự leo qua được (1.0).
 #
 #  model:              Model của xe (thân xe nếu là xe tăng).
-#    item              Id ItemsAdder (arsenal:jeep) hoặc minecraft:... (bắt buộc).
+#    item              Id ItemsAdder (arsenal:tank_hull) hoặc minecraft:... (bắt buộc).
 #    offset            Dịch model. Xe CÓ tháp pháo: đo từ mặt đất (đặt y = nửa chiều cao thân).
 #                      Xe KHÔNG có tháp: đo từ chỗ ngồi của người lái.
 #    scale             Một số, hoặc [x, y, z] (1.0).
@@ -121,51 +122,18 @@ test_box:
     - offset: [0.0, 0.7, -0.6]
       drive: false
 
-# Jeep mui trần.
-jeep:
-  display_name: Jeep
-  base:
-    entity: PIG
-    scale: 1.0               # ghế lái cao theo số này; va chạm (0.9 block) nhỏ hơn model
-    step_height: 1.0
-  model:
-    item: arsenal:jeep
-    offset: [0.0, -0.12, 0.0]  # cho bánh chạm đất
-    scale: 1.5
-    yaw_offset: 180
-    transform: NONE
-    view_range: 1.5
-  movement:
-    max_speed: 10.0
-    reverse_speed: 3.0
-    acceleration: 2.5
-    brake: 6.0
-    drag: 1.5
-    turn_rate: 70.0
-    turn_in_place: false
-  seats:
-    - offset: [0.0, 0.87, -0.94]
-      drive: false
-  durability:
-    health: 80.0
-    repair_seconds: 30.0
-    protect_riders: false
-    damage_multipliers:
-      BULLET: 0.25
-    hitboxes:
-      - {min: [-1.1, 0.0, -2.1], max: [1.1, 1.6, 2.1]}
-
 # Xe tăng một người điều khiển: dài 7, rộng 3.5, cao 2.5 block. Model làm để hiển thị ở scale 2.5.
-test_tank:
-  display_name: Test Tank
+heavy_tank:
+  display_name: Heavy Tank
+  hide_riders: true
   base:
     entity: PIG
-    scale: 2.2
+    scale: 2.9
     step_height: 1.0
   model:
     item: arsenal:tank_hull
-    offset: [0.0, 0.7, 0.0]    # thân cao 1.4 block nên tâm ở 0.7
-    scale: 2.5
+    offset: [0.0, 0.87, 0.0]    # thân cao 1.74 block nên tâm ở 0.87
+    scale: [2.5, 3.1, 2.5]
     yaw_offset: 0
     transform: NONE
     view_range: 2.0
@@ -179,8 +147,8 @@ test_tank:
     turn_in_place: true
   turret:
     item: arsenal:tank_turret
-    offset: [0.0, 1.95, 0.0]
-    scale: 2.5
+    offset: [0.0, 2.42, 0.0]
+    scale: [2.5, 3.1, 2.5]
     yaw_offset: 0
     transform: NONE
     rotation_speed: 60.0
@@ -222,4 +190,144 @@ test_tank:
     smoke_below: 0.3
     destroy_rider_damage: 8.0
     hitboxes:
-      - {min: [-1.75, 0.0, -3.5], max: [1.75, 2.5, 3.5]}
+      - {min: [-1.75, 0.0, -3.5], max: [1.75, 3.1, 3.5]}
+
+# Xe tăng hạng trung: khoảng 6 x 3 x 2.1 block. Model riêng (arsenal:tank_medium_*).
+medium_tank:
+  display_name: Medium Tank
+  hide_riders: true
+  base:
+    entity: PIG
+    scale: 2.5
+    step_height: 1.0
+  model:
+    item: arsenal:tank_medium_hull
+    offset: [0.0, 0.77, 0.0]
+    scale: [2.5, 3.08, 2.5]
+    yaw_offset: 0
+    transform: NONE
+    view_range: 2.0
+  movement:
+    max_speed: 8.0
+    reverse_speed: 3.0
+    acceleration: 2.2
+    brake: 6.0
+    drag: 2.0
+    turn_rate: 65.0
+    turn_in_place: true
+  turret:
+    item: arsenal:tank_medium_turret
+    offset: [0.0, 2.12, 0.0]
+    scale: [2.5, 3.08, 2.5]
+    yaw_offset: 0
+    transform: NONE
+    rotation_speed: 75.0
+  gun:
+    item: arsenal:tank_medium_gun
+    offset: [0.0, 0.0, 2.37]
+    scale: 2.5
+    yaw_offset: 0
+    transform: NONE
+    elevation: 20.0
+    depression: 8.0
+    rotation_speed: 45.0
+  storage:
+    rows: 3
+  cannon:
+    explosive: tank_shell_medium
+    speed: 2.0
+    gravity: 0.0
+    max_lifetime_ticks: 100
+    max_distance: 150.0
+    muzzle_distance: 1.78
+    reload_seconds: 2.5
+    cooldown_seconds: 0.5
+    magazine_size: 1
+    ammo_item: arsenal:tank_shell
+    trail_particle: MYCELIUM   # chấm nhỏ như đường đạn của súng
+    sight:
+      zoom_level: 4
+      overlay: "arsenal:misc/sniper_scope"
+  durability:
+    health: 75.0
+    repair_seconds: 45.0
+    protect_riders: true
+    damage_multipliers:
+      BULLET: 0.0
+      EXPLOSION: 1.0
+      FLAME: 0.2
+      OTHER: 0.1
+    smoke_below: 0.3
+    destroy_rider_damage: 8.0
+    hitboxes:
+      - {min: [-1.48, 0.0, -2.97], max: [1.48, 2.7, 2.97]}
+
+# Xe tăng hạng nhẹ: khoảng 4.9 x 2.5 x 1.75 block. Nhanh, mỏng, pháo yếu.
+light_tank:
+  display_name: Light Tank
+  hide_riders: true
+  base:
+    entity: PIG
+    scale: 2.4
+    step_height: 1.0
+  model:
+    item: arsenal:tank_light_hull
+    offset: [0.0, 0.66, 0.0]
+    scale: [2.5, 3.5, 2.5]
+    yaw_offset: 0
+    transform: NONE
+    view_range: 2.0
+  movement:
+    max_speed: 11.0
+    reverse_speed: 4.0
+    acceleration: 3.0
+    brake: 7.0
+    drag: 2.0
+    turn_rate: 80.0
+    turn_in_place: true
+  turret:
+    item: arsenal:tank_light_turret
+    offset: [0.0, 1.86, 0.0]
+    scale: [2.5, 3.5, 2.5]
+    yaw_offset: 0
+    transform: NONE
+    rotation_speed: 100.0
+  gun:
+    item: arsenal:tank_light_gun
+    offset: [0.0, 0.0, 1.93]
+    scale: 2.5
+    yaw_offset: 0
+    transform: NONE
+    elevation: 20.0
+    depression: 8.0
+    rotation_speed: 55.0
+  storage:
+    rows: 2
+  cannon:
+    explosive: tank_shell_light
+    speed: 2.0
+    gravity: 0.0
+    max_lifetime_ticks: 100
+    max_distance: 150.0
+    muzzle_distance: 1.47
+    reload_seconds: 1.8
+    cooldown_seconds: 0.5
+    magazine_size: 1
+    ammo_item: arsenal:tank_shell
+    trail_particle: MYCELIUM   # chấm nhỏ như đường đạn của súng
+    sight:
+      zoom_level: 4
+      overlay: "arsenal:misc/sniper_scope"
+  durability:
+    health: 50.0
+    repair_seconds: 30.0
+    protect_riders: true
+    damage_multipliers:
+      BULLET: 0.0
+      EXPLOSION: 1.0
+      FLAME: 0.2
+      OTHER: 0.1
+    smoke_below: 0.3
+    destroy_rider_damage: 8.0
+    hitboxes:
+      - {min: [-1.25, 0.0, -2.5], max: [1.25, 2.4, 2.5]}
