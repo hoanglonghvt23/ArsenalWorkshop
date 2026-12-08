@@ -104,7 +104,8 @@ public final class DroneListener implements Listener {
         }
 
         if (!(event.getEntity() instanceof Player player) || !service.isFlying(player)) return;
-        if (cause == EntityDamageEvent.DamageCause.SUFFOCATION || cause == EntityDamageEvent.DamageCause.FALL) {
+        if (cause == EntityDamageEvent.DamageCause.SUFFOCATION || cause == EntityDamageEvent.DamageCause.FALL
+                || cause == EntityDamageEvent.DamageCause.DROWNING) {
             event.setCancelled(true);
         } else if (event.getDamageSource().getCausingEntity() != null || cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
                 || cause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION) {

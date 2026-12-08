@@ -416,6 +416,8 @@ public final class DroneService {
             return;
         }
 
+        player.setRemainingAir(player.getMaximumAir()); // only the camera is under water
+
         Input input = player.getCurrentInput();
         double radians = Math.toRadians(player.getYaw());
         double forward = (input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0);
