@@ -31,6 +31,13 @@ public final class ArmorProcessor {
         this.netheritePenetrationThreshold = netheritePenetrationThreshold;
     }
 
+    /** Returns equipment to count instead of the entity's own (the body a drone pilot leaves behind), or null. */
+    private java.util.function.Function<LivingEntity, EntityEquipment> equipmentOverride = entity -> null;
+
+    public void setEquipmentOverride(java.util.function.Function<LivingEntity, EntityEquipment> equipmentOverride) {
+        this.equipmentOverride = Objects.requireNonNull(equipmentOverride, "equipmentOverride");
+    }
+
     public void setHelmetOverride(java.util.function.Function<LivingEntity, ItemStack> helmetOverride) {
         this.helmetOverride = Objects.requireNonNull(helmetOverride, "helmetOverride");
     }
@@ -40,7 +47,8 @@ public final class ArmorProcessor {
      * @return fraction of damage blocked, between 0 and 1
      */
     public double resolveBlockRatio(LivingEntity entity, HitLocation location, double weaponPenetration) {
-        EntityEquipment equipment = entity.getEquipment();
+        EntityEquipment equipment = equipmentOverride.apply(entity);
+        if (equipment == null) equipment = entity.getEquipment();
         if (equipment == null) return 0.0;
 
         double passing = 1.0;

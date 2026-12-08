@@ -4,6 +4,7 @@ import io.papermc.paper.entity.TeleportFlag;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.item.ItemResolver;
+import me.model.arsenalWorkshop.repair.RepairTarget;
 import me.model.arsenalWorkshop.weapon.service.RocketService;
 import me.model.arsenalWorkshop.weapon.service.WeaponScopeService;
 import net.kyori.adventure.text.Component;
@@ -76,6 +77,8 @@ public final class VehicleService {
     private static final double MAX_ATTACH_HEIGHT = 8.0;
     private static final long ACTION_GAP_MILLIS = 150L;
     private static final int STATUS_PERIOD_TICKS = 5;
+    /** A vehicle that rolls further than this (blocks) interrupts its repair. */
+    private static final double REPAIR_MAX_DRIFT = 1.0;
     /** Seat index of the driver's seat (the extra seats are 0..n-1). */
     private static final int DRIVER_SEAT = -1;
     /** Returned when every seat is taken. */
@@ -412,6 +415,45 @@ public final class VehicleService {
         leftovers.addAll(partIds(vehicle));
         // The removal event is still running, so the other parts go next tick (a chunk unload takes them anyway).
         schedulerManager.runSync(() -> leftovers.forEach(this::removeEntity));
+    }
+
+    /** What a repair kit sees of this vehicle, or null if the entity is not one. */
+    public RepairTarget repairTarget(UUID vehicleId) {
+        VehicleRuntime vehicle = vehicles.get(vehicleId);
+        Entity base = plugin.getServer().getEntity(vehicleId);
+        if (vehicle == null || base == null) return null;
+
+        Location start = base.getLocation();
+        return new RepairTarget() {
+            @Override
+            public double health() {
+                return vehicle.health;
+            }
+
+            @Override
+            public double maxHealth() {
+                return vehicle.template.durability().health();
+            }
+
+            @Override
+            public double fullSeconds() {
+                return vehicle.template.durability().repairSeconds();
+            }
+
+            @Override
+            public boolean canContinue(Player player) {
+                Entity current = plugin.getServer().getEntity(vehicleId);
+                return vehicles.get(vehicleId) == vehicle && !vehicle.destroyed && current != null
+                        && current.getWorld().equals(start.getWorld()) && current.getWorld().equals(player.getWorld())
+                        && current.getLocation().distanceSquared(start) <= REPAIR_MAX_DRIFT * REPAIR_MAX_DRIFT;
+            }
+
+            @Override
+            public void restore() {
+                vehicle.health = maxHealth();
+                saveState(vehicle);
+            }
+        };
     }
 
     void onBaseDied(Entity base) {
@@ -981,7 +1023,7 @@ public final class VehicleService {
                 else toggleSight(player, ridden(player), now);
             }
             case STORAGE -> openStorage(player, ridden(player).baseId);
-            case EMPTY -> { }
+            default -> { }
         }
     }
 

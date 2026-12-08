@@ -2,6 +2,7 @@ package me.model.arsenalWorkshop.vehicle;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
+import me.model.arsenalWorkshop.repair.RepairService;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -39,8 +40,10 @@ public final class VehicleListener implements Listener {
     private final VehicleService service;
     private final VehicleHotbar hotbar;
     private final SchedulerManager scheduler;
+    private final RepairService repairService;
 
-    public VehicleListener(VehicleService service, VehicleHotbar hotbar, SchedulerManager scheduler) {
+    public VehicleListener(VehicleService service, VehicleHotbar hotbar, SchedulerManager scheduler, RepairService repairService) {
+        this.repairService = Objects.requireNonNull(repairService, "repairService");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.hotbar = Objects.requireNonNull(hotbar, "hotbar");
         this.service = Objects.requireNonNull(service, "service");
@@ -54,6 +57,11 @@ public final class VehicleListener implements Listener {
 
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) return;
+        if (repairService.isRepairing(event.getPlayer())) return;
+        if (!event.getPlayer().isInsideVehicle() && repairService.isVehicleKit(event.getPlayer().getInventory().getItemInMainHand())) {
+            repairService.start(event.getPlayer(), service.repairTarget(target.getUniqueId()));
+            return;
+        }
         if (service.hasCannonControl(event.getPlayer())) { // the driver right clicked their own vehicle
             service.activate(event.getPlayer(), true);
             return;

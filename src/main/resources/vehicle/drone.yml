@@ -1,0 +1,102 @@
+# =====================================================================================
+#  CẤU HÌNH DRONE
+#  Mỗi khóa ở ngoài cùng là id của một drone. Lấy: /arsenal drone [id]
+#  Sửa xong: /arsenal reload
+#
+#  THÊM DRONE MỚI: copy nguyên khối của drone có sẵn, đổi id, rồi sửa số.
+#  Model ItemsAdder mới cần /iazip trước.
+#    - Sai giá trị: plugin báo lỗi, ghi rõ id drone và trường sai.
+#    - Item model không tồn tại: chỉ drone đó bị bỏ qua, console có cảnh báo.
+#
+#  ĐIỀU KHIỂN
+#    Cầm drone, đứng trên mặt đất, chuột phải: phóng.
+#    W: bay theo hướng nhìn. A/S/D: trái, lùi, phải. Space: lên. Shift: xuống.
+#    Hotbar: zoom, nhìn đêm, quay về.
+#    Tại chỗ phóng còn lại armor stand mặc giáp của bạn; nó bị đánh thì bạn bị kéo về
+#    và nhận sát thương. Drone bị bắn hạ thì mất.
+# =====================================================================================
+#
+#  GIẢI THÍCH CÁC TRƯỜNG (không ghi thì dùng giá trị mặc định trong ngoặc)
+#
+#  display_name        Tên vật phẩm drone.
+#
+#  model:
+#    item              Id ItemsAdder hoặc minecraft:... (bắt buộc). Vừa là vật phẩm vừa là model.
+#    offset            Dịch model [x, y, z] theo drone: x = phải, y = lên, z = trước (0, 0, 0).
+#    scale             Phóng to model (1.0). Vùng trúng đạn không đổi theo.
+#    yaw_offset        Xoay model, độ (0). 180 nếu model bay ngược đầu đuôi.
+#    view_range        Khoảng cách còn thấy model, bội số mặc định (1.0).
+#    pilot_view_behind  Người lái thấy drone của mình lùi về sau bấy nhiêu block, để xem F5 (0.9).
+#
+#  movement:
+#    max_speed         Tốc độ bay, block/giây (9).
+#
+#  link:
+#    range             Tầm điều khiển theo phương ngang, block (100). Quá tầm: mất tín hiệu.
+#    max_height        Độ cao tối đa so với chỗ phóng, block (40).
+#
+#  battery:
+#    duration_seconds  Thời gian bay (90).
+#    recharge_seconds  Thời gian sạc khi hết sạch pin (60). Bay ít thì sạc ít.
+#
+#  durability:
+#    health            Máu drone (12).
+#
+#  camera:
+#    zoom_level        Độ phóng của nút zoom, 2 đến 6 (4).
+#
+#  warhead:            Đầu nổ. CÓ mục này = drone cảm tử (FPV), bỏ = drone trinh sát.
+#    explosive         Id trong explosive/explosive.yml: sát thương, bán kính nổ (bắt buộc).
+#    arm_seconds       Bay bấy nhiêu giây đầu thì chưa nổ (1.5).
+#                      Sau đó: đâm vào block, sinh vật, xe là nổ; chuột trái (tay trống
+#                      hoặc cầm nút Detonate) cũng nổ. Nổ xong mất drone. Bị bắn hạ thì
+#                      rơi mà không nổ. Drone cảm tử không có nút zoom.
+# =====================================================================================
+
+recon_drone:
+  display_name: Recon Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.0
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    max_speed: 9.0
+  link:
+    range: 100.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 90
+    recharge_seconds: 60
+  durability:
+    health: 12.0
+  camera:
+    zoom_level: 4
+
+# FPV cảm tử: nhanh, mỏng, đâm vào đâu nổ đó.
+fpv_drone:
+  display_name: FPV Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 0.7
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    max_speed: 16.0
+  link:
+    range: 80.0
+    max_height: 30.0
+  battery:
+    duration_seconds: 30
+    recharge_seconds: 30
+  durability:
+    health: 6.0
+  camera:
+    zoom_level: 2
+  warhead:
+    explosive: fpv_warhead
+    arm_seconds: 1.5

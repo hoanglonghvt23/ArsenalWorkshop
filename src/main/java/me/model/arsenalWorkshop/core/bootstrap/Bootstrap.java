@@ -29,6 +29,9 @@ import me.model.arsenalWorkshop.vehicle.VehicleService;
 import me.model.arsenalWorkshop.vehicle.VehicleHotbar;
 import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import me.model.arsenalWorkshop.config.ConfigManager;
+import me.model.arsenalWorkshop.drone.DroneListener;
+import me.model.arsenalWorkshop.drone.DroneService;
+import me.model.arsenalWorkshop.drone.DroneSettings;
 import me.model.arsenalWorkshop.config.loader.ConfigException;
 import me.model.arsenalWorkshop.config.loader.ConfigLoader;
 import me.model.arsenalWorkshop.config.loader.ConfigRegistry;
@@ -105,6 +108,7 @@ public final class Bootstrap {
     private MedicalService medicalService;
     private PoseService poseService;
     private VehicleService vehicleService;
+    private DroneService droneService;
     /** PlaceholderAPI expansion (typed Object so the class is only loaded when PlaceholderAPI is present). */
     private Object skinPlaceholders;
     private RocketService rocketService;
@@ -149,6 +153,7 @@ public final class Bootstrap {
         configManager.register(new RepairConfig(configLoader));
         configManager.register(new MedicalConfig(configLoader));
         configManager.register(new VehicleConfig(configLoader));
+        configManager.register(new DroneConfig(configLoader));
 
         configManager.loadAll();
 
@@ -193,6 +198,7 @@ public final class Bootstrap {
         if (repairService != null) repairService.clear();
         if (medicalService != null) medicalService.clear();
         if (poseService != null) poseService.clear();
+        if (droneService != null) droneService.clear();
         if (vehicleService != null) vehicleService.shutdown();
         if (services.containsService(WeaponScopeService.class)) services.getService(WeaponScopeService.class).clear();
         unregisterSkinPlaceholders();
@@ -533,7 +539,7 @@ public final class Bootstrap {
 
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
         eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService,
-                player -> repairService.isRepairing(player) || (vehicleService != null && vehicleService.hasCannonControl(player))));
+                player -> repairService.isRepairing(player) || (droneService != null && droneService.isFlying(player)) || (vehicleService != null && vehicleService.hasCannonControl(player))));
         eventManager.registerListener(new WeaponEquipmentListener(weaponEquipmentService, weaponService, weaponItemData, weaponHudService, schedulerManager, weaponTriggerService, weaponScopeService));
 
         //Weapon Item
@@ -649,7 +655,16 @@ public final class Bootstrap {
         vehicleTargets.bind(vehicleService);
         schedulerManager.runSync(vehicleService::loadExisting);
         services.registerService(VehicleService.class, vehicleService);
-        eventManager.registerListener(new VehicleListener(vehicleService, vehicleHotbar, schedulerManager));
+        eventManager.registerListener(new VehicleListener(vehicleService, vehicleHotbar, schedulerManager, repairService));
+
+        //Drone
+        droneService = new DroneService(plugin, schedulerManager, itemResolver, vehicleHotbar, weaponScopeService, gunHitTracker,
+                DroneSettings.load(configManager.get(DroneConfig.class).getConfiguration(), itemResolver, explosiveRegistry, plugin.getLogger()),
+                explosiveRegistry, explosiveDetonationProcessor, vehicleTargets);
+        armorProcessor.setEquipmentOverride(droneService::equipmentOf);
+        services.registerService(DroneService.class, droneService);
+        eventManager.registerListener(new DroneListener(droneService, schedulerManager));
+        plugin.getServer().getOnlinePlayers().forEach(droneService::restore);
 
         //Command
         ArsenalCommand arsenalCommand = new ArsenalCommand(
@@ -665,6 +680,7 @@ public final class Bootstrap {
                 toolSkinRegistry,
                 new AirSupportCommand(airSupportModule),
                 new VehicleCommand(vehicleService),
+                droneService,
                 this::reload
         );
         commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);

@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * (not only in memory), so a crash cannot lose them: they come back on the next join.
  */
 public final class VehicleHotbar {
-    public enum Control { FIRE, STORAGE, EMPTY }
+    public enum Control { FIRE, STORAGE, EMPTY, ZOOM, NIGHT_VISION, RETURN, DETONATE }
 
     private static final int SIZE = 9;
 
@@ -42,6 +42,36 @@ public final class VehicleHotbar {
 
     public void take(Player player) {
         if (isActive(player)) return;
+        stash(player);
+
+        PlayerInventory inventory = player.getInventory();
+        inventory.setItem(0, control(Material.FIRE_CHARGE, Control.FIRE, "Cannon", "Right click: fire | Left click: sight | F: reload"));
+        inventory.setItem(1, control(Material.CHEST, Control.STORAGE, "Storage", "Click to open the vehicle storage"));
+        fill(inventory, 2);
+    }
+
+    /** The drone pilot's controls. */
+    public void takeDrone(Player player, boolean warhead) {
+        if (isActive(player)) return;
+        stash(player);
+
+        PlayerInventory inventory = player.getInventory();
+        inventory.setItem(0, warhead
+                ? control(Material.TNT, Control.DETONATE, "Detonate", "Left click: blow up (also with an empty hand)")
+                : control(Material.AMETHYST_SHARD, Control.ZOOM, "Zoom", "Right click: toggle"));
+        inventory.setItem(1, control(Material.GLOWSTONE_DUST, Control.NIGHT_VISION, "Night vision", "Right click: toggle"));
+        inventory.setItem(2, control(Material.BARRIER, Control.RETURN, "Return", "Right click: end the flight"));
+        fill(inventory, 3);
+        inventory.setItem(SIZE - 1, null); // an empty hand: a held item would show on the invisible pilot
+        inventory.setHeldItemSlot(SIZE - 1);
+    }
+
+    private void fill(PlayerInventory inventory, int from) {
+        for (int slot = from; slot < SIZE; slot++) inventory.setItem(slot, control(Material.GRAY_STAINED_GLASS_PANE, Control.EMPTY, " ", null));
+        inventory.setHeldItemSlot(0);
+    }
+
+    private void stash(Player player) {
         beforeTake.accept(player);
 
         PlayerInventory inventory = player.getInventory();
@@ -51,11 +81,6 @@ public final class VehicleHotbar {
             stash[slot] = item == null ? ItemStack.empty() : item.clone();
         }
         player.getPersistentDataContainer().set(stashKey, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(stash));
-
-        inventory.setItem(0, control(Material.FIRE_CHARGE, Control.FIRE, "Cannon", "Right click: fire | Left click: sight | F: reload"));
-        inventory.setItem(1, control(Material.CHEST, Control.STORAGE, "Storage", "Click to open the vehicle storage"));
-        for (int slot = 2; slot < SIZE; slot++) inventory.setItem(slot, control(Material.GRAY_STAINED_GLASS_PANE, Control.EMPTY, " ", null));
-        inventory.setHeldItemSlot(0);
     }
 
     /** The control held in the main hand, or null. */

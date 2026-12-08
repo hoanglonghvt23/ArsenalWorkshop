@@ -108,7 +108,7 @@ public record VehicleTemplate(
      * @param smokeBelow health fraction under which the vehicle smokes
      */
     public record Durability(double health, boolean protectRiders, Map<DamageKind, Double> multipliers,
-                             double smokeBelow, double destroyRiderDamage, List<BoundingBox> hitboxes) {
+                             double smokeBelow, double destroyRiderDamage, double repairSeconds, List<BoundingBox> hitboxes) {
     }
 
     /** Every item id the template needs, to be checked at load. */
@@ -242,6 +242,7 @@ public record VehicleTemplate(
                 multipliers,
                 nonNegative(section, "durability.smoke_below", 0.3, where),
                 nonNegative(section, "durability.destroy_rider_damage", 8.0, where),
+                positive(section, "durability.repair_seconds", 30.0, where),
                 List.copyOf(hitboxes));
     }
 

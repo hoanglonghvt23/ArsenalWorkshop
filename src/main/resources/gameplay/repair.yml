@@ -4,6 +4,8 @@ kit:
   # ItemsAdder id (or minecraft:<material>) of the kit. Craft it in a workshop recipe (output `item:`);
   # a new kit has `uses` uses, the remaining uses are stored on the item and shown in its lore.
   item: "arsenal:repair_kit"
+  # Kit for vehicles (right click the vehicle with it).
+  vehicle_item: "arsenal:vehicle_repair_kit"
   uses: 8
 
 repair:

@@ -553,3 +553,31 @@ tank_shell_he:
       sound: "minecraft:entity.generic.explode"
       volume: 2.0
       pitch: 0.8
+
+# Warhead of the FPV drone (vehicle/drone.yml).
+fpv_warhead:
+  enabled: true
+  display_name: "FPV Warhead"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 30.0
+      radius: 4.5
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 5.0
+      strength: 1.3
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 5
+      radius: 1.5
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 1.0

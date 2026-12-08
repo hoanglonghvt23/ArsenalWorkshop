@@ -90,6 +90,8 @@
 #                      BULLET = đạn súng, EXPLOSION = nổ, FLAME = lửa, OTHER = đánh tay, tên...
 #    smoke_below       Bốc khói khi máu dưới tỉ lệ này (0.3 = 30%).
 #    destroy_rider_damage  Sát thương lên người trong xe khi xe nổ (8).
+#    repair_seconds    Thời gian sửa khi mất hết máu (30). Mất nửa máu thì lâu một nửa.
+#                      Sửa: cầm hộp sửa xe (kit.vehicle_item trong gameplay/repair.yml), chuột phải vào xe.
 #    hitboxes          Vùng bị bắn trúng, mỗi dòng một hộp {min, max}; xoay theo thân xe.
 # =====================================================================================
 
@@ -146,6 +148,7 @@ jeep:
       drive: false
   durability:
     health: 80.0
+    repair_seconds: 30.0
     protect_riders: false
     damage_multipliers:
       BULLET: 0.25
@@ -209,6 +212,7 @@ test_tank:
       overlay: "arsenal:misc/sniper_scope"
   durability:
     health: 100.0
+    repair_seconds: 60.0
     protect_riders: true
     damage_multipliers:
       BULLET: 0.0

@@ -2,6 +2,7 @@ package me.model.arsenalWorkshop.commnad;
 
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.airsupport.AirSupportCommand;
+import me.model.arsenalWorkshop.drone.DroneService;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveTemplate;
 import me.model.arsenalWorkshop.item.ExplosiveItemFactory;
 import me.model.arsenalWorkshop.item.MagazineItemFactory;
@@ -36,6 +37,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private static final String SUBCOMMAND_WORKSHOP = "workshop";
     private static final String SUBCOMMAND_AIRSUPPORT = "airsupport";
     private static final String SUBCOMMAND_VEHICLE = "vehicle";
+    private static final String SUBCOMMAND_DRONE = "drone";
 
     private static final String SKIN_ADD = "add";
 
@@ -59,6 +61,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private final ToolSkinRegistry toolSkinRegistry;
     private final AirSupportCommand airSupportCommand;
     private final VehicleCommand vehicleCommand;
+    private final DroneService droneService;
     private final Supplier<String> reloader;
 
     public ArsenalCommand(
@@ -74,6 +77,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             ToolSkinRegistry toolSkinRegistry,
             AirSupportCommand airSupportCommand,
             VehicleCommand vehicleCommand,
+            DroneService droneService,
             Supplier<String> reloader
     ) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -88,6 +92,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         this.toolSkinRegistry = Objects.requireNonNull(toolSkinRegistry, "toolSkinRegistry");
         this.airSupportCommand = Objects.requireNonNull(airSupportCommand, "airSupportCommand");
         this.vehicleCommand = Objects.requireNonNull(vehicleCommand, "vehicleCommand");
+        this.droneService = Objects.requireNonNull(droneService, "droneService");
         this.reloader = Objects.requireNonNull(reloader, "reloader");
     }
 
@@ -135,6 +140,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             case SUBCOMMAND_WORKSHOP -> handleWorkshop(player, args);
             case SUBCOMMAND_AIRSUPPORT -> airSupportCommand.handle(player, Arrays.copyOfRange(args, 1, args.length));
             case SUBCOMMAND_VEHICLE -> vehicleCommand.handle(player, Arrays.copyOfRange(args, 1, args.length));
+            case SUBCOMMAND_DRONE -> droneService.give(player, args.length >= 2 ? args[1] : null);
             default -> sendUsage(player);
         }
 
@@ -293,6 +299,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         player.sendMessage("/arsenal workshop");
         AirSupportCommand.sendUsage(player);
         VehicleCommand.sendUsage(player);
+        player.sendMessage("/arsenal drone [id]");
     }
 
     @Override
@@ -305,9 +312,10 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
 
         if (args.length >= 2 && args[0].equalsIgnoreCase(SUBCOMMAND_VEHICLE)) return vehicleCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length));
 
-        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT, SUBCOMMAND_VEHICLE, SUBCOMMAND_RELOAD), args[0]);
+        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT, SUBCOMMAND_VEHICLE, SUBCOMMAND_DRONE, SUBCOMMAND_RELOAD), args[0]);
 
         if (args.length == 2) {
+            if (args[0].equalsIgnoreCase(SUBCOMMAND_DRONE)) return filter(droneService.ids(), args[1]);
             if (args[0].equalsIgnoreCase(SUBCOMMAND_GIVE)) return filter(List.of(TYPE_WEAPON, TYPE_MAGAZINE, TYPE_EXPLOSIVE), args[1]);
             if (args[0].equalsIgnoreCase(SUBCOMMAND_SKIN)) return filter(List.of(SKIN_ADD), args[1]);
         }

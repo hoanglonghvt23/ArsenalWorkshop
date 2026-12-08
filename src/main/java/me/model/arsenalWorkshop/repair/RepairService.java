@@ -51,9 +51,12 @@ public final class RepairService {
         final int slot;
         final ItemStack kit;
         final int totalTicks;
+        /** The vehicle being repaired, or null for the weapon in {@link #slot}. */
+        final RepairTarget target;
         int elapsed;
 
-        Session(int slot, ItemStack kit, int totalTicks) {
+        Session(int slot, ItemStack kit, int totalTicks, RepairTarget target) {
+            this.target = target;
             this.slot = slot;
             this.kit = kit;
             this.totalTicks = totalTicks;
@@ -73,6 +76,10 @@ public final class RepairService {
 
     public boolean isKit(ItemStack item) {
         return item != null && !item.getType().isAir() && itemResolver.matches(item, settings.kitItem());
+    }
+
+    public boolean isVehicleKit(ItemStack item) {
+        return item != null && !item.getType().isAir() && itemResolver.matches(item, settings.vehicleKitItem());
     }
 
     public boolean isRepairing(Player player) {
@@ -107,8 +114,38 @@ public final class RepairService {
         else cursor.setAmount(cursor.getAmount() - 1);
 
         player.closeInventory();
-        sessions.put(player.getUniqueId(), new Session(slot, kit, ticks));
+        sessions.put(player.getUniqueId(), new Session(slot, kit, ticks, null));
         player.sendMessage(Component.text("Repairing... stay still (" + String.format("%.1f", ticks / 20.0) + "s).", NamedTextColor.GRAY));
+
+        if (task == null) task = schedulerManager.runTimer(this::tick, TICK_PERIOD, TICK_PERIOD);
+    }
+
+    /** Right click with a kit on a vehicle: the time depends on how much health is missing. */
+    public void start(Player player, RepairTarget target) {
+        if (target == null || isRepairing(player)) return;
+
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (!isVehicleKit(hand)) return;
+
+        double missing = 1.0 - target.health() / target.maxHealth();
+        if (missing <= 0.0) {
+            player.sendMessage(Component.text("This vehicle is already in perfect condition.", NamedTextColor.YELLOW));
+            return;
+        }
+        if (!player.isOnGround() || player.isInsideVehicle()) {
+            player.sendMessage(Component.text("Stand on the ground to repair a vehicle.", NamedTextColor.RED));
+            return;
+        }
+
+        int ticks = (int) Math.ceil(Math.max(settings.minSeconds(), target.fullSeconds() * missing) * 20.0);
+
+        ItemStack kit = hand.clone();
+        kit.setAmount(1);
+        hand.setAmount(hand.getAmount() - 1);
+
+        sessions.put(player.getUniqueId(), new Session(-1, kit, ticks, target));
+        player.sendMessage(Component.text(String.format("Repairing the vehicle (%d / %d HP)... stay still (%.1fs).",
+                (int) Math.ceil(target.health()), (int) target.maxHealth(), ticks / 20.0), NamedTextColor.GRAY));
 
         if (task == null) task = schedulerManager.runTimer(this::tick, TICK_PERIOD, TICK_PERIOD);
     }
@@ -159,7 +196,10 @@ public final class RepairService {
                 iterator.remove();
                 continue;
             }
-            if (!weaponItemData.isWeapon(player.getInventory().getItem(session.slot))) {
+            boolean present = session.target != null
+                    ? session.target.canContinue(player)
+                    : weaponItemData.isWeapon(player.getInventory().getItem(session.slot));
+            if (!present) {
                 lost.add(player);
                 continue;
             }
@@ -170,7 +210,7 @@ public final class RepairService {
         }
 
         // Done after the loop: both calls remove from the map.
-        for (Player player : lost) cancel(player, "the weapon is gone.");
+        for (Player player : lost) cancel(player, "the target moved or is gone.");
         for (Player player : finished) finish(player);
         stopTimerIfIdle();
     }
@@ -179,25 +219,32 @@ public final class RepairService {
         Session session = sessions.remove(player.getUniqueId());
         if (session == null) return;
 
-        ItemStack weapon = player.getInventory().getItem(session.slot);
-        weaponItemData.writeShotCount(weapon, 0);
+        String done;
+        if (session.target != null) {
+            session.target.restore();
+            done = "Vehicle repaired";
+        } else {
+            ItemStack weapon = player.getInventory().getItem(session.slot);
+            weaponItemData.writeShotCount(weapon, 0);
 
-        ItemMeta meta = weapon.getItemMeta();
-        if (meta instanceof Damageable damageable) {
-            damageable.setDamage(0);
-            weapon.setItemMeta(damageable);
+            ItemMeta meta = weapon.getItemMeta();
+            if (meta instanceof Damageable damageable) {
+                damageable.setDamage(0);
+                weapon.setItemMeta(damageable);
+            }
+            done = "Weapon repaired";
         }
 
         int left = usesLeft(session.kit) - 1;
         player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 1.0f, 1.2f);
-        player.sendActionBar(Component.text("Weapon repaired", NamedTextColor.GREEN));
+        player.sendActionBar(Component.text(done, NamedTextColor.GREEN));
 
         if (left > 0) {
             writeUses(session.kit, left);
             giveBack(player, session.kit);
-            player.sendMessage(Component.text("Weapon repaired. Kit uses left: " + left + " / " + settings.uses(), NamedTextColor.GREEN));
+            player.sendMessage(Component.text(done + ". Kit uses left: " + left + " / " + settings.uses(), NamedTextColor.GREEN));
         } else {
-            player.sendMessage(Component.text("Weapon repaired. The repair kit is used up.", NamedTextColor.GREEN));
+            player.sendMessage(Component.text(done + ". The repair kit is used up.", NamedTextColor.GREEN));
         }
     }
 
