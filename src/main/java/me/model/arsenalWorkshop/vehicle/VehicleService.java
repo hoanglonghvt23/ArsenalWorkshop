@@ -54,7 +54,8 @@ import java.util.UUID;
  * (one packet per occupied seat per tick) and removed when the rider leaves.
  *
  * <p>One timer exists only while a vehicle is steered or still rolling; parked vehicles cost nothing. Only ids
- * and numbers are kept. Vehicles are not persistent: they disappear with their chunk and on restart.
+ * and numbers are kept. Vehicles are persistent: the base entity stays in the world with its state (heading, health,
+ * loaded shells, chest) in its persistent data, and the models and runtime are rebuilt when it is loaded again.
  */
 public final class VehicleService {
     /** Below this speed (blocks/tick) a vehicle nobody steers counts as stopped. */
