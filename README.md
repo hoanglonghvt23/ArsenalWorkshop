@@ -23,6 +23,13 @@ weapons system to Minecraft, built on top of ItemsAdder.
 - Paper 1.21.x
 - ItemsAdder
 
+## Models and textures
+The plugin's item models and textures require ItemsAdder. They are private,
+internal assets: they are **not included in this repository** and are not
+publicly available. Building the plugin from source does not give you these
+assets, so you need your own ItemsAdder items matching the ids used in the
+config files.
+
 ## Build
 mvn clean package
 
