@@ -22,6 +22,12 @@ import me.model.arsenalWorkshop.repair.RepairService;
 import me.model.arsenalWorkshop.repair.RepairSettings;
 import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
 import me.model.arsenalWorkshop.toolskin.ToolSkinService;
+import me.model.arsenalWorkshop.vehicle.VehicleCommand;
+import me.model.arsenalWorkshop.vehicle.VehicleListener;
+import me.model.arsenalWorkshop.vehicle.VehicleRegistry;
+import me.model.arsenalWorkshop.vehicle.VehicleService;
+import me.model.arsenalWorkshop.vehicle.VehicleHotbar;
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import me.model.arsenalWorkshop.config.ConfigManager;
 import me.model.arsenalWorkshop.config.loader.ConfigException;
 import me.model.arsenalWorkshop.config.loader.ConfigLoader;
@@ -98,6 +104,7 @@ public final class Bootstrap {
     private RepairService repairService;
     private MedicalService medicalService;
     private PoseService poseService;
+    private VehicleService vehicleService;
     /** PlaceholderAPI expansion (typed Object so the class is only loaded when PlaceholderAPI is present). */
     private Object skinPlaceholders;
     private RocketService rocketService;
@@ -141,6 +148,7 @@ public final class Bootstrap {
         configManager.register(new ToolSkinConfig(configLoader));
         configManager.register(new RepairConfig(configLoader));
         configManager.register(new MedicalConfig(configLoader));
+        configManager.register(new VehicleConfig(configLoader));
 
         configManager.loadAll();
 
@@ -185,6 +193,7 @@ public final class Bootstrap {
         if (repairService != null) repairService.clear();
         if (medicalService != null) medicalService.clear();
         if (poseService != null) poseService.clear();
+        if (vehicleService != null) vehicleService.shutdown();
         if (services.containsService(WeaponScopeService.class)) services.getService(WeaponScopeService.class).clear();
         unregisterSkinPlaceholders();
         if (rocketService != null) rocketService.clear();
@@ -357,6 +366,7 @@ public final class Bootstrap {
 
         //Explosive
         ExplosiveRegistry explosiveRegistry = new ExplosiveRegistry();
+        VehicleTargets vehicleTargets = new VehicleTargets();
         ExplosiveTemplateFactory explosiveTemplateFactory = new ExplosiveTemplateFactory();
         ExplosiveConfig explosiveConfig = configManager.get(ExplosiveConfig.class);
         ExplosiveTemplateLoader explosiveTemplateLoader = new ExplosiveTemplateLoader(explosiveConfig.getConfiguration(), explosiveRegistry, explosiveTemplateFactory);
@@ -369,7 +379,7 @@ public final class Bootstrap {
         ActivePersistentEffectRegistry persistentEffectRegistry = new ActivePersistentEffectRegistry();
 
         ExplosiveEffectDispatcher explosiveEffectDispatcher = new ExplosiveEffectDispatcher(List.of(
-                new DamageEffectProcessor(),
+                new DamageEffectProcessor(vehicleTargets),
                 new KnockbackEffectProcessor(),
                 new PotionExplosiveEffectProcessor(),
                 new FlashEffectProcessor(),
@@ -451,8 +461,8 @@ public final class Bootstrap {
 
         validateRocketExplosives(weaponRegistry, explosiveRegistry);
 
-        rocketService = new RocketService(plugin.getServer(), schedulerManager, new RocketProcessor(), explosiveRegistry, explosiveDetonationProcessor);
-        flameService = new FlameService(plugin.getServer(), schedulerManager, runtimeManager, spreadProcessor, new FlameProcessor());
+        rocketService = new RocketService(plugin.getServer(), schedulerManager, new RocketProcessor(vehicleTargets), explosiveRegistry, explosiveDetonationProcessor);
+        flameService = new FlameService(plugin.getServer(), schedulerManager, runtimeManager, spreadProcessor, new FlameProcessor(vehicleTargets));
 
         WeaponFireProcessor fireProcessor = new WeaponFireProcessor(
                 spreadProcessor,
@@ -463,7 +473,7 @@ public final class Bootstrap {
                 blockImpactProcessor,
                 rocketService,
                 flameService,
-                weaponItemData
+                weaponItemData, vehicleTargets
         );
 
         ItemResolver itemResolver = new NamespacedItemResolver();
@@ -522,7 +532,8 @@ public final class Bootstrap {
         commandManager.registerCommand("lay", poseCommand);
 
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
-        eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService, repairService::isRepairing));
+        eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService,
+                player -> repairService.isRepairing(player) || (vehicleService != null && vehicleService.hasCannonControl(player))));
         eventManager.registerListener(new WeaponEquipmentListener(weaponEquipmentService, weaponService, weaponItemData, weaponHudService, schedulerManager, weaponTriggerService, weaponScopeService));
 
         //Weapon Item
@@ -621,6 +632,25 @@ public final class Bootstrap {
         services.registerService(AirSupportModule.class, airSupportModule);
         airSupportModule.start();
 
+        //Vehicle
+        VehicleHotbar vehicleHotbar = new VehicleHotbar(plugin, player -> {
+            weaponTriggerService.stop(player);
+            weaponService.cancelReload(player);
+            weaponScopeService.disable(player);
+            weaponEquipmentService.unequip(player, player.getInventory().getItemInMainHand());
+            weaponHudService.stop(player);
+        }, player -> {
+            if (plugin.isEnabled() && weaponEquipmentService.equip(player, player.getInventory().getItemInMainHand())) weaponHudService.start(player);
+        });
+        plugin.getServer().getOnlinePlayers().forEach(vehicleHotbar::restore);
+        VehicleRegistry vehicleRegistry = new VehicleRegistry();
+        vehicleRegistry.load(configManager.get(VehicleConfig.class).getConfiguration(), itemResolver, explosiveRegistry);
+        vehicleService = new VehicleService(plugin, schedulerManager, itemResolver, vehicleRegistry, rocketService, vehicleHotbar, weaponScopeService);
+        vehicleTargets.bind(vehicleService);
+        schedulerManager.runSync(vehicleService::loadExisting);
+        services.registerService(VehicleService.class, vehicleService);
+        eventManager.registerListener(new VehicleListener(vehicleService, vehicleHotbar, schedulerManager));
+
         //Command
         ArsenalCommand arsenalCommand = new ArsenalCommand(
                 plugin,
@@ -634,6 +664,7 @@ public final class Bootstrap {
                 workshopGuiService,
                 toolSkinRegistry,
                 new AirSupportCommand(airSupportModule),
+                new VehicleCommand(vehicleService),
                 this::reload
         );
         commandManager.registerCommand("arsenal", arsenalCommand, arsenalCommand);

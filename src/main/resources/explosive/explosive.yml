@@ -525,3 +525,31 @@ rgn:
       sound: "minecraft:entity.generic.explode"
       volume: 1.0
       pitch: 1.0
+
+# Shell of the tank cannon (vehicle/vehicle.yml, cannon.explosive).
+tank_shell_he:
+  enabled: true
+  display_name: "Tank HE Shell"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 40.0
+      radius: 5.0
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 6.0
+      strength: 1.6
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 6
+      radius: 2.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.8

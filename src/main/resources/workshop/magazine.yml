@@ -720,3 +720,18 @@ recipes:
         amount: 4
       - item: minecraft:copper_ingot
         amount: 1
+
+  tank_shell:
+    enabled: true
+
+    output:
+      item: arsenal:tank_shell
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 2

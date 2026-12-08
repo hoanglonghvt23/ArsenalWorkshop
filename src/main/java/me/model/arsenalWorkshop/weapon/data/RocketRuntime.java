@@ -14,6 +14,8 @@ public final class RocketRuntime {
     private final UUID worldId;
     private final RocketTemplate template;
     private final double maxDistance;
+    /** An entity the rocket flies through (the vehicle that fired it), or null. */
+    private final UUID ignoredEntityId;
 
     private double x;
     private double y;
@@ -24,6 +26,11 @@ public final class RocketRuntime {
     private double distanceTravelled;
 
     public RocketRuntime(UUID ownerId, UUID worldId, RocketTemplate template, double maxDistance, Vector position, Vector direction) {
+        this(ownerId, worldId, template, maxDistance, position, direction, null);
+    }
+
+    public RocketRuntime(UUID ownerId, UUID worldId, RocketTemplate template, double maxDistance, Vector position, Vector direction, UUID ignoredEntityId) {
+        this.ignoredEntityId = ignoredEntityId;
         this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
         this.worldId = Objects.requireNonNull(worldId, "worldId");
         this.template = Objects.requireNonNull(template, "template");
@@ -36,6 +43,10 @@ public final class RocketRuntime {
 
     public UUID getOwnerId() {
         return ownerId;
+    }
+
+    public UUID getIgnoredEntityId() {
+        return ignoredEntityId;
     }
 
     public UUID getWorldId() {

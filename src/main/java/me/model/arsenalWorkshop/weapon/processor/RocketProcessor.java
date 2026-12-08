@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.weapon.processor;
 
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import me.model.arsenalWorkshop.weapon.data.RocketRuntime;
 import me.model.arsenalWorkshop.weapon.template.RocketTemplate;
 import org.bukkit.FluidCollisionMode;
@@ -22,6 +23,7 @@ public final class RocketProcessor {
     /** Ticks after launch during which the shooter cannot be hit by their own rocket. */
     private static final int OWNER_GRACE_TICKS = 5;
     private static final double RAY_SIZE = 0.15;
+    private static final double TRACER_SPACING = 2.0;
     /** Distance the detonation point is pulled back from the surface so effects do not start inside a block. */
     private static final double SURFACE_OFFSET = 0.1;
 
@@ -31,6 +33,12 @@ public final class RocketProcessor {
      */
     public record Result(boolean finished, Location impact) {
         private static final Result FLYING = new Result(false, null);
+    }
+
+    private final VehicleTargets vehicles;
+
+    public RocketProcessor(VehicleTargets vehicles) {
+        this.vehicles = Objects.requireNonNull(vehicles, "vehicles");
     }
 
     public Result step(RocketRuntime rocket, World world) {
@@ -61,6 +69,13 @@ public final class RocketProcessor {
                 entity -> isTarget(entity, rocket, ownerImmune)
         );
 
+        VehicleTargets.Hit vehicleHit = vehicles.rayTrace(world, from, direction, stepLength,
+                ownerImmune ? rocket.getOwnerId() : null, rocket.getIgnoredEntityId());
+        if (vehicleHit != null && (hit == null || vehicleHit.distance() < hit.getHitPosition().distance(from))) {
+            Vector point = vehicleHit.point().subtract(direction.clone().multiply(SURFACE_OFFSET));
+            return new Result(true, point.toLocation(world));
+        }
+
         if (hit != null) {
             Vector hitPosition = hit.getHitPosition().subtract(direction.clone().multiply(SURFACE_OFFSET));
             return new Result(true, hitPosition.toLocation(world));
@@ -74,7 +89,8 @@ public final class RocketProcessor {
         if (!world.isChunkLoaded(current.getBlockX() >> 4, current.getBlockZ() >> 4)) return new Result(true, null);
         if (current.getY() < world.getMinHeight() - 16 || current.getY() > world.getMaxHeight() + 64) return new Result(true, null);
 
-        spawnTrail(world, rocket.getTemplate(), current);
+        if (rocket.getIgnoredEntityId() != null) spawnTracer(world, rocket.getTemplate(), from.toLocation(world), current);
+        else spawnTrail(world, rocket.getTemplate(), current);
 
         if (rocket.isExpired()) return new Result(true, current);
 
@@ -83,9 +99,24 @@ public final class RocketProcessor {
 
     private boolean isTarget(Entity entity, RocketRuntime rocket, boolean ownerImmune) {
         if (!(entity instanceof LivingEntity living)) return false;
-        if (living.isDead()) return false;
+        if (living.isDead() || vehicles.isShielded(entity)) return false;
+        if (entity.getUniqueId().equals(rocket.getIgnoredEntityId())) return false;
         if (ownerImmune && entity.getUniqueId().equals(rocket.getOwnerId())) return false;
         return !(entity instanceof Player player) || player.getGameMode() != GameMode.SPECTATOR;
+    }
+
+    /** A line of particles over this tick's flight, forced so it is visible beyond the normal 32 blocks. */
+    private void spawnTracer(World world, RocketTemplate template, Location from, Location to) {
+        if (template.trailParticle() == null) return;
+
+        Vector step = to.toVector().subtract(from.toVector());
+        int points = Math.max(1, (int) Math.ceil(step.length() / TRACER_SPACING));
+        step.multiply(1.0 / points);
+        Location point = from.clone();
+        for (int i = 0; i < points; i++) {
+            point.add(step);
+            world.spawnParticle(template.trailParticle(), point, 1, 0.0, 0.0, 0.0, 0.0, null, true);
+        }
     }
 
     private void spawnTrail(World world, RocketTemplate template, Location location) {

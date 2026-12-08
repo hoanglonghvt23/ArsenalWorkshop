@@ -3,11 +3,18 @@ package me.model.arsenalWorkshop.explosive.processor;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveEffectContext;
 import me.model.arsenalWorkshop.explosive.effect.DamageEffectTemplate;
 import me.model.arsenalWorkshop.explosive.type.ExplosiveEffectType;
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
 public final class DamageEffectProcessor implements ExplosiveEffectProcessor<DamageEffectTemplate> {
+
+    private final VehicleTargets vehicles;
+
+    public DamageEffectProcessor(VehicleTargets vehicles) {
+        this.vehicles = vehicles;
+    }
 
     @Override
     public ExplosiveEffectType getType() {
@@ -20,10 +27,12 @@ public final class DamageEffectProcessor implements ExplosiveEffectProcessor<Dam
         double radius = template.radius();
         double radiusSquared = radius * radius;
 
+        vehicles.explode(origin, radius, template.damage(), template.reduceDamage());
+
         Entity source = context.ownerId() != null ? context.server().getPlayer(context.ownerId()) : null;
 
         for (Entity entity : context.world().getNearbyEntities(origin, radius, radius, radius)) {
-            if (!(entity instanceof LivingEntity living)) continue;
+            if (!(entity instanceof LivingEntity living) || vehicles.isShielded(entity)) continue;
 
             double distanceSquared = living.getLocation().distanceSquared(origin);
             if (distanceSquared > radiusSquared) continue;

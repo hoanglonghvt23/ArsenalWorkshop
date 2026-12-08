@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Owns every rocket in flight and the single timer that moves them. The timer only runs while at
@@ -70,6 +71,26 @@ public final class RocketService {
                 eye.toVector(),
                 direction
         ));
+
+        start();
+        return true;
+    }
+
+    /**
+     * Launches a rocket from an arbitrary point (a vehicle's cannon) on behalf of a player.
+     *
+     * @param ignoredEntityId an entity the rocket flies through, such as the vehicle that fired it; may be null
+     * @return false when the active rocket limit was reached and nothing was launched
+     */
+    public boolean launch(UUID ownerId, Location origin, RocketTemplate template, double maxDistance, Vector direction, UUID ignoredEntityId) {
+        Objects.requireNonNull(ownerId, "ownerId");
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(template, "template");
+
+        if (origin.getWorld() == null || rockets.size() >= MAX_ACTIVE_ROCKETS) return false;
+
+        RocketRuntime rocket = new RocketRuntime(ownerId, origin.getWorld().getUID(), template, maxDistance, origin.toVector(), direction, ignoredEntityId);
+        rockets.add(rocket);
 
         start();
         return true;

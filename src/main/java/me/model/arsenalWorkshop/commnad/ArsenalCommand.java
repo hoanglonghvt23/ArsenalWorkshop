@@ -13,6 +13,7 @@ import me.model.arsenalWorkshop.registry.MagazineRegistry;
 import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
+import me.model.arsenalWorkshop.vehicle.VehicleCommand;
 import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -34,6 +35,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private static final String SUBCOMMAND_SKIN = "skin";
     private static final String SUBCOMMAND_WORKSHOP = "workshop";
     private static final String SUBCOMMAND_AIRSUPPORT = "airsupport";
+    private static final String SUBCOMMAND_VEHICLE = "vehicle";
 
     private static final String SKIN_ADD = "add";
 
@@ -56,6 +58,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
     private final WorkshopGuiService workshopGuiService;
     private final ToolSkinRegistry toolSkinRegistry;
     private final AirSupportCommand airSupportCommand;
+    private final VehicleCommand vehicleCommand;
     private final Supplier<String> reloader;
 
     public ArsenalCommand(
@@ -70,6 +73,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             WorkshopGuiService workshopGuiService,
             ToolSkinRegistry toolSkinRegistry,
             AirSupportCommand airSupportCommand,
+            VehicleCommand vehicleCommand,
             Supplier<String> reloader
     ) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -83,6 +87,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         this.workshopGuiService = Objects.requireNonNull(workshopGuiService, "workshopGuiService");
         this.toolSkinRegistry = Objects.requireNonNull(toolSkinRegistry, "toolSkinRegistry");
         this.airSupportCommand = Objects.requireNonNull(airSupportCommand, "airSupportCommand");
+        this.vehicleCommand = Objects.requireNonNull(vehicleCommand, "vehicleCommand");
         this.reloader = Objects.requireNonNull(reloader, "reloader");
     }
 
@@ -129,6 +134,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             case SUBCOMMAND_SKIN -> handleSkin(player, args);
             case SUBCOMMAND_WORKSHOP -> handleWorkshop(player, args);
             case SUBCOMMAND_AIRSUPPORT -> airSupportCommand.handle(player, Arrays.copyOfRange(args, 1, args.length));
+            case SUBCOMMAND_VEHICLE -> vehicleCommand.handle(player, Arrays.copyOfRange(args, 1, args.length));
             default -> sendUsage(player);
         }
 
@@ -286,6 +292,7 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
         player.sendMessage("/arsenal skin add <player> <item_id>");
         player.sendMessage("/arsenal workshop");
         AirSupportCommand.sendUsage(player);
+        VehicleCommand.sendUsage(player);
     }
 
     @Override
@@ -296,7 +303,9 @@ public final class ArsenalCommand implements CommandExecutor, TabCompleter {
             return sender.hasPermission(AirSupportCommand.PERMISSION_ADMIN) ? airSupportCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length)) : List.of();
         }
 
-        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT, SUBCOMMAND_RELOAD), args[0]);
+        if (args.length >= 2 && args[0].equalsIgnoreCase(SUBCOMMAND_VEHICLE)) return vehicleCommand.tabComplete(Arrays.copyOfRange(args, 1, args.length));
+
+        if (args.length == 1) return filter(List.of(SUBCOMMAND_GIVE, SUBCOMMAND_SKIN, SUBCOMMAND_WORKSHOP, SUBCOMMAND_AIRSUPPORT, SUBCOMMAND_VEHICLE, SUBCOMMAND_RELOAD), args[0]);
 
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase(SUBCOMMAND_GIVE)) return filter(List.of(TYPE_WEAPON, TYPE_MAGAZINE, TYPE_EXPLOSIVE), args[1]);

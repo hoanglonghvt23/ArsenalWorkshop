@@ -109,6 +109,25 @@ public final class WeaponScopeService {
         if (runtime != null) runtime.setScoped(false);
     }
 
+    /** Zoom and camera overlay for something that is not a held weapon (a vehicle's gun sight). */
+    public void zoom(Player player, int zoomLevel, String cameraOverlay) {
+        PotionEffect currentSlowness = player.getPotionEffect(PotionEffectType.SLOWNESS);
+        if (currentSlowness != null) previousSlowness.put(player.getUniqueId(), currentSlowness);
+
+        player.removePotionEffect(PotionEffectType.SLOWNESS);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, PotionEffect.INFINITE_DURATION,
+                Math.max(0, zoomLevel - 1), false, false, false));
+        if (cameraOverlay != null) showCameraOverlay(player, cameraOverlay);
+    }
+
+    public void unzoom(Player player) {
+        player.removePotionEffect(PotionEffectType.SLOWNESS);
+        restoreHelmet(player);
+
+        PotionEffect previousEffect = previousSlowness.remove(player.getUniqueId());
+        if (previousEffect != null) player.addPotionEffect(previousEffect);
+    }
+
     /** Full-screen font image as a title that never fades; sent again whenever scoping starts. */
     private void showOverlay(Player player, ScopeTemplate scope) {
         if (scope.getCameraOverlay() != null) {

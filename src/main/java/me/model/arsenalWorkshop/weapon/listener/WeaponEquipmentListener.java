@@ -47,7 +47,7 @@ public final class WeaponEquipmentListener implements Listener {
         this.scopeService = Objects.requireNonNull(scopeService, "scopeService");
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onItemHeld(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
         PlayerInventory inventory = player.getInventory();

@@ -1,5 +1,7 @@
 package me.model.arsenalWorkshop.weapon.processor;
 
+import me.model.arsenalWorkshop.vehicle.DamageKind;
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import me.model.arsenalWorkshop.weapon.data.FlameStreamRuntime;
 import me.model.arsenalWorkshop.weapon.template.FlamethrowerTemplate;
 import org.bukkit.Bukkit;
@@ -29,6 +31,12 @@ import java.util.UUID;
  */
 public final class FlameProcessor {
     private static final int TICKS_PER_SECOND = 20;
+
+    private final VehicleTargets vehicles;
+
+    public FlameProcessor(VehicleTargets vehicles) {
+        this.vehicles = Objects.requireNonNull(vehicles, "vehicles");
+    }
 
     /**
      * @return true when the stream ended this tick (hit a block or reached its range)
@@ -79,10 +87,19 @@ public final class FlameProcessor {
         Vector to = from.clone().add(direction.clone().multiply(segmentLength));
         double margin = template.hitRadius();
 
+        VehicleTargets.Hit vehicleHit = vehicles.rayTrace(world, from, direction, segmentLength, owner.getUniqueId(), null);
+        if (vehicleHit != null && stream.getDamage() > 0.0) {
+            Long lastHit = lastHitTicks.get(vehicleHit.vehicleId());
+            if (lastHit == null || currentTick - lastHit >= template.hitIntervalTicks()) {
+                lastHitTicks.put(vehicleHit.vehicleId(), currentTick);
+                vehicles.damage(vehicleHit.vehicleId(), DamageKind.FLAME, stream.getDamage());
+            }
+        }
+
         BoundingBox sweep = BoundingBox.of(from, to).expand(margin + 0.5);
 
         for (Entity entity : world.getNearbyEntities(sweep)) {
-            if (!(entity instanceof LivingEntity living)) continue;
+            if (!(entity instanceof LivingEntity living) || vehicles.isShielded(entity)) continue;
             if (living.isDead() || entity.getUniqueId().equals(owner.getUniqueId())) continue;
             if (living instanceof Player player && player.getGameMode() == GameMode.SPECTATOR) continue;
 

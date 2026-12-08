@@ -8,6 +8,8 @@ import me.model.arsenalWorkshop.weapon.data.WeaponItemData;
 import me.model.arsenalWorkshop.weapon.service.FlameService;
 import me.model.arsenalWorkshop.weapon.service.RocketService;
 import me.model.arsenalWorkshop.weapon.template.WeaponTemplate;
+import me.model.arsenalWorkshop.vehicle.DamageKind;
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -30,6 +32,7 @@ public final class WeaponFireProcessor {
     private final RecoilProcessor recoilProcessor;
     private final ProjectileVisualProcessor projectileVisualProcessor;
     private final WeaponItemData weaponItemData;
+    private final VehicleTargets vehicles;
     private final BlockImpactProcessor blockImpactProcessor;
     private final RocketService rocketService;
     private final FlameService flameService;
@@ -43,8 +46,10 @@ public final class WeaponFireProcessor {
             BlockImpactProcessor blockImpactProcessor,
             RocketService rocketService,
             FlameService flameService,
-            WeaponItemData weaponItemData
+            WeaponItemData weaponItemData,
+            VehicleTargets vehicles
     ) {
+        this.vehicles = Objects.requireNonNull(vehicles, "vehicles");
         this.spreadProcessor = Objects.requireNonNull(spreadProcessor, "spreadProcessor");
         this.damageProcessor = Objects.requireNonNull(damageProcessor, "damageProcessor");
         this.penetrationProcessor = Objects.requireNonNull(penetrationProcessor, "penetrationProcessor");
@@ -121,8 +126,14 @@ public final class WeaponFireProcessor {
                 FluidCollisionMode.NEVER,
                 true,
                 0.1,
-                entity -> entity != player
+                entity -> entity != player && !vehicles.isShielded(entity)
         );
+
+        VehicleTargets.Hit vehicleHit = vehicles.rayTrace(player.getWorld(), origin.toVector(), direction, range, player.getUniqueId(), null);
+        if (vehicleHit != null && (rayTraceResult == null || vehicleHit.distance() < rayTraceResult.getHitPosition().distance(origin.toVector()))) {
+            vehicles.damage(vehicleHit.vehicleId(), DamageKind.BULLET, template.getDamage().getBody());
+            rayTraceResult = new RayTraceResult(vehicleHit.point()); // no block or entity: the tracer just ends here
+        }
 
         ShotResult shotResult = new ShotResult(origin, direction, range, rayTraceResult);
 
