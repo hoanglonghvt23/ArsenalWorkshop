@@ -1,0 +1,39 @@
+# Assembling vehicles in the world: a vehicle repair kit in one hand, a part in the other, right click.
+# Order: hull (look at the ground), turret, gun (look at the frame). Each installation uses the part
+# and one use of the kit. `seconds` is the installation time. Sneak + right click with an empty hand
+# takes a frame apart (anyone can).
+# An unfinished frame can be destroyed, with the same armor as the finished vehicle (vehicle.yml).
+frame:
+  health_ratio: 0.5   # frame health = vehicle health x this
+  drop_chance: 0.5    # chance of each installed part to drop when the frame is destroyed
+vehicles:
+  light_tank:
+    hull:
+      item: arsenal:tank_light_hull
+      seconds: 15
+    turret:
+      item: arsenal:tank_light_turret
+      seconds: 12
+    gun:
+      item: arsenal:tank_light_gun
+      seconds: 8
+  medium_tank:
+    hull:
+      item: arsenal:tank_medium_hull
+      seconds: 25
+    turret:
+      item: arsenal:tank_medium_turret
+      seconds: 20
+    gun:
+      item: arsenal:tank_medium_gun
+      seconds: 12
+  heavy_tank:
+    hull:
+      item: arsenal:tank_hull
+      seconds: 40
+    turret:
+      item: arsenal:tank_turret
+      seconds: 30
+    gun:
+      item: arsenal:tank_gun
+      seconds: 20

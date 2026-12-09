@@ -138,6 +138,20 @@ public final class VehicleService {
         return vehicles.size();
     }
 
+    public VehicleTemplate template(String id) {
+        return registry.get(id);
+    }
+
+    /** True if a vehicle's hitbox reaches into the box (world coordinates). */
+    boolean overlaps(World world, BoundingBox area) {
+        for (VehicleRuntime vehicle : vehicles.values()) {
+            Entity base = plugin.getServer().getEntity(vehicle.baseId);
+            if (base == null || !base.getWorld().equals(world)) continue;
+            if (VehicleAssemblyService.footprint(vehicle.template, base.getLocation(), vehicle.yaw).overlaps(area)) return true;
+        }
+        return false;
+    }
+
     /** True for the base entity of a vehicle (the thing you right click). */
     public boolean isVehicle(Entity entity) {
         return vehicles.containsKey(entity.getUniqueId());

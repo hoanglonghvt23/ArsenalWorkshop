@@ -23,6 +23,9 @@ import me.model.arsenalWorkshop.repair.RepairSettings;
 import me.model.arsenalWorkshop.toolskin.ToolSkinRegistry;
 import me.model.arsenalWorkshop.toolskin.ToolSkinService;
 import me.model.arsenalWorkshop.vehicle.VehicleCommand;
+import me.model.arsenalWorkshop.vehicle.VehicleAssemblyListener;
+import me.model.arsenalWorkshop.vehicle.VehicleAssemblyService;
+import me.model.arsenalWorkshop.config.model.AssemblyConfig;
 import me.model.arsenalWorkshop.vehicle.VehicleListener;
 import me.model.arsenalWorkshop.vehicle.VehicleRegistry;
 import me.model.arsenalWorkshop.vehicle.VehicleService;
@@ -109,6 +112,7 @@ public final class Bootstrap {
     private PoseService poseService;
     private VehicleService vehicleService;
     private DroneService droneService;
+    private VehicleAssemblyService assemblyService;
     /** PlaceholderAPI expansion (typed Object so the class is only loaded when PlaceholderAPI is present). */
     private Object skinPlaceholders;
     private RocketService rocketService;
@@ -154,6 +158,7 @@ public final class Bootstrap {
         configManager.register(new MedicalConfig(configLoader));
         configManager.register(new VehicleConfig(configLoader));
         configManager.register(new DroneConfig(configLoader));
+        configManager.register(new AssemblyConfig(configLoader));
 
         configManager.loadAll();
 
@@ -199,6 +204,7 @@ public final class Bootstrap {
         if (medicalService != null) medicalService.clear();
         if (poseService != null) poseService.clear();
         if (droneService != null) droneService.clear();
+        if (assemblyService != null) assemblyService.shutdown();
         if (vehicleService != null) vehicleService.shutdown();
         if (services.containsService(WeaponScopeService.class)) services.getService(WeaponScopeService.class).clear();
         unregisterSkinPlaceholders();
@@ -656,6 +662,13 @@ public final class Bootstrap {
         schedulerManager.runSync(vehicleService::loadExisting);
         services.registerService(VehicleService.class, vehicleService);
         eventManager.registerListener(new VehicleListener(vehicleService, vehicleHotbar, schedulerManager, repairService));
+
+        //Vehicle assembly
+        assemblyService = new VehicleAssemblyService(plugin, schedulerManager, itemResolver, vehicleService, repairService,
+                configManager.get(AssemblyConfig.class).getConfiguration());
+        vehicleTargets.bind(assemblyService);
+        schedulerManager.runSync(assemblyService::loadExisting);
+        eventManager.registerListener(new VehicleAssemblyListener(assemblyService, schedulerManager));
 
         //Drone
         droneService = new DroneService(plugin, schedulerManager, itemResolver, vehicleHotbar, weaponScopeService, gunHitTracker,

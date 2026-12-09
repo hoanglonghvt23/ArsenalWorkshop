@@ -18,6 +18,13 @@ public final class VehicleTargets {
 
     private VehicleService service;
 
+    private VehicleAssemblyService assembly;
+
+    /** Unfinished vehicle frames are hit through the same calls as vehicles. */
+    public void bind(VehicleAssemblyService assembly) {
+        this.assembly = assembly;
+    }
+
     public void bind(VehicleService service) {
         this.service = service;
     }
@@ -32,14 +39,19 @@ public final class VehicleTargets {
      * are skipped (both may be null).
      */
     public Hit rayTrace(World world, Vector from, Vector direction, double length, UUID shooterId, UUID ignoredId) {
-        return service == null ? null : service.rayTrace(world, from, direction, length, shooterId, ignoredId);
+        Hit vehicle = service == null ? null : service.rayTrace(world, from, direction, length, shooterId, ignoredId);
+        Hit frame = assembly == null ? null : assembly.rayTrace(world, from, direction, length, ignoredId);
+        if (vehicle == null || frame != null && frame.distance() < vehicle.distance()) return frame;
+        return vehicle;
     }
 
     public void damage(UUID vehicleId, DamageKind kind, double amount) {
         if (service != null) service.damage(vehicleId, kind, amount);
+        if (assembly != null) assembly.damage(vehicleId, kind, amount);
     }
 
     public void explode(Location origin, double radius, double damage, boolean reduceWithDistance) {
         if (service != null) service.explode(origin, radius, damage, reduceWithDistance);
+        if (assembly != null) assembly.explode(origin, radius, damage, reduceWithDistance);
     }
 }

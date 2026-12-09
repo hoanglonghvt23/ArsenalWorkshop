@@ -45,6 +45,14 @@
       <id>papermc-repo</id>
       <url>https://repo.papermc.io/repository/maven-public/</url>
     </repository>
+    <repository>
+      <id>enginehub</id>
+      <url>https://maven.enginehub.org/repo/</url>
+    </repository>
+    <repository>
+      <id>towny</id>
+      <url>https://repo.glaremasters.me/repository/towny/</url>
+    </repository>
   </repositories>
   <dependencies>
     <dependency>
@@ -70,6 +78,18 @@
       <groupId>beer.devs</groupId>
       <artifactId>itemsadder-api</artifactId>
       <version>4.0.18-beta-10</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.sk89q.worldguard</groupId>
+      <artifactId>worldguard-bukkit</artifactId>
+      <version>7.0.14</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.palmergames.bukkit.towny</groupId>
+      <artifactId>towny</artifactId>
+      <version>0.101.2.0</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>

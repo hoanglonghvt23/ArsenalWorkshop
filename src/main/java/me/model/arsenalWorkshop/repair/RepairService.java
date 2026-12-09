@@ -288,6 +288,16 @@ public final class RepairService {
         return stored == null ? settings.uses() : stored;
     }
 
+    /** Spends one use of a kit; returns the worn kit, or null when that was the last use. */
+    public ItemStack consumeUse(ItemStack kit) {
+        int left = usesLeft(kit) - 1;
+        if (left <= 0) return null;
+
+        ItemStack worn = kit.clone();
+        writeUses(worn, left);
+        return worn;
+    }
+
     private void writeUses(ItemStack kit, int uses) {
         ItemMeta meta = kit.getItemMeta();
 
