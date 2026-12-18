@@ -71,7 +71,7 @@ smoke_grenade:
       particle: CLOUD
       # Opaque body: one item display (1 block in size) per free block cell inside the spherical smoke.
       solid_block: WHITE_CONCRETE_POWDER
-      interior_skip: 0.2   # fraction of the inner cells left out (the outer shell stays complete)
+      interior_skip: 0.7   # fraction of the inner cells left out (the outer shell stays complete)
       max_cells: 1500   # safety cap on the number of display entities per smoke
 
     - type: AUDIO
@@ -465,9 +465,36 @@ rocket_pg7:
 
   effects:
     - type: DAMAGE
-      damage: 20.0
+      damage: 30.0
       radius: 5.0
       reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 6.0
+      strength: 1.6
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 6
+      radius: 2.0
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 0.8
+
+aa_missile:
+  enabled: true
+  display_name: "AA Missile Warhead"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 50.0
+      radius: 3.0
+      reduce_damage: false
 
     - type: KNOCKBACK
       radius: 6.0
@@ -625,3 +652,26 @@ tank_shell_light:
       sound: "minecraft:entity.generic.explode"
       volume: 2.0
       pitch: 0.9
+
+heli_rocket:
+  enabled: true
+  display_name: "Helicopter Rocket"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 16.0
+      radius: 4.0
+      reduce_damage: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 4
+      radius: 1.5
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 2.0
+      pitch: 1.0
+

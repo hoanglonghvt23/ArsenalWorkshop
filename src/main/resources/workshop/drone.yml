@@ -1,0 +1,258 @@
+category:
+  enabled: true
+  display_name: "Drones"
+  short_name: "Drones"
+  icon: arsenal:recon_drone
+  slot: 32
+  lore:
+    - "Craft recon, attack and support drones"
+
+recipes:
+  recon_drone:
+    enabled: true
+
+    output:
+      drone: recon_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:redstone
+        amount: 8
+      - item: minecraft:gold_ingot
+        amount: 2
+
+  fpv_drone:
+    enabled: true
+
+    output:
+      drone: fpv_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:redstone
+        amount: 6
+      - item: minecraft:gunpowder
+        amount: 12
+
+  ground_drone:
+    enabled: true
+
+    output:
+      drone: ground_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 12
+      - item: minecraft:redstone
+        amount: 8
+      - item: minecraft:gold_ingot
+        amount: 2
+
+  sea_drone:
+    enabled: true
+
+    output:
+      drone: sea_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 10
+      - item: minecraft:redstone
+        amount: 8
+      - item: minecraft:gold_ingot
+        amount: 2
+      - item: minecraft:prismarine_shard
+        amount: 8
+
+  stealth_drone:
+    enabled: true
+
+    output:
+      drone: stealth_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 12
+      - item: minecraft:redstone
+        amount: 12
+      - item: minecraft:gold_ingot
+        amount: 4
+      - item: minecraft:ender_pearl
+        amount: 4
+
+  marker_drone:
+    enabled: true
+
+    output:
+      drone: marker_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:redstone
+        amount: 12
+      - item: minecraft:gold_ingot
+        amount: 2
+      - item: minecraft:glowstone_dust
+        amount: 8
+
+  smoke_drone:
+    enabled: true
+
+    output:
+      drone: smoke_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:redstone
+        amount: 8
+      - item: minecraft:gold_ingot
+        amount: 2
+      - item: minecraft:gunpowder
+        amount: 8
+
+  bomber_drone:
+    enabled: true
+
+    output:
+      drone: bomber_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 16
+      - item: minecraft:redstone
+        amount: 12
+      - item: minecraft:gold_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 24
+
+  mine_drone:
+    enabled: true
+
+    output:
+      drone: mine_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 14
+      - item: minecraft:redstone
+        amount: 10
+      - item: minecraft:gold_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 20
+
+  medic_drone:
+    enabled: true
+
+    output:
+      drone: medic_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 10
+      - item: minecraft:redstone
+        amount: 10
+      - item: minecraft:gold_ingot
+        amount: 4
+      - item: minecraft:golden_apple
+        amount: 2
+
+  repair_drone:
+    enabled: true
+
+    output:
+      drone: repair_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:redstone
+        amount: 12
+      - item: minecraft:gold_ingot
+        amount: 4
+      - item: minecraft:diamond
+        amount: 2
+
+  designator_drone:
+    enabled: true
+
+    output:
+      drone: designator_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 12
+      - item: minecraft:redstone
+        amount: 16
+      - item: minecraft:gold_ingot
+        amount: 6
+      - item: minecraft:diamond
+        amount: 4
+
+  cargo_drone:
+    enabled: true
+
+    output:
+      drone: cargo_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 16
+      - item: minecraft:redstone
+        amount: 8
+      - item: minecraft:gold_ingot
+        amount: 2
+      - item: minecraft:chest
+        amount: 2
+
+  jammer_drone:
+    enabled: true
+
+    output:
+      drone: jammer_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 16
+      - item: minecraft:redstone
+        amount: 24
+      - item: minecraft:gold_ingot
+        amount: 6
+      - item: minecraft:diamond
+        amount: 3
+
+  interceptor_drone:
+    enabled: true
+
+    output:
+      drone: interceptor_drone
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 10
+      - item: minecraft:redstone
+        amount: 10
+      - item: minecraft:gold_ingot
+        amount: 3
+      - item: minecraft:gunpowder
+        amount: 16

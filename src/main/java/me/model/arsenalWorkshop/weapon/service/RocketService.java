@@ -4,6 +4,7 @@ import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveTemplate;
 import me.model.arsenalWorkshop.explosive.processor.ExplosiveDetonationProcessor;
 import me.model.arsenalWorkshop.registry.ExplosiveRegistry;
+import me.model.arsenalWorkshop.vehicle.VehicleTargets;
 import me.model.arsenalWorkshop.weapon.data.RocketRuntime;
 import me.model.arsenalWorkshop.weapon.processor.RocketProcessor;
 import me.model.arsenalWorkshop.weapon.template.RocketTemplate;
@@ -32,6 +33,7 @@ public final class RocketService {
     private final RocketProcessor rocketProcessor;
     private final ExplosiveRegistry explosiveRegistry;
     private final ExplosiveDetonationProcessor detonationProcessor;
+    private final VehicleTargets vehicles;
     private final List<RocketRuntime> rockets = new ArrayList<>();
 
     private BukkitTask task;
@@ -41,8 +43,10 @@ public final class RocketService {
             SchedulerManager schedulerManager,
             RocketProcessor rocketProcessor,
             ExplosiveRegistry explosiveRegistry,
-            ExplosiveDetonationProcessor detonationProcessor
+            ExplosiveDetonationProcessor detonationProcessor,
+            VehicleTargets vehicles
     ) {
+        this.vehicles = Objects.requireNonNull(vehicles, "vehicles");
         this.server = Objects.requireNonNull(server, "server");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
         this.rocketProcessor = Objects.requireNonNull(rocketProcessor, "rocketProcessor");
@@ -55,7 +59,7 @@ public final class RocketService {
      *
      * @return false when the active rocket limit was reached and nothing was launched
      */
-    public boolean launch(Player player, RocketTemplate template, double maxDistance, Vector direction) {
+    public boolean launch(Player player, RocketTemplate template, double maxDistance, Vector direction, UUID targetId) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(template, "template");
 
@@ -63,14 +67,9 @@ public final class RocketService {
 
         Location eye = player.getEyeLocation();
 
-        rockets.add(new RocketRuntime(
-                player.getUniqueId(),
-                eye.getWorld().getUID(),
-                template,
-                maxDistance,
-                eye.toVector(),
-                direction
-        ));
+        RocketRuntime rocket = new RocketRuntime(player.getUniqueId(), eye.getWorld().getUID(), template, maxDistance, eye.toVector(), direction);
+        rocket.setTargetId(targetId);
+        rockets.add(rocket);
 
         start();
         return true;
@@ -128,6 +127,11 @@ public final class RocketService {
             if (world == null) {
                 iterator.remove();
                 continue;
+            }
+
+            if (rocket.getTargetId() != null && rocket.getTemplate().homing() != null) {
+                Vector aim = vehicles.airPosition(world, rocket.getTargetId());
+                if (aim != null) rocket.steer(aim, Math.toRadians(rocket.getTemplate().homing().turnDegrees()));
             }
 
             RocketProcessor.Result result = rocketProcessor.step(rocket, world);

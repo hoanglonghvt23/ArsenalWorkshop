@@ -15,6 +15,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public final class WorkshopRecipeLoader {
 
@@ -26,6 +27,7 @@ public final class WorkshopRecipeLoader {
     private final ItemResolver itemResolver;
     private final MagazineRegistry magazineRegistry;
     private final ExplosiveRegistry explosiveRegistry;
+    private final Set<String> droneIds;
 
     public WorkshopRecipeLoader(
             WorkshopConfig workshopConfig,
@@ -35,8 +37,10 @@ public final class WorkshopRecipeLoader {
             WeaponRegistry weaponRegistry,
             MagazineRegistry magazineRegistry,
             ExplosiveRegistry explosiveRegistry,
-            ItemResolver itemResolver
+            ItemResolver itemResolver,
+            Set<String> droneIds
     ) {
+        this.droneIds = Objects.requireNonNull(droneIds, "droneIds");
         this.config = Objects.requireNonNull(workshopConfig, "workshopConfig");
         this.registry = Objects.requireNonNull(workshopRegistry, "workshopRegistry");
         this.categoryFactory = Objects.requireNonNull(categoryFactory, "categoryFactory");
@@ -127,6 +131,16 @@ public final class WorkshopRecipeLoader {
             case EXPLOSIVE -> {
                 if (!explosiveRegistry.contains(output.id())) {
                     throw new IllegalArgumentException("Recipe '" + recipe.getId() + "' references unknown explosive: " + output.id());
+                }
+            }
+
+            case DRONE -> {
+                if (!droneIds.contains(output.id())) {
+                    throw new IllegalArgumentException("Recipe '" + recipe.getId() + "' references unknown drone: " + output.id());
+                }
+
+                if (output.amount() != 1) {
+                    throw new IllegalArgumentException("Drone recipe '" + recipe.getId() + "' must have output amount 1.");
                 }
             }
 

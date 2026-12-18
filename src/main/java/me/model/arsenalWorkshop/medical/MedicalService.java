@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.medical;
 
+import me.model.arsenalWorkshop.hud.ProgressBar;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.item.ItemResolver;
@@ -36,11 +37,11 @@ import java.util.UUID;
  */
 public final class MedicalService {
     private static final long TICK_PERIOD = 2L;
-    private static final int BAR_WIDTH = 20;
     private static final int BLEED_INTERVAL_TICKS = 60;
     private static final double BLEED_DAMAGE = 1.0;
     static final double BULLET_BLEED_CHANCE = 0.40;
     static final double OTHER_BLEED_CHANCE = 0.20;
+    static final double MIN_BLEED_DAMAGE = 3.0;
     static final double FRACTURE_FALL_DAMAGE = 5.0;
     private static final double MEDKIT_HEAL = 6.0;
     private static final double FRACTURE_SPEED = -0.35;
@@ -361,15 +362,8 @@ public final class MedicalService {
         player.spawnParticle(Particle.BLOCK, mouth, 8, 0.1, 0.05, 0.1, 0, Material.REDSTONE_BLOCK.createBlockData());
     }
 
-    /** Same action-bar progress bar as the weapon repair. */
     private static void showProgress(Player player, Use use) {
-        double progress = (double) use.elapsed[0] / use.treatment.ticks;
-        int filled = (int) Math.round(progress * BAR_WIDTH);
-
-        player.sendActionBar(Component.text("Using " + use.treatment.label + "  ", NamedTextColor.GRAY)
-                .append(Component.text("|".repeat(filled), NamedTextColor.GREEN))
-                .append(Component.text("|".repeat(BAR_WIDTH - filled), NamedTextColor.DARK_GRAY))
-                .append(Component.text("  " + (int) (progress * 100) + "%", NamedTextColor.GRAY)));
+        player.sendActionBar(ProgressBar.line("Using " + use.treatment.label, (double) use.elapsed[0] / use.treatment.ticks));
     }
 
     private static String capitalize(String text) {

@@ -13,5 +13,6 @@ public enum FireResult {
     NO_MAGAZINE,
     MAGAZINE_FULL,
     BROKEN,
+    NO_LOCK,
     EQUIPPING
 }

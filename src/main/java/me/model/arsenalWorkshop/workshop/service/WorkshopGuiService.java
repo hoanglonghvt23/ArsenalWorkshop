@@ -35,6 +35,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.function.Function;
 import java.util.*;
 
 public final class WorkshopGuiService {
@@ -60,6 +61,13 @@ public final class WorkshopGuiService {
     private static final TextColor MUTED_COLOR = TextColor.color(0x9AA3AB);
     private static final TextColor BAD_COLOR = TextColor.color(0xE0574B);
     private static final TextColor BUTTON_TEXT_COLOR = TextColor.color(0x10210C);
+
+    /** Set once the drone service exists (it is built after the workshop). */
+    private Function<String, ItemStack> droneItems;
+
+    public void setDroneItems(Function<String, ItemStack> droneItems) {
+        this.droneItems = droneItems;
+    }
 
     public WorkshopGuiService(
             WorkshopRegistry workshopRegistry,
@@ -615,6 +623,7 @@ public final class WorkshopGuiService {
             case MAGAZINE -> magazineItemFactory.create(output.id());
             case EXPLOSIVE -> explosiveItemFactory.create(output.id());
             case ITEM -> armorTooltipBuilder.decorate(itemResolver.create(output.id(), 1));
+            case DRONE -> droneItems.apply(output.id());
         };
     }
 

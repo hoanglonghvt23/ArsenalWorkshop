@@ -17,6 +17,7 @@ import me.model.arsenalWorkshop.workshop.data.WorkshopRecipeTemplate;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.function.Function;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -31,6 +32,13 @@ public final class WorkshopCraftingService {
     private final MagazineItemFactory magazineItemFactory;
     private final ExplosiveItemFactory explosiveItemFactory;
     private final ArmorTooltipBuilder armorTooltipBuilder;
+
+    /** Set once the drone service exists (it is built after the workshop). */
+    private Function<String, ItemStack> droneItems;
+
+    public void setDroneItems(Function<String, ItemStack> droneItems) {
+        this.droneItems = droneItems;
+    }
 
     public WorkshopCraftingService(
             WorkshopInventoryService inventoryService,
@@ -84,80 +92,35 @@ public final class WorkshopCraftingService {
         return completeCraft(player, recipe, outputItem);
     }
 
-    public CraftResult craftMagazine(Player player, WorkshopRecipeTemplate recipe) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(recipe, "recipe");
-
-        if (!recipe.isEnabled()) return CraftResult.RECIPE_DISABLED;
-
-        WorkshopRecipeOutput output = recipe.getOutput();
-
-        if (output.type() != WorkshopOutputType.MAGAZINE) return CraftResult.WRONG_OUTPUT_TYPE;
-
-        ItemStack outputItem;
-
-        try {
-            outputItem = magazineItemFactory.create(output.id());
-        } catch (IllegalArgumentException exception) {
-            return CraftResult.INVALID_OUTPUT;
-        }
-
-        return completeCraft(player, recipe, outputItem);
-    }
-
-    public CraftResult craftExplosive(Player player, WorkshopRecipeTemplate recipe) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(recipe, "recipe");
-
-        if (!recipe.isEnabled()) return CraftResult.RECIPE_DISABLED;
-
-        WorkshopRecipeOutput output = recipe.getOutput();
-
-        if (output.type() != WorkshopOutputType.EXPLOSIVE) return CraftResult.WRONG_OUTPUT_TYPE;
-
-        ItemStack outputItem;
-
-        try {
-            outputItem = explosiveItemFactory.create(output.id());
-            outputItem.setAmount(output.amount());
-        } catch (IllegalArgumentException exception) {
-            return CraftResult.INVALID_OUTPUT;
-        }
-
-        return completeCraft(player, recipe, outputItem);
-    }
-
-    public CraftResult craftItem(Player player, WorkshopRecipeTemplate recipe) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(recipe, "recipe");
-
-        if (!recipe.isEnabled()) return CraftResult.RECIPE_DISABLED;
-
-        WorkshopRecipeOutput output = recipe.getOutput();
-
-        if (output.type() != WorkshopOutputType.ITEM) return CraftResult.WRONG_OUTPUT_TYPE;
-
-        ItemStack outputItem;
-
-        try {
-            outputItem = armorTooltipBuilder.decorate(itemResolver.create(output.id(), output.amount()));
-        } catch (IllegalArgumentException exception) {
-            return CraftResult.INVALID_OUTPUT;
-        }
-
-        return completeCraft(player, recipe, outputItem);
-    }
-
+    /** Every output except weapons, which need a skin ({@link #craftWeapon}). */
     public CraftResult craft(Player player, WorkshopRecipeTemplate recipe) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(recipe, "recipe");
 
-        return switch (recipe.getOutput().type()) {
-            case MAGAZINE -> craftMagazine(player, recipe);
-            case EXPLOSIVE -> craftExplosive(player, recipe);
-            case ITEM -> craftItem(player, recipe);
-            case WEAPON -> CraftResult.WRONG_OUTPUT_TYPE;
-        };
+        WorkshopRecipeOutput output = recipe.getOutput();
+
+        if (output.type() == WorkshopOutputType.WEAPON) return CraftResult.WRONG_OUTPUT_TYPE;
+        if (!recipe.isEnabled()) return CraftResult.RECIPE_DISABLED;
+
+        ItemStack outputItem;
+
+        try {
+            outputItem = switch (output.type()) {
+                case MAGAZINE -> magazineItemFactory.create(output.id());
+                case EXPLOSIVE -> {
+                    ItemStack explosive = explosiveItemFactory.create(output.id());
+                    explosive.setAmount(output.amount());
+                    yield explosive;
+                }
+                case ITEM -> armorTooltipBuilder.decorate(itemResolver.create(output.id(), output.amount()));
+                case DRONE -> droneItems.apply(output.id());
+                case WEAPON -> throw new IllegalStateException("Handled above.");
+            };
+        } catch (IllegalArgumentException exception) {
+            return CraftResult.INVALID_OUTPUT;
+        }
+
+        return completeCraft(player, recipe, outputItem);
     }
 
     private CraftResult completeCraft(Player player, WorkshopRecipeTemplate recipe, ItemStack output) {

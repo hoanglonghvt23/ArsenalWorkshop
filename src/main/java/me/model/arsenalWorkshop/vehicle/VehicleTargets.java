@@ -45,6 +45,20 @@ public final class VehicleTargets {
         return vehicle;
     }
 
+    /** The flying helicopter closest to the line of sight inside the cone, or null. */
+    public UUID findAirTarget(World world, Vector eye, Vector direction, double range, double coneDegrees, UUID viewerId) {
+        return service == null ? null : service.findAirTarget(world, eye, direction, range, coneDegrees, viewerId);
+    }
+
+    /** Where a heat seeker aims; null when the target landed or is gone. */
+    public Vector airPosition(World world, UUID vehicleId) {
+        return service == null ? null : service.airPosition(world, vehicleId);
+    }
+
+    public void warn(UUID vehicleId, float pitch) {
+        if (service != null) service.warn(vehicleId, pitch);
+    }
+
     public void damage(UUID vehicleId, DamageKind kind, double amount) {
         if (service != null) service.damage(vehicleId, kind, amount);
         if (assembly != null) assembly.damage(vehicleId, kind, amount);

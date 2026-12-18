@@ -60,7 +60,7 @@ public final class VehicleCommand {
         if (ahead.lengthSquared() > 0) location.add(ahead.normalize().multiply(SPAWN_DISTANCE));
         location.setPitch(0.0f);
 
-        String error = service.spawn(args[1], location);
+        String error = service.spawn(args[1], location, true);
         player.sendMessage(error == null ? "Vehicle spawned. Right click it to get in." : error);
     }
 

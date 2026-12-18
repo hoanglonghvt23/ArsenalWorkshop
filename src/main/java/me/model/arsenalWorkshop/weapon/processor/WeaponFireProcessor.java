@@ -6,6 +6,7 @@ import me.model.arsenalWorkshop.weapon.data.PenetrationResult;
 import me.model.arsenalWorkshop.weapon.data.ShotResult;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemData;
 import me.model.arsenalWorkshop.weapon.service.FlameService;
+import me.model.arsenalWorkshop.weapon.service.MissileLockService;
 import me.model.arsenalWorkshop.weapon.service.RocketService;
 import me.model.arsenalWorkshop.weapon.template.WeaponTemplate;
 import me.model.arsenalWorkshop.vehicle.DamageKind;
@@ -61,6 +62,12 @@ public final class WeaponFireProcessor {
         this.weaponItemData = Objects.requireNonNull(weaponItemData, "weaponItemData");
     }
 
+    private MissileLockService missileLock;
+
+    public void setMissileLock(MissileLockService missileLock) {
+        this.missileLock = missileLock;
+    }
+
     public List<ShotResult> process(FireContext context) {
         Player player = context.getPlayer();
         WeaponTemplate template = context.getTemplate();
@@ -92,7 +99,8 @@ public final class WeaponFireProcessor {
         WeaponTemplate template = context.getTemplate();
 
         Vector direction = spreadProcessor.apply(player.getEyeLocation().getDirection(), template.getSpread() * context.getRuntime().getWearSpreadMultiplier());
-        rocketService.launch(player, template.getRocket(), template.getRange(), direction);
+        rocketService.launch(player, template.getRocket(), template.getRange(), direction,
+                template.getRocket().homing() == null ? null : missileLock.lockedTarget(player));
 
         recoilProcessor.process(context);
 

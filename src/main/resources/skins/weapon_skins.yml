@@ -1,9 +1,9 @@
 arsenal:ak47_default:
   weapon: ak47
   projectile_visual: MYCELIUM
-arsenal:ak47_ender:
-  weapon: ak47
-  projectile_visual: MYCELIUM
+#arsenal:ak47_ender:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
 arsenal:aa12_default:
   weapon: aa12
   projectile_visual: MYCELIUM
@@ -16,9 +16,9 @@ arsenal:db_long_default:
 arsenal:fn_evolys_default:
   weapon: fn_evolys
   projectile_visual: MYCELIUM
-arsenal:fn_evolys_sakura:
-  weapon: fn_evolys
-  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_sakura:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
 arsenal:fn_evolys_sand:
   weapon: fn_evolys
   projectile_visual: MYCELIUM
@@ -133,6 +133,11 @@ arsenal:rhino357_default:
 arsenal:rpg7_default:
   weapon: rpg7
   projectile_visual: MYCELIUM
+
+arsenal:igla_default:
+  weapon: igla
+  projectile_visual: MYCELIUM
+
 arsenal:rpk_default:
   weapon: rpk
   projectile_visual: MYCELIUM
@@ -208,21 +213,21 @@ arsenal:m1866_default:
 arsenal:cz75_default:
   weapon: cz75
   projectile_visual: MYCELIUM
-arsenal:cz75_oak_leave:
-  weapon: cz75
-  projectile_visual: MYCELIUM
+#arsenal:cz75_oak_leave:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
 arsenal:m92fs_default:
   weapon: m92fs
   projectile_visual: MYCELIUM
-arsenal:m92fs_oak_leave:
-  weapon: m92fs
-  projectile_visual: MYCELIUM
+#arsenal:m92fs_oak_leave:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
 arsenal:hk_mp7a1_default:
   weapon: hk_mp7a1
   projectile_visual: MYCELIUM
-arsenal:hk_mp7a1_oak_leave:
-  weapon: hk_mp7a1
-  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_oak_leave:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
 arsenal:tac_9_default:
   weapon: tac_9
   projectile_visual: MYCELIUM
@@ -238,3 +243,1827 @@ arsenal:svd_default:
 arsenal:pkm_default:
   weapon: pkm
   projectile_visual: MYCELIUM
+#arsenal:9a_91_deep_space:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_earth_day:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_graffiti:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_marble:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_samurai:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_silver_dragon:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_tide:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:9a_91_void:
+#  weapon: 9a_91
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_chu_dau:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_frost:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_hacker_code:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_lotus:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_lunar_hierophant:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_skull:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+#arsenal:aa12_spec_ops:
+#  weapon: aa12
+#  projectile_visual: MYCELIUM
+arsenal:aa12_walnut:
+  weapon: aa12
+  projectile_visual: MYCELIUM
+#arsenal:ak12_military_olive:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak12_mosaic:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak12_new_moon:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak12_parasite:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak12_persian_carpet:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+arsenal:ak12_pure_gold:
+  weapon: ak12
+  projectile_visual: MYCELIUM
+#arsenal:ak12_robot:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak12_shark:
+#  weapon: ak12
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_ancient_egypt:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_bamboo_forest:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_circuit:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_demon:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_holy_light:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_pixel_8bit:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_poison:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+#arsenal:ak24_valentine:
+#  weapon: ak24
+#  projectile_visual: MYCELIUM
+arsenal:ak47_ancient_magic_circle:
+  weapon: ak47
+  projectile_visual: MYCELIUM
+#arsenal:ak47_autumn_maple:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_black_panther:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_blood_clan:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_chu_dau:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_hacker_code:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_leather:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak47_sandstorm:
+#  weapon: ak47
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_air_force:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_blue_glaze:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_cult:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_dong_son_drum:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+arsenal:ak74m_grey_wolf:
+  weapon: ak74m
+  projectile_visual: MYCELIUM
+#arsenal:ak74m_meteor_shower:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_neon_cyberpunk:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:ak74m_stained_glass:
+#  weapon: ak74m
+#  projectile_visual: MYCELIUM
+#arsenal:am17_alien:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_blood_stains:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_damascus_steel:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_dong_ho:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_ink_wash:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_moon_curse:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_new_year:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:am17_riot_police:
+#  weapon: am17
+#  projectile_visual: MYCELIUM
+#arsenal:aug_christmas:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+arsenal:aug_darkness:
+  weapon: aug
+  projectile_visual: MYCELIUM
+#arsenal:aug_glitch:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:aug_ly_dynasty_dragon:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:aug_medal_of_honor:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:aug_skulls:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:aug_walnut:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:aug_whirlwind:
+#  weapon: aug
+#  projectile_visual: MYCELIUM
+#arsenal:awp_engraved_silver:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:awp_fog:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+arsenal:awp_ghillie:
+  weapon: awp
+  projectile_visual: MYCELIUM
+#arsenal:awp_hologram:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:awp_medieval_knight:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:awp_moonstone:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:awp_snow_camo:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:awp_spiderweb:
+#  weapon: awp
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_amber:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_autumn_maple:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_black_crow:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_forest_spirit:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_leather:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_maya:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_medal_of_honor:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:b93r_plasma:
+#  weapon: b93r
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_chrome_mirror:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_comic:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_cult:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+arsenal:cz75_dong_son_drum:
+  weapon: cz75
+  projectile_visual: MYCELIUM
+#arsenal:cz75_grey_wolf:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_mid_autumn:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_neon_cyberpunk:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:cz75_urban_digital_camo:
+#  weapon: cz75
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_battle_map:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_crocodile:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_crystal:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_moonwarden:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_pirate:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_pop_art:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_tet:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_long_white_bone:
+#  weapon: db_long
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_bamboo_forest:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_halloween:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_marble:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_maya:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_mosaic:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_urban_digital:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_whirlwind:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:db_short_zombie:
+#  weapon: db_short
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_cartoon:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_ghost_doll:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_jungle_camo:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_sakura_2:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_spaceship:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_spring:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_titan:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_evolys_wild_west:
+#  weapon: fn_evolys
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_blue_spirit:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_frost:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_mirror_chrome:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_moonstone:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_sakura:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:fn_fal_spring:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+arsenal:fn_fal_vaporwave:
+  weapon: fn_fal
+  projectile_visual: MYCELIUM
+#arsenal:fn_fal_viking:
+#  weapon: fn_fal
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_blood_moon:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_carbon_fiber:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+arsenal:g36k_ember:
+  weapon: g36k
+  projectile_visual: MYCELIUM
+#arsenal:g36k_origami:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_pirate:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_scorpion:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_summer_beach:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:g36k_white_future:
+#  weapon: g36k
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_earth_day:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_glitch:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_graffiti:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_ly_dynasty_dragon:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+arsenal:glock_17_silver_dragon:
+  weapon: glock_17
+  projectile_visual: MYCELIUM
+#arsenal:glock_17_void:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_volcanic_basalt:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:glock_17_walnut:
+#  weapon: glock_17
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_carnival:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_eclipse:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_glowing_mushroom:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_lava:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_pencil_sketch:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_roman:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_tactical_map:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hcar_zombie:
+#  weapon: hcar
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_art_deco:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_black_crow:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_crystal:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_digital_urban_camo:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_halloween:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+arsenal:hk416a5_maya:
+  weapon: hk416a5
+  projectile_visual: MYCELIUM
+#arsenal:hk416a5_plasma:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416a5_white_bone:
+#  weapon: hk416a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_eagle:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_engraved_silver:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_forest_spirit:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_hellfire:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_hologram:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_pop_art:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_spider_web:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk416d_winter:
+#  weapon: hk416d
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_ancient_bronze:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_comic:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_haunted_doll:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_jungle_camo:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_lotus:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_moonwarden:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_volcanic_rock:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_g3_wild_west:
+#  weapon: hk_g3
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_damascus_steel:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_ghost_doll:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_jungle_camo:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_minimal_bw:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+arsenal:hk_mk23_new_moon:
+  weapon: hk_mk23
+  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_persian_carpet:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_robot:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mk23_sakura:
+#  weapon: hk_mk23
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_ancient_circle:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_blood_clan:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_eagle:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_glitch:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_ly_dragon:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_sandstorm:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp5a5_verdigris:
+#  weapon: hk_mp5a5
+#  projectile_visual: MYCELIUM
+arsenal:hk_mp5a5_winter:
+  weapon: hk_mp5a5
+  projectile_visual: MYCELIUM
+arsenal:hk_mp7a1_blue_porcelain:
+  weapon: hk_mp7a1
+  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_desert_camo:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_graveyard:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_hellfire:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_laser_grid:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_meteor:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_minimal_bw:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:hk_mp7a1_tiger:
+#  weapon: hk_mp7a1
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_carbon_fiber:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_darkness:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_ember:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_ghillie:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+arsenal:kar98_glow_mushroom:
+  weapon: kar98
+  projectile_visual: MYCELIUM
+#arsenal:kar98_origami:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_snow_camo:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:kar98_summer_beach:
+#  weapon: kar98
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_alien:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_blood_moon:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_carbon_fiber:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_christmas:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_lava:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_pencil_sketch:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_riot_police:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:lonetrail_scorpion:
+#  weapon: lonetrail
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_art_deco:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_eagle:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_moonstone:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_spaceship:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_spiderweb:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+arsenal:m1014_titan:
+  weapon: m1014
+  projectile_visual: MYCELIUM
+#arsenal:m1014_wild_west:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m1014_winter:
+#  weapon: m1014
+#  projectile_visual: MYCELIUM
+#arsenal:m107_ancient_egypt:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+arsenal:m107_black_crow:
+  weapon: m107
+  projectile_visual: MYCELIUM
+#arsenal:m107_carnival:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m107_ghillie:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m107_plasma:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m107_snow_camo:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m107_thunder:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m107_verdigris:
+#  weapon: m107
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_amber:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_graveyard:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_laser_grid:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_lunar_hierophant:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_mid_autumn:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_minimal_bw:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_navy:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a1_tiger:
+#  weapon: m16a1
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_cartoon:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_crocodile:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_desert_camo:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_medieval_knight:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_nuclear:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m16a4_tet:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+arsenal:m16a4_thunder:
+  weapon: m16a4
+  projectile_visual: MYCELIUM
+#arsenal:m16a4_verdigris:
+#  weapon: m16a4
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_battle_scars:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_cobra:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_fireworks:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_fog:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_moon_curse:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_persian_carpet:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_spaceship:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1866_titan:
+#  weapon: m1866
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_comic:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_desert_camo:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_graveyard:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_hellfire:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_holy_light:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_tiger:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_valentine:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+#arsenal:m1897_white_future:
+#  weapon: m1897
+#  projectile_visual: MYCELIUM
+arsenal:m1911_deep_space:
+  weapon: m1911
+  projectile_visual: MYCELIUM
+#arsenal:m1911_ember:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_engraved_silver:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_halloween:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_holy_light:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_mosaic:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_samurai:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m1911_vampire:
+#  weapon: m1911
+#  projectile_visual: MYCELIUM
+#arsenal:m249_alien:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m249_blood_moon:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m249_christmas:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m249_damascus:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m249_lava:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m249_pencil_sketch:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+arsenal:m249_riot_police:
+  weapon: m249
+  projectile_visual: MYCELIUM
+#arsenal:m249_scorpion:
+#  weapon: m249
+#  projectile_visual: MYCELIUM
+#arsenal:m320_ancient_bronze:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+arsenal:m320_blue_spirit:
+  weapon: m320
+  projectile_visual: MYCELIUM
+#arsenal:m320_coral_reef:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m320_fireworks:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m320_navy:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m320_nuclear:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m320_vaporwave:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m320_viking:
+#  weapon: m320
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_alien:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+arsenal:m4a1_christmas:
+  weapon: m4a1
+  projectile_visual: MYCELIUM
+#arsenal:m4a1_coral_reef:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_damascus:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_holy_light:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_spec_ops:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_stained_glass:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m4a1_whirlwind:
+#  weapon: m4a1
+#  projectile_visual: MYCELIUM
+#arsenal:m700_ancient_bronze:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m700_blood_stains:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m700_cartoon:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+arsenal:m700_frost:
+  weapon: m700
+  projectile_visual: MYCELIUM
+#arsenal:m700_ghillie:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m700_snow_camo:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m700_spring:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m700_viking:
+#  weapon: m700
+#  projectile_visual: MYCELIUM
+#arsenal:m870_battle_scars:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m870_blood_moon:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m870_carnival:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m870_circuit:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+arsenal:m870_cobra:
+  weapon: m870
+  projectile_visual: MYCELIUM
+#arsenal:m870_lava:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m870_roman:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m870_stained_glass:
+#  weapon: m870
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_lotus:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+arsenal:m92fs_lunar_hierophant:
+  weapon: m92fs
+  projectile_visual: MYCELIUM
+#arsenal:m92fs_navy:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_pure_gold:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_sandstorm:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_spiderweb:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_summer_beach:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m92fs_wild_west:
+#  weapon: m92fs
+#  projectile_visual: MYCELIUM
+#arsenal:m95_crocodile:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_crystal:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_ghillie:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_laser_grid:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_pirate:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_pop_art:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_snow_camo:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m95_white_bone:
+#  weapon: m95
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_crystal:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_fireworks:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_laser_grid:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_pirate:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_pop_art:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_tactical_map:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_tiger:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:m9a4_white_bone:
+#  weapon: m9a4
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_deep_space:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_mosaic:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_new_year:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_riot_police:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+arsenal:mcx_spear_lt_samurai:
+  weapon: mcx_spear_lt
+  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_sandstorm:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_scorpion:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+#arsenal:mcx_spear_lt_void:
+#  weapon: mcx_spear_lt
+#  projectile_visual: MYCELIUM
+arsenal:minigun_amber:
+  weapon: minigun
+  projectile_visual: MYCELIUM
+#arsenal:minigun_cobra:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_deep_space:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_demon:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_forest_spirit:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_halloween:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_medal_of_honor:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:minigun_samurai:
+#  weapon: minigun
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_air_force:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_autumn_maple:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_blood_clan:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_glitch:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_glow_mushroom:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_leather:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+#arsenal:mk14_ly_dragon:
+#  weapon: mk14
+#  projectile_visual: MYCELIUM
+arsenal:mk14_silver_dragon:
+  weapon: mk14
+  projectile_visual: MYCELIUM
+#arsenal:mk18_black_panther:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mk18_cult:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+arsenal:mk18_dong_son_drum:
+  weapon: mk18
+  projectile_visual: MYCELIUM
+#arsenal:mk18_earth_day:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mk18_graffiti:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mk18_medal_of_honor:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mk18_neon_cyberpunk:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mk18_walnut:
+#  weapon: mk18
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_bamboo_forest:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_digital_urban_camo:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+arsenal:mrad_eclipse:
+  weapon: mrad
+  projectile_visual: MYCELIUM
+#arsenal:mrad_marble:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_new_year:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_pixel_8bit:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_poison:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:mrad_zombie:
+#  weapon: mrad
+#  projectile_visual: MYCELIUM
+#arsenal:negev_blue_spirit:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:negev_coral_reef:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:negev_dong_ho:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:negev_fog:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:negev_mid_autumn:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+arsenal:negev_mirror_chrome:
+  weapon: negev
+  projectile_visual: MYCELIUM
+#arsenal:negev_navy:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:negev_vaporwave:
+#  weapon: negev
+#  projectile_visual: MYCELIUM
+#arsenal:nova_amber:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_ancient_bronze:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_cartoon:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_ghost_doll:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_hologram:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_jungle_camo:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_medieval_knight:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:nova_silver_dragon:
+#  weapon: nova
+#  projectile_visual: MYCELIUM
+#arsenal:p250_blood:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_crocodile:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_darkness:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_dong_ho:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_ink_wash:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_nuclear:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_poison:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p250_valentine:
+#  weapon: p250
+#  projectile_visual: MYCELIUM
+#arsenal:p320_ancient_egypt:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p320_battle_worn:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+arsenal:p320_circuit:
+  weapon: p320
+  projectile_visual: MYCELIUM
+#arsenal:p320_cobra:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p320_demon:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p320_lightning:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p320_marble:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p320_pixel_8bit:
+#  weapon: p320
+#  projectile_visual: MYCELIUM
+#arsenal:p90_art_deco:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:p90_battle_scars:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:p90_carnival:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:p90_circuit:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:p90_cobra:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:p90_roman:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+arsenal:p90_volcanic_rock:
+  weapon: p90
+  projectile_visual: MYCELIUM
+#arsenal:p90_zombie:
+#  weapon: p90
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_battle_map:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_carbon_fiber:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_darkness:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_ember:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_glow_mushroom:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_origami:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+#arsenal:pkm_summer_beach:
+#  weapon: pkm
+#  projectile_visual: MYCELIUM
+arsenal:pkm_white_future:
+  weapon: pkm
+  projectile_visual: MYCELIUM
+#arsenal:pp19_engraved_silver:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_hologram:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_lotus:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_lunar_hierophant:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_medieval_knight:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_skull:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_spec_ops:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:pp19_tide:
+#  weapon: pp19
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_battle_map:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_cherry_blossom:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_crystal:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_minimal_bw:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_mirror_chrome:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_new_moon:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_pirate:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_191_robot:
+#  weapon: qbz_191
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_dong_ho:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_embers:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_grey_wolf:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+arsenal:qbz_95_laser_grid:
+  weapon: qbz_95
+  projectile_visual: MYCELIUM
+#arsenal:qbz_95_meteor:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_pop_art:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_pure_gold:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qbz_95_summer_beach:
+#  weapon: qbz_95
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_blood_stains:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_crocodile:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_lava:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_moonwarden:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_pencil_sketch:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_porcelain:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_valentine:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:qr_24_white_future:
+#  weapon: qr_24
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_bamboo_forest:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_chu_dau:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_hacker_code:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_lunar_new_year:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_magic_circle:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+#arsenal:rhino357_skulls:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+arsenal:rhino357_tide:
+  weapon: rhino357
+  projectile_visual: MYCELIUM
+#arsenal:rhino357_verdigris:
+#  weapon: rhino357
+#  projectile_visual: MYCELIUM
+arsenal:rpg7_battle_scars:
+  weapon: rpg7
+  projectile_visual: MYCELIUM
+#arsenal:rpg7_blood_stains:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_dong_ho:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_eclipse:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_fireworks:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_ink_wash:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_nuclear:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpg7_thunder:
+#  weapon: rpg7
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_art_deco:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+arsenal:rpk_autumn_maple:
+  weapon: rpk
+  projectile_visual: MYCELIUM
+#arsenal:rpk_black_crow:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_maya:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_moon_curse:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_plasma:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_verdigris:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:rpk_volcanic_rock:
+#  weapon: rpk
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_ancient_egypt:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_darkness:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_demon:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_halloween:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_ink_wash:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_poison:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+#arsenal:scar_h_tiger:
+#  weapon: scar_h
+#  projectile_visual: MYCELIUM
+arsenal:scar_h_white_bone:
+  weapon: scar_h
+  projectile_visual: MYCELIUM
+arsenal:scar_l_bamboo_forest:
+  weapon: scar_l
+  projectile_visual: MYCELIUM
+#arsenal:scar_l_blood_moon:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_carbon_fiber:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_circuit:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_mid_autumn:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_pixel_8bit:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_roman:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_l_volcanic_rock:
+#  weapon: scar_l
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_amber:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_art_deco:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_black_crow:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_eclipse:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_marble:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_maya:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_plasma:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:scar_mk20_urban_digital:
+#  weapon: scar_mk20
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_chu_dau:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_eagle:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_engraved_silver:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_forest_spirit:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_hacker_code:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_skull:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_tide:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:sks_tactical_winter:
+#  weapon: sks_tactical
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_grey_wolf:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_meteor:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_mid_autumn:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_military_olive:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_minimal_bw:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spas_12_parasite:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+arsenal:spas_12_persian_carpet:
+  weapon: spas_12
+  projectile_visual: MYCELIUM
+#arsenal:spas_12_robot:
+#  weapon: spas_12
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_ancient_bronze:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_ancient_circle:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_comic:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+arsenal:spr15hb_frost:
+  weapon: spr15hb
+  projectile_visual: MYCELIUM
+#arsenal:spr15hb_jungle_camo:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_shark:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_spiderweb:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:spr15hb_wild_west:
+#  weapon: spr15hb
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_ancient_circle:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_black_ops:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_eagle:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_pencil_sketch:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_spaceship:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_tide:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_titan:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+#arsenal:springfield1873_winter:
+#  weapon: springfield1873
+#  projectile_visual: MYCELIUM
+arsenal:svd_blue_porcelain:
+  weapon: svd
+  projectile_visual: MYCELIUM
+#arsenal:svd_comic:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_desert_camo:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_graveyard:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_hellfire:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_moonwarden:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_shark:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:svd_tet:
+#  weapon: svd
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_black_ops:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_blue_spirit:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_cartoon:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_frost:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_medieval_knight:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+arsenal:taurus500_moonstone:
+  weapon: taurus500
+  projectile_visual: MYCELIUM
+#arsenal:taurus500_spaceship:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus500_titan:
+#  weapon: taurus500
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_blue_glaze:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_coral_reef:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_fog:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_military_olive:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_parasite:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_spring:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_vaporwave:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:taurus943_viking:
+#  weapon: taurus943
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_military_olive:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_moonwarden:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_parasite:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_pixel_8bit:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_poison:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_pure_gold:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_shark:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:tac_9_tet:
+#  weapon: tac_9
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_carnival:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_desert_camo:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_hellfire:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_hologram:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_meteor_shower:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_origami:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+#arsenal:timeless50_shark:
+#  weapon: timeless50
+#  projectile_visual: MYCELIUM
+arsenal:timeless50_zombie:
+  weapon: timeless50
+  projectile_visual: MYCELIUM
+#arsenal:type_81_ghost_doll:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:type_81_lotus:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:type_81_lunar_hierophant:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+arsenal:type_81_navy:
+  weapon: type_81
+  projectile_visual: MYCELIUM
+#arsenal:type_81_neon_cyberpunk:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:type_81_spring:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:type_81_vaporwave:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:type_81_viking:
+#  weapon: type_81
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_air_force:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_ancient_egypt:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+arsenal:ump45_black_panther:
+  weapon: ump45
+  projectile_visual: MYCELIUM
+#arsenal:ump45_demon:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_eclipse:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_ink_wash:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_nuclear:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:ump45_valentine:
+#  weapon: ump45
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_chu_dau:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_earth_day:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_forest_spirit:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_graffiti:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_hacker_code:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+arsenal:uzi_leather:
+  weapon: uzi
+  projectile_visual: MYCELIUM
+#arsenal:uzi_thunder:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:uzi_void:
+#  weapon: uzi
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_coral_reef:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+arsenal:vector45_cult:
+  weapon: vector45
+  projectile_visual: MYCELIUM
+#arsenal:vector45_dong_son_drum:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_fireworks:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_fog:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_neon_cyberpunk:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_new_moon:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:vector45_origami:
+#  weapon: vector45
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_air_force:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_black_panther:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_moon_curse:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+arsenal:deagle_new_year:
+  weapon: desert_eagle
+  projectile_visual: MYCELIUM
+#arsenal:deagle_roman:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_stained_glass:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_whirlwind:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM
+#arsenal:deagle_white_future:
+#  weapon: desert_eagle
+#  projectile_visual: MYCELIUM

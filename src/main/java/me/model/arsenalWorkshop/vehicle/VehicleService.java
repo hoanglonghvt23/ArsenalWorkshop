@@ -9,6 +9,7 @@ import me.model.arsenalWorkshop.weapon.service.RocketService;
 import me.model.arsenalWorkshop.weapon.service.WeaponScopeService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -67,6 +68,12 @@ public final class VehicleService {
     /** Ticks off the ground during which the controls still work (slopes and steps make the base hop). */
     private static final int COYOTE_TICKS = 3;
     /** If the vehicle got less than this share of its speed done, something is in the way. */
+    private static final double ENGINE_FAILURE_RATIO = 0.6;
+    private static final double FAILED_SPIN_DEGREES = 9.0;
+    private static final double FAILED_EXTRA_SINK = 0.15;
+    private static final double POD_SIDE = 1.4;
+    private static final double POD_HEIGHT = 0.8;
+    private static final double MIN_AIM_DISTANCE = 8.0;
     private static final double BLOCKED_RATIO = 0.6;
     /** First guess of how far a rider hangs below the marker armor stand they sit on; measured for real by {@link #calibrateSeat}. */
     private static final double SEAT_LIFT = 0.6;
@@ -82,10 +89,6 @@ public final class VehicleService {
     private static final int STATUS_PERIOD_TICKS = 5;
     /** A vehicle that rolls further than this (blocks) interrupts its repair. */
     private static final double REPAIR_MAX_DRIFT = 1.0;
-    /** Seat index of the driver's seat (the extra seats are 0..n-1). */
-    private static final int DRIVER_SEAT = -1;
-    /** Returned when every seat is taken. */
-    private static final int NO_SEAT = -2;
 
     private final ArsenalWorkshop plugin;
     private final SchedulerManager schedulerManager;
@@ -94,6 +97,7 @@ public final class VehicleService {
     private final RocketService rocketService;
     private final VehicleHotbar hotbar;
     private final WeaponScopeService scopeService;
+    private final java.util.Set<UUID> leaving = new java.util.HashSet<>();
     private final java.util.Set<UUID> hidden = new java.util.HashSet<>();
     private final Map<UUID, Long> lastAction = new java.util.HashMap<>();
     private final NamespacedKey templateKey;
@@ -102,6 +106,8 @@ public final class VehicleService {
     private final NamespacedKey healthKey;
     private final NamespacedKey loadedKey;
     private final NamespacedKey storageKey;
+    private final NamespacedKey fuelKey;
+    private final NamespacedKey engineFailedKey;
 
     /** base entity id -> vehicle. */
     private final Map<UUID, VehicleRuntime> vehicles = new HashMap<>();
@@ -121,6 +127,8 @@ public final class VehicleService {
         this.healthKey = new NamespacedKey(plugin, "vehicle_health");
         this.loadedKey = new NamespacedKey(plugin, "vehicle_loaded");
         this.storageKey = new NamespacedKey(plugin, "vehicle_storage");
+        this.fuelKey = new NamespacedKey(plugin, "vehicle_fuel");
+        this.engineFailedKey = new NamespacedKey(plugin, "vehicle_engine_failed");
         this.hotbar = Objects.requireNonNull(hotbar, "hotbar");
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
@@ -166,8 +174,11 @@ public final class VehicleService {
         return riders.containsKey(player.getUniqueId());
     }
 
-    /** @return null on success, otherwise the reason for the sender. */
-    public String spawn(String templateId, Location location) {
+    /**
+     * @param fuelled whether the tank starts full (admin spawn) or empty (assembled by a player)
+     * @return null on success, otherwise the reason for the sender.
+     */
+    public String spawn(String templateId, Location location, boolean fuelled) {
         VehicleTemplate template = registry.get(templateId);
         if (template == null) return "Unknown vehicle: " + templateId;
 
@@ -184,6 +195,8 @@ public final class VehicleService {
             return error;
         }
         VehicleRuntime vehicle = vehicles.get(spawned.getUniqueId());
+        if (fuelled && template.fuel() != null) vehicle.fuel = template.fuel().capacity();
+        if (!fuelled && template.helicopter() != null) vehicle.loaded = 0; // assembled: no free rockets
         saveState(vehicle, spawned);
         return null;
     }
@@ -205,6 +218,18 @@ public final class VehicleService {
             displays.add(world.spawn(flat, ItemDisplay.class, entity -> configurePart(entity, template, template.gun().part())));
         }
 
+        VehicleTemplate.Helicopter helicopter = template.helicopter();
+        ItemDisplay rotor = null;
+        ItemDisplay tailRotor = null;
+        if (helicopter != null) {
+            rotor = world.spawn(flat, ItemDisplay.class, entity -> configurePart(entity, template, helicopter.rotor()));
+            displays.add(rotor);
+            if (helicopter.tailRotor() != null) {
+                tailRotor = world.spawn(flat, ItemDisplay.class, entity -> configurePart(entity, template, helicopter.tailRotor()));
+                displays.add(tailRotor);
+            }
+        }
+
         for (ItemDisplay display : displays) {
             if (display.isValid() && spawned.addPassenger(display)) continue;
 
@@ -217,13 +242,15 @@ public final class VehicleService {
 
         VehicleRuntime runtime = new VehicleRuntime(template, spawned.getUniqueId(), displays.get(0).getUniqueId(), turretId, gunId,
                 yaw, location.getX(), location.getZ());
+        runtime.rotorId = rotor == null ? null : rotor.getUniqueId();
+        runtime.tailRotorId = tailRotor == null ? null : tailRotor.getUniqueId();
         if (template.storageRows() > 0) {
             runtime.storage = new VehicleStorageHolder(spawned.getUniqueId(), template.storageRows(), template.displayName()).getInventory();
         }
         vehicles.put(spawned.getUniqueId(), runtime);
 
         // The turret and gun need the real seat attach height, which is only known once the passengers are placed.
-        if (turretId != null) {
+        if (template.groundedModel()) {
             UUID baseId = spawned.getUniqueId();
             schedulerManager.runLater(() -> calibrateParts(baseId), CALIBRATE_DELAY_TICKS);
         }
@@ -238,6 +265,7 @@ public final class VehicleService {
         base.setRemoveWhenFarAway(false);
         base.setCollidable(false);
         base.setCanPickupItems(false);
+        base.setGravity(true);
         // Unaware mobs have no AI but keep their physics (gravity, knockback), which is what drives the vehicle.
         if (base instanceof Mob mob) mob.setAware(false);
 
@@ -256,7 +284,7 @@ public final class VehicleService {
         display.setItemStack(itemResolver.create(template.modelItem(), 1));
         display.setItemDisplayTransform(template.modelTransform());
         display.setBillboard(org.bukkit.entity.Display.Billboard.FIXED);
-        display.setViewRange(template.turret() == null ? template.viewRange() : 0.0f);
+        display.setViewRange(template.groundedModel() ? 0.0f : template.viewRange());
         display.setPersistent(false);
         display.setInvulnerable(true);
         display.setTransformation(template.transformation(yaw, 0.0));
@@ -275,58 +303,30 @@ public final class VehicleService {
     // ---------------------------------------------------------------- riders
 
     /**
-     * Puts the player in the free seat nearest to where they clicked. A click can only land inside the base
-     * entity's hitbox, so seats outside it are reached by the next free seat when the nearer ones are taken.
+     * The first one in drives; everybody after takes the extra seats in the order the template lists them.
      *
-     * @param clicked the clicked point relative to the base entity's position (from the interact event)
      * @return null on success, otherwise the reason for the player
      */
-    public String enter(Player player, Entity base, Vector clicked) {
+    public String enter(Player player, Entity base) {
         VehicleRuntime vehicle = vehicles.get(base.getUniqueId());
         if (vehicle == null) return "That is not a vehicle.";
         if (player.isInsideVehicle()) return "You are already riding something.";
+        if (vehicle.driverId == null) return enterDriverSeat(vehicle, base, player);
 
-        int seat = nearestFreeSeat(vehicle, clicked);
-        if (seat == NO_SEAT) return "This vehicle is full.";
-        if (seat == DRIVER_SEAT) return enterDriverSeat(vehicle, base, player);
-        return enterSeat(vehicle, base, seat, player);
-    }
-
-    /** Free seat closest to the click, seen from above and in the vehicle's frame; {@link #DRIVER_SEAT}, a seat index, or {@link #NO_SEAT}. */
-    private int nearestFreeSeat(VehicleRuntime vehicle, Vector clicked) {
-        double radians = Math.toRadians(vehicle.yaw);
-        double forward = clicked.getX() * -Math.sin(radians) + clicked.getZ() * Math.cos(radians);
-        double right = clicked.getX() * -Math.cos(radians) + clicked.getZ() * -Math.sin(radians);
-
-        int best = NO_SEAT;
-        double bestDistance = Double.MAX_VALUE;
-
-        if (vehicle.driverId == null) { // the driver sits at the vehicle's centre
-            best = DRIVER_SEAT;
-            bestDistance = right * right + forward * forward;
+        for (int index = 0; index < vehicle.seatOccupants.length; index++) {
+            if (vehicle.seatOccupants[index] == null) return enterSeat(vehicle, base, index, player);
         }
-
-        List<VehicleTemplate.Seat> seats = vehicle.template.seats();
-        for (int index = 0; index < seats.size(); index++) {
-            if (vehicle.seatOccupants[index] != null) continue;
-
-            Vector3f offset = seats.get(index).offset();
-            double distance = (right - offset.x) * (right - offset.x) + (forward - offset.z) * (forward - offset.z);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = index;
-            }
-        }
-        return best;
+        return "This vehicle is full.";
     }
 
     private String enterDriverSeat(VehicleRuntime vehicle, Entity base, Player player) {
         if (!base.addPassenger(player)) return "You cannot get in right now.";
 
         vehicle.driverId = player.getUniqueId();
+        vehicle.exitKeyHeld = true; // a key already down (or toggled) must be pressed anew to leave
         riders.put(player.getUniqueId(), vehicle.baseId);
         hide(player, vehicle.template);
-        if (vehicle.template.cannon() != null) hotbar.take(player);
+        if (vehicle.template.cannon() != null) hotbar.take(player, vehicle.template.helicopter() != null);
         ensureTimer();
         return null;
     }
@@ -380,7 +380,21 @@ public final class VehicleService {
         if (measured < -1.0 || measured > 2.0) return; // nonsense (still teleporting), keep the old value
 
         seatLift = measured;
-        updateSeats(vehicle, base, base.getX(), base.getZ());
+        updateSeats(vehicle, base, base.getX(), base.getY(), base.getZ());
+    }
+
+    /** True if this is the Shift dismount of a helicopter pilot, for whom Shift means "descend". */
+    boolean keepsPilot(Player player, Entity dismounted) {
+        VehicleRuntime vehicle = vehicles.get(dismounted.getUniqueId());
+        return vehicle != null && vehicle.template.helicopter() != null && player.getUniqueId().equals(vehicle.driverId)
+                && !player.isDead() && player.getCurrentInput().isSneak() && !leaving.contains(player.getUniqueId());
+    }
+
+    /** Takes the player out of their seat even while they hold Shift (Ctrl in a helicopter, quit). */
+    void putOut(Player player) {
+        leaving.add(player.getUniqueId());
+        player.leaveVehicle();
+        leaving.remove(player.getUniqueId());
     }
 
     /** The player left their seat (sneak, quit, teleport, death or the vehicle went away). */
@@ -397,6 +411,7 @@ public final class VehicleService {
 
         if (id.equals(vehicle.driverId)) {
             vehicle.driverId = null;
+            player.sendActionBar(Component.empty()); // drop the HUD at once instead of letting it fade
             return;
         }
 
@@ -438,6 +453,25 @@ public final class VehicleService {
     }
 
     /** What a repair kit sees of this vehicle, or null if the entity is not one. */
+    /**
+     * Gives every damaged vehicle within {@code radius} of {@code at} up to {@code amount} health.
+     *
+     * @return the health actually restored
+     */
+    public double healNear(Location at, double radius, double amount) {
+        double healed = 0.0;
+        for (VehicleRuntime vehicle : vehicles.values()) {
+            Entity base = plugin.getServer().getEntity(vehicle.baseId);
+            if (base == null || !base.getWorld().equals(at.getWorld())
+                    || base.getLocation().distanceSquared(at) > radius * radius) continue;
+            double added = Math.min(amount, vehicle.template.durability().health() - vehicle.health);
+            if (added <= 0.0) continue;
+            vehicle.health += added;
+            healed += added;
+        }
+        return healed;
+    }
+
     public RepairTarget repairTarget(UUID vehicleId) {
         VehicleRuntime vehicle = vehicles.get(vehicleId);
         Entity base = plugin.getServer().getEntity(vehicleId);
@@ -474,6 +508,35 @@ public final class VehicleService {
                 saveState(vehicle);
             }
         };
+    }
+
+    /** Pours the held fuel item into the tank. @return false if the item is not this vehicle's fuel. */
+    boolean refuel(Player player, UUID vehicleId) {
+        VehicleRuntime vehicle = vehicles.get(vehicleId);
+        VehicleTemplate.Fuel fuel = vehicle == null ? null : vehicle.template.fuel();
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (fuel == null || held.isEmpty() || !itemResolver.matches(held, fuel.item())) return false;
+
+        if (vehicle.fuel >= fuel.capacity()) {
+            player.sendActionBar(Component.text("The fuel tank is full.", NamedTextColor.YELLOW));
+            return true;
+        }
+        vehicle.fuel = Math.min(fuel.capacity(), vehicle.fuel + fuel.perItem());
+        saveState(vehicle);
+
+        if (player.getGameMode() != org.bukkit.GameMode.CREATIVE) {
+            held.setAmount(held.getAmount() - 1);
+            ItemStack empty = new ItemStack(org.bukkit.Material.BUCKET);
+            if (held.getAmount() <= 0) player.getInventory().setItemInMainHand(empty);
+            else player.getInventory().addItem(empty).values().forEach(item -> player.getWorld().dropItem(player.getLocation(), item));
+        }
+        player.getWorld().playSound(player.getLocation(), Sound.ITEM_BUCKET_EMPTY, 1.0f, 0.8f);
+        player.sendActionBar(Component.text("Fuel " + fuelPercent(vehicle) + "%", NamedTextColor.AQUA));
+        return true;
+    }
+
+    private static int fuelPercent(VehicleRuntime vehicle) {
+        return (int) Math.ceil(vehicle.fuel * 100.0 / vehicle.template.fuel().capacity());
     }
 
     /** Hides a rider from everyone else, for vehicles that cover their crew (as the drone does with its pilot). */
@@ -598,7 +661,10 @@ public final class VehicleService {
         if (vehicle.driverId != null) {
             dropRider(vehicle.driverId);
             Player driver = plugin.getServer().getPlayer(vehicle.driverId);
-            if (driver != null) releaseControls(driver);
+            if (driver != null) {
+                releaseControls(driver);
+                driver.sendActionBar(Component.empty());
+            }
         }
         vehicle.driverId = null;
 
@@ -624,6 +690,8 @@ public final class VehicleService {
         ids.add(vehicle.displayId);
         if (vehicle.turretId != null) ids.add(vehicle.turretId);
         if (vehicle.gunId != null) ids.add(vehicle.gunId);
+        if (vehicle.rotorId != null) ids.add(vehicle.rotorId);
+        if (vehicle.tailRotorId != null) ids.add(vehicle.tailRotorId);
         return ids;
     }
 
@@ -669,10 +737,21 @@ public final class VehicleService {
 
         VehicleRuntime vehicle = vehicles.get(entityId);
         vehicle.turretYaw = data.getOrDefault(turretKey, PersistentDataType.FLOAT, yaw);
+        vehicle.engineFailed = data.getOrDefault(engineFailedKey, PersistentDataType.BOOLEAN, false);
         vehicle.health = Math.min(vehicle.health, data.getOrDefault(healthKey, PersistentDataType.DOUBLE, vehicle.health));
         vehicle.loaded = Math.min(vehicle.loaded, data.getOrDefault(loadedKey, PersistentDataType.INTEGER, vehicle.loaded));
+        if (template.fuel() != null) {
+            vehicle.fuel = Math.min(template.fuel().capacity(), data.getOrDefault(fuelKey, PersistentDataType.INTEGER, 0));
+        }
         loadStorage(vehicle, base);
-        if (vehicle.isSmoking()) ensureTimer();
+        // Saved in mid air: the rotor is still turning, so it settles down instead of dropping.
+        if (template.helicopter() != null && !base.isOnGround()) {
+            vehicle.engine = 1.0;
+            vehicle.started = true;
+            vehicle.airborne = true;
+            vehicle.hoverY = base.getY();
+        }
+        if (vehicle.isSmoking() || vehicle.engine > 0.0) ensureTimer();
     }
 
     private void saveState(VehicleRuntime vehicle, Entity base) {
@@ -681,6 +760,8 @@ public final class VehicleService {
         data.set(turretKey, PersistentDataType.FLOAT, (float) vehicle.turretYaw);
         data.set(healthKey, PersistentDataType.DOUBLE, vehicle.health);
         data.set(loadedKey, PersistentDataType.INTEGER, vehicle.loaded);
+        data.set(fuelKey, PersistentDataType.INTEGER, vehicle.fuel);
+        data.set(engineFailedKey, PersistentDataType.BOOLEAN, vehicle.engineFailed);
     }
 
     private void saveState(VehicleRuntime vehicle) {
@@ -743,7 +824,10 @@ public final class VehicleService {
         List<UUID> parts = forgetRiders(vehicle);
         parts.addAll(partIds(vehicle));
         parts.forEach(this::removeEntity);
-        if (base != null) base.eject();
+        if (base != null) {
+            base.eject();
+            base.setGravity(true);
+        }
     }
 
     /** Plugin disable and reload: every vehicle stays in the world. */
@@ -780,7 +864,8 @@ public final class VehicleService {
                 continue;
             }
 
-            tickVehicle(vehicle, base);
+            if (vehicle.template.helicopter() == null) tickVehicle(vehicle, base);
+            else tickHelicopter(vehicle, base);
             tickStatus(vehicle, base);
             if (vehicle.isActive()) anyActive = true;
         }
@@ -812,7 +897,7 @@ public final class VehicleService {
         float throttle = 0.0f;
         float steer = 0.0f;
         boolean handbrake = false;
-        if (controller != null) {
+        if (controller != null && vehicle.hasFuel()) {
             Input input = controller.getCurrentInput();
             throttle = (input.isForward() ? 1.0f : 0.0f) - (input.isBackward() ? 1.0f : 0.0f);
             steer = (input.isRight() ? 1.0f : 0.0f) - (input.isLeft() ? 1.0f : 0.0f);
@@ -840,16 +925,197 @@ public final class VehicleService {
 
         vehicle.lastX = x;
         vehicle.lastZ = z;
+        // Idling and coasting with nobody aboard are free: fuel goes only into driving and turning.
+        if (controller != null && (vehicle.speed != 0.0 || vehicle.yaw != previousYaw)) vehicle.burnFuel();
 
         updateModel(vehicle);
-        if (vehicle.partsReady) updateTurret(vehicle, driverOf(controller, vehicle));
+        if (vehicle.partsReady) updateTurret(vehicle, vehicle.hasFuel() ? driverOf(controller, vehicle) : null);
 
         boolean moving = vehicle.speed != 0.0 || vehicle.yaw != previousYaw;
         if (moving || vehicle.wasMoving || vehicle.airTicks > 0) {
             // The base moves after this timer runs, so aim the seats where it will be at the end of the tick.
-            updateSeats(vehicle, base, x + velocity.getX(), z + velocity.getZ());
+            updateSeats(vehicle, base, x + velocity.getX(), base.getY(), z + velocity.getZ());
         }
         vehicle.wasMoving = moving;
+    }
+
+    // ---------------------------------------------------------------- helicopter
+
+    private void tickHelicopter(VehicleRuntime vehicle, Entity base) {
+        VehicleTemplate template = vehicle.template;
+        VehicleTemplate.Helicopter heli = template.helicopter();
+        Player pilot = findController(vehicle);
+        Input input = pilot == null ? null : pilot.getCurrentInput();
+        boolean grounded = base.isOnGround();
+        double x = base.getX();
+        double y = base.getY();
+        double z = base.getZ();
+
+        impact(vehicle, pilot != null, grounded, x - vehicle.lastX, z - vehicle.lastZ);
+
+        // Ctrl leaves the seat (next tick, the vehicle loop is running).
+        boolean exitKey = input != null && input.isSprint();
+        if (exitKey && !vehicle.exitKeyHeld && pilot.getUniqueId().equals(vehicle.driverId)) {
+            Player leaver = pilot;
+            schedulerManager.runSync(() -> {
+                if (vehicle.baseId.equals(riders.get(leaver.getUniqueId()))) putOut(leaver);
+            });
+        }
+        vehicle.exitKeyHeld = exitKey;
+
+        // Touching the ground on the way down is a landing; a hover is not, whatever the ground flag says.
+        if (grounded && vehicle.sentY < 0.0) vehicle.airborne = false;
+
+        // The pilot starts the engine with Space; it only winds down once landed and left.
+        boolean fuelled = vehicle.hasFuel();
+        if (vehicle.engineFailed && vehicle.health >= template.durability().health()) vehicle.engineFailed = false; // repaired
+        boolean failed = vehicle.engineFailed;
+        if (failed && !vehicle.airborne) vehicle.started = false;
+        else if (input != null && input.isJump() && fuelled) vehicle.started = true;
+        else if ((pilot == null || !fuelled) && !vehicle.airborne) vehicle.started = false;
+        if (pilot != null && vehicle.started) vehicle.burnFuel();
+        if (pilot != null && vehicle.started) vehicle.engine = Math.min(1.0, vehicle.engine + 1.0 / heli.spoolTicks());
+        else if (!vehicle.airborne) vehicle.engine = Math.max(0.0, vehicle.engine - 1.0 / heli.spoolTicks());
+
+        boolean powered = vehicle.engine >= 1.0;
+        boolean up = input != null && input.isJump() && powered && fuelled && !failed && y < base.getWorld().getMaxHeight() - 5;
+        boolean flying = powered && (vehicle.airborne || up);
+        vehicle.airborne = flying;
+        double previousYaw = vehicle.yaw;
+        double wantedLift = 0.0;
+
+        if (flying && failed) {
+            // Autorotation: spinning and sinking. Holding Space keeps the touchdown survivable.
+            double glide = input != null && input.isForward() ? template.maxSpeed() * 0.35 : 0.0;
+            vehicle.speed = approach(vehicle.speed, glide, template.acceleration());
+            vehicle.side = 0.0;
+            vehicle.yaw += FAILED_SPIN_DEGREES;
+            wantedLift = input != null && input.isJump() ? -heli.safeImpact() * 0.9 : -(heli.safeImpact() + FAILED_EXTRA_SINK);
+            vehicle.lift = approach(vehicle.lift, wantedLift, template.acceleration() * 2.0);
+            vehicle.hoverY = y;
+        } else if (flying) {
+            if (input != null && fuelled) {
+                float throttle = (input.isForward() ? 1.0f : 0.0f) - (input.isBackward() ? 1.0f : 0.0f);
+                vehicle.speed = nextSpeed(template, vehicle.speed, throttle, false);
+                double strafe = (input.isRight() ? 1.0 : 0.0) - (input.isLeft() ? 1.0 : 0.0);
+                vehicle.side = approach(vehicle.side, strafe * heli.strafeSpeed(), template.acceleration());
+                vehicle.yaw += clamp(wrapDegrees(pilot.getYaw() - vehicle.yaw), -template.turnRate(), template.turnRate());
+                wantedLift = up ? heli.climbSpeed() : input.isSneak() ? -heli.descendSpeed() : 0.0;
+            } else {
+                // Nobody at the controls, or the tank ran dry: drift to a stop and sink gently.
+                vehicle.speed = approach(vehicle.speed, 0.0, template.brake());
+                vehicle.side = approach(vehicle.side, 0.0, template.brake());
+                wantedLift = -Math.min(heli.descendSpeed(), heli.safeImpact());
+            }
+            vehicle.lift = approach(vehicle.lift, wantedLift, template.acceleration() * 2.0);
+            // Hands off Space and Shift: hold the height, correcting whatever pulls the base away from it.
+            if (wantedLift != 0.0 || vehicle.lift != 0.0) vehicle.hoverY = y;
+        } else {
+            vehicle.speed = 0.0;
+            vehicle.side = 0.0;
+            vehicle.lift = 0.0;
+        }
+
+        base.setGravity(!flying);
+        // With the engine gone the pilot still picks the landing spot by looking, while the hull spins.
+        double radians = Math.toRadians(failed && pilot != null ? pilot.getYaw() : vehicle.yaw);
+        Vector velocity = base.getVelocity();
+        velocity.setX(-Math.sin(radians) * vehicle.speed - Math.cos(radians) * vehicle.side);
+        velocity.setZ(Math.cos(radians) * vehicle.speed - Math.sin(radians) * vehicle.side);
+        double vertical = vehicle.lift != 0.0 ? vehicle.lift : clamp(vehicle.hoverY - y, -0.2, 0.2);
+        if (flying) velocity.setY(vertical);
+        base.setVelocity(velocity);
+        base.setRotation((float) vehicle.yaw, 0.0f);
+
+        vehicle.sentX = velocity.getX();
+        vehicle.sentY = flying ? vehicle.lift : 0.0; // the hover correction is not a descent
+        vehicle.sentZ = velocity.getZ();
+        vehicle.lastX = x;
+        vehicle.lastZ = z;
+
+        vehicle.rotorAngle = (vehicle.rotorAngle + heli.spin() * vehicle.engine) % 360.0;
+        updateModel(vehicle);
+        if (vehicle.partsReady && vehicle.ticks % 2 == 0) refreshParts(vehicle, true);
+        if (vehicle.engine > 0.0) {
+            if (vehicle.ticks % 3 == 0) {
+                base.getWorld().playSound(base.getLocation(), Sound.ENTITY_ENDER_DRAGON_FLAP,
+                        (float) (2.0 * vehicle.engine), (float) (0.5 + 0.5 * vehicle.engine));
+            }
+            if (vehicle.ticks % 4 == 0 && !failed) rotorStrike(vehicle, base);
+        }
+
+        boolean moving = flying || vehicle.yaw != previousYaw;
+        if (moving || vehicle.wasMoving || !grounded) {
+            updateSeats(vehicle, base, x + velocity.getX(), base.getY() + vehicle.sentY, z + velocity.getZ());
+        }
+        vehicle.wasMoving = moving;
+    }
+
+    /** Hard landings and flying into walls: damage for the speed the world took away since last tick. */
+    private void impact(VehicleRuntime vehicle, boolean piloted, boolean grounded, double dx, double dz) {
+        VehicleTemplate.Helicopter heli = vehicle.template.helicopter();
+        double lost = grounded ? Math.max(0.0, -vehicle.sentY) : 0.0; // touched down at the commanded sink rate
+
+        double commanded = Math.hypot(vehicle.sentX, vehicle.sentZ);
+        // Only with a pilot: an unpiloted vehicle in a chunk that does not tick would look blocked.
+        if (piloted && commanded > 0.0) {
+            double progress = (dx * vehicle.sentX + dz * vehicle.sentZ) / commanded;
+            if (progress < commanded * BLOCKED_RATIO) {
+                lost = Math.max(lost, commanded - Math.max(progress, 0.0));
+                vehicle.speed = 0.0;
+                vehicle.side = 0.0;
+            }
+        }
+        if (lost > heli.safeImpact()) hurt(vehicle, (lost - heli.safeImpact()) * heli.crashDamage());
+    }
+
+    /** The base mob is far smaller than the model, so the rotor tips and the tail are checked against blocks. */
+    private void rotorStrike(VehicleRuntime vehicle, Entity base) {
+        VehicleTemplate.Helicopter heli = vehicle.template.helicopter();
+        double height = heli.rotor().offset().y;
+        World world = base.getWorld();
+
+        for (int i = 0; i < 12; i++) {
+            double angle = Math.PI * 2.0 * i / 12;
+            double dx = Math.cos(angle) * heli.rotorRadius();
+            double dz = Math.sin(angle) * heli.rotorRadius();
+            if (!solid(world, base.getX() + dx, base.getY() + height, base.getZ() + dz)) continue;
+
+            strike(vehicle, base, dx, dz);
+            return;
+        }
+        if (heli.tailRotor() == null) return;
+
+        double radians = Math.toRadians(vehicle.yaw);
+        double back = heli.tailRotor().offset().z;
+        double dx = -Math.sin(radians) * back;
+        double dz = Math.cos(radians) * back;
+        if (solid(world, base.getX() + dx, base.getY() + heli.tailRotor().offset().y, base.getZ() + dz)) strike(vehicle, base, dx, dz);
+    }
+
+    private static boolean solid(World world, double x, double y, double z) {
+        int blockX = Location.locToBlock(x);
+        int blockZ = Location.locToBlock(z);
+        return world.isChunkLoaded(blockX >> 4, blockZ >> 4) && world.getBlockAt(blockX, Location.locToBlock(y), blockZ).getType().isSolid();
+    }
+
+    /** Damages the helicopter and bounces it away from what it hit at (dx, dz). */
+    private void strike(VehicleRuntime vehicle, Entity base, double dx, double dz) {
+        double length = Math.max(0.1, Math.hypot(dx, dz));
+        double radians = Math.toRadians(vehicle.yaw);
+        double awayX = -dx / length * 0.2;
+        double awayZ = -dz / length * 0.2;
+        vehicle.speed = awayX * -Math.sin(radians) + awayZ * Math.cos(radians);
+        vehicle.side = awayX * -Math.cos(radians) + awayZ * -Math.sin(radians);
+
+        Location at = base.getLocation().add(dx, vehicle.template.helicopter().rotor().offset().y, dz);
+        base.getWorld().spawnParticle(Particle.CRIT, at, 20, 0.3, 0.3, 0.3, 0.3);
+        base.getWorld().playSound(at, Sound.ENTITY_IRON_GOLEM_HURT, 2.0f, 1.4f);
+        hurt(vehicle, vehicle.template.helicopter().rotorStrikeDamage());
+    }
+
+    private static double approach(double value, double target, double rate) {
+        return value < target ? Math.min(value + rate, target) : Math.max(value - rate, target);
     }
 
     /** Whoever steers: the driver, otherwise the rider of a seat marked {@code drive: true}. */
@@ -884,7 +1150,7 @@ public final class VehicleService {
         return riding != null && riding.getUniqueId().equals(vehicleEntityId) ? player : null;
     }
 
-    private void updateSeats(VehicleRuntime vehicle, Entity base, double x, double z) {
+    private void updateSeats(VehicleRuntime vehicle, Entity base, double x, double y, double z) {
         for (int index = 0; index < vehicle.seatOccupants.length; index++) {
             if (vehicle.seatOccupants[index] == null) continue;
 
@@ -895,7 +1161,7 @@ public final class VehicleService {
                 continue;
             }
 
-            Location target = seatLocation(base.getWorld(), x, base.getY(), z, vehicle.yaw, vehicle.template.seats().get(index));
+            Location target = seatLocation(base.getWorld(), x, y, z, vehicle.yaw, vehicle.template.seats().get(index));
             carrier.teleport(target, TeleportFlag.EntityState.RETAIN_PASSENGERS);
         }
     }
@@ -943,7 +1209,7 @@ public final class VehicleService {
         vehicle.partsReady = true;
         ((ItemDisplay) model).setViewRange(vehicle.template.viewRange());
 
-        for (UUID id : new UUID[]{vehicle.turretId, vehicle.gunId}) {
+        for (UUID id : new UUID[]{vehicle.turretId, vehicle.gunId, vehicle.rotorId, vehicle.tailRotorId}) {
             if (id != null && plugin.getServer().getEntity(id) instanceof ItemDisplay display) display.setViewRange(vehicle.template.viewRange());
         }
         refreshParts(vehicle, false);
@@ -1045,6 +1311,18 @@ public final class VehicleService {
             display.setTransformation(VehicleGeometry.gun(template, vehicle.yaw, vehicle.turretYaw, vehicle.gunElevation, vehicle.attachHeight));
         }
 
+        VehicleTemplate.Helicopter heli = template.helicopter();
+        if (vehicle.rotorId != null && plugin.getServer().getEntity(vehicle.rotorId) instanceof ItemDisplay display) {
+            display.setInterpolationDelay(0);
+            display.setInterpolationDuration(duration);
+            display.setTransformation(VehicleGeometry.rotor(heli.rotor(), vehicle.yaw, vehicle.rotorAngle, false, vehicle.attachHeight));
+        }
+        if (vehicle.tailRotorId != null && plugin.getServer().getEntity(vehicle.tailRotorId) instanceof ItemDisplay display) {
+            display.setInterpolationDelay(0);
+            display.setInterpolationDuration(duration);
+            display.setTransformation(VehicleGeometry.rotor(heli.tailRotor(), vehicle.yaw, vehicle.rotorAngle, true, vehicle.attachHeight));
+        }
+
         vehicle.shownTurretYaw = vehicle.turretYaw;
         vehicle.shownGunElevation = vehicle.gunElevation;
         vehicle.shownHullYaw = vehicle.yaw;
@@ -1096,7 +1374,11 @@ public final class VehicleService {
     }
 
     private void toggleSight(Player player, VehicleRuntime vehicle, long now) {
-        if (vehicle.sighted) {
+        if (vehicle.template.helicopter() != null) {
+            // Gun view: the hull would block a first person view, so it is hidden from the pilot only.
+            vehicle.sighted = !vehicle.sighted;
+            showHull(player, vehicle, !vehicle.sighted);
+        } else if (vehicle.sighted) {
             vehicle.sighted = false;
             scopeService.unzoom(player);
         } else {
@@ -1116,9 +1398,38 @@ public final class VehicleService {
         }
         if (sighting != null) {
             sighting.sighted = false;
-            scopeService.unzoom(player);
+            if (sighting.template.helicopter() != null) showHull(player, sighting, true);
+            else scopeService.unzoom(player);
         }
         hotbar.restore(player);
+    }
+
+    private void showHull(Player player, VehicleRuntime vehicle, boolean visible) {
+        for (UUID id : new UUID[]{vehicle.displayId, vehicle.rotorId, vehicle.tailRotorId}) {
+            Entity part = id == null ? null : plugin.getServer().getEntity(id);
+            if (part == null) continue;
+            if (visible) player.showEntity(plugin, part);
+            else player.hideEntity(plugin, part);
+        }
+    }
+
+    /** What is under the pilot's crosshair: a block, a creature or a vehicle; far along the view when nothing is. */
+    private Vector aimPoint(Player player, double range) {
+        Location eye = player.getEyeLocation();
+        Vector from = eye.toVector();
+        Vector direction = eye.getDirection();
+        World world = eye.getWorld();
+
+        double distance = range;
+        RayTraceResult hit = world.rayTrace(eye, direction, range, FluidCollisionMode.NEVER, true, 0.2,
+                entity -> entity instanceof org.bukkit.entity.LivingEntity && entity != player
+                        && !isVehicle(entity) && !isProtectedRider(entity));
+        if (hit != null) distance = hit.getHitPosition().distance(from);
+        VehicleTargets.Hit vehicleHit = rayTrace(world, from, direction, distance, player.getUniqueId(), null);
+        if (vehicleHit != null) distance = vehicleHit.distance();
+
+        // Something right in front of the nose would turn the rockets sideways.
+        return from.add(direction.multiply(Math.max(distance, MIN_AIM_DISTANCE)));
     }
 
     /** Swallows the arm swing that follows a dropped item. */
@@ -1134,6 +1445,11 @@ public final class VehicleService {
         if (vehicle.loaded <= 0) {
             player.playSound(player.getLocation(), Sound.BLOCK_DISPENSER_FAIL, 1.0f, 1.0f);
             showStatus(player, vehicle, now);
+            return;
+        }
+
+        if (vehicle.template.helicopter() != null) {
+            fireRocket(player, vehicle, base, now);
             return;
         }
 
@@ -1157,9 +1473,37 @@ public final class VehicleService {
         showStatus(player, vehicle, now);
     }
 
+    /** A helicopter's pods: left and right in turn, converging on where the pilot looks. */
+    private void fireRocket(Player player, VehicleRuntime vehicle, Entity base, long now) {
+        VehicleTemplate.Cannon cannon = vehicle.template.cannon();
+        double radians = Math.toRadians(vehicle.yaw);
+        Vector forward = new Vector(-Math.sin(radians), 0.0, Math.cos(radians));
+        Vector right = new Vector(-Math.cos(radians), 0.0, -Math.sin(radians));
+        double side = vehicle.loaded % 2 == 0 ? -POD_SIDE : POD_SIDE;
+        Location muzzle = base.getLocation().add(right.multiply(side))
+                .add(forward.multiply(cannon.muzzleDistance())).add(0.0, POD_HEIGHT, 0.0);
+
+        Vector direction = aimPoint(player, cannon.maxDistance()).subtract(muzzle.toVector()).normalize();
+
+        if (!rocketService.launch(player.getUniqueId(), muzzle, cannon.rocket(), cannon.maxDistance(), direction, vehicle.baseId)) return;
+
+        vehicle.loaded--;
+        saveState(vehicle, base);
+        vehicle.cooldownUntil = now + cannon.cooldownMillis();
+        muzzle.getWorld().playSound(muzzle, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 3.0f, 0.7f);
+        muzzle.getWorld().spawnParticle(Particle.LARGE_SMOKE, muzzle, 6, 0.15, 0.15, 0.15, 0.02);
+        showStatus(player, vehicle, now);
+    }
+
     private void reload(Player player, VehicleRuntime vehicle, long now) {
         VehicleTemplate.Cannon cannon = vehicle.template.cannon();
         if (vehicle.reloadUntil > 0 || vehicle.loaded >= cannon.magazineSize()) return;
+
+        Entity body = plugin.getServer().getEntity(vehicle.baseId);
+        if (vehicle.template.helicopter() != null && (body == null || !body.isOnGround())) {
+            player.sendMessage("Land to reload the rocket pods.");
+            return;
+        }
 
         if (cannon.ammoItem() != null && takeAmmo(vehicle, player, cannon.ammoItem(), 0) == 0) {
             player.sendMessage("No shells in the vehicle storage or your inventory.");
@@ -1209,7 +1553,7 @@ public final class VehicleService {
         if (cannon != null && player.getUniqueId().equals(vehicle.driverId)) {
             String ammo = vehicle.reloadUntil > 0
                     ? String.format(Locale.ROOT, "Reloading %.1fs", Math.max(0, vehicle.reloadUntil - now) / 1000.0)
-                    : "Shells " + vehicle.loaded + "/" + cannon.magazineSize();
+                    : (vehicle.template.helicopter() == null ? "Shells " : "Rockets ") + vehicle.loaded + "/" + cannon.magazineSize();
             line = line.append(Component.text("   " + ammo, NamedTextColor.GOLD));
 
             if (vehicle.sighted) {
@@ -1217,6 +1561,15 @@ public final class VehicleService {
                 NamedTextColor color = vehicle.outOfElevation ? NamedTextColor.RED : vehicle.aligned ? NamedTextColor.GREEN : NamedTextColor.YELLOW;
                 line = line.append(Component.text("   " + state, color));
             }
+        }
+        if (vehicle.template.fuel() != null) {
+            line = line.append(vehicle.hasFuel()
+                    ? Component.text("   Fuel " + fuelPercent(vehicle) + "%", NamedTextColor.AQUA)
+                    : Component.text("   OUT OF FUEL", NamedTextColor.RED));
+        }
+        if (vehicle.template.helicopter() != null && vehicle.engine < 1.0 && vehicle.hasFuel()) {
+            String engine = vehicle.started ? "Engine " + (int) (vehicle.engine * 100) + "%" : "Press Space to start";
+            line = line.append(Component.text("   " + engine, NamedTextColor.YELLOW));
         }
         player.sendActionBar(line);
     }
@@ -1227,14 +1580,14 @@ public final class VehicleService {
         Player driver = occupant(vehicle.driverId, vehicle.baseId);
 
         if (vehicle.reloadUntil > 0) {
-            if (driver == null) vehicle.reloadUntil = 0;
+            if (driver == null || vehicle.template.helicopter() != null && !base.isOnGround()) vehicle.reloadUntil = 0;
             else if (now >= vehicle.reloadUntil) finishReload(driver, vehicle);
         }
 
         vehicle.ticks++;
         if (vehicle.ticks % 20 == 0) saveState(vehicle, base);
         if (driver != null && vehicle.ticks % STATUS_PERIOD_TICKS == 0) showStatus(driver, vehicle, now);
-        if (vehicle.isSmoking() && vehicle.ticks % 4 == 0) {
+        if ((vehicle.isSmoking() || vehicle.engineFailed) && vehicle.ticks % 4 == 0) {
             base.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, base.getLocation().add(0.0, 1.5, 0.0), 2, 0.6, 0.2, 0.6, 0.01);
         }
     }
@@ -1276,6 +1629,51 @@ public final class VehicleService {
         return best;
     }
 
+    UUID findAirTarget(World world, Vector eye, Vector direction, double range, double coneDegrees, UUID viewerId) {
+        UUID best = null;
+        double bestAngle = Math.toRadians(coneDegrees);
+        for (VehicleRuntime vehicle : vehicles.values()) {
+            if (vehicle.baseId.equals(riders.get(viewerId))) continue;
+            Vector centre = airPosition(world, vehicle.baseId);
+            if (centre == null) continue;
+
+            Vector to = centre.subtract(eye);
+            double distance = to.length();
+            if (distance > range || distance < 1.0) continue;
+
+            double angle = direction.angle(to);
+            if (angle > bestAngle) continue;
+            if (world.rayTraceBlocks(eye.toLocation(world), to.normalize(), distance, FluidCollisionMode.NEVER, true) != null) continue;
+
+            best = vehicle.baseId;
+            bestAngle = angle;
+        }
+        return best;
+    }
+
+    /** Middle of a helicopter that is off the ground, or null. */
+    Vector airPosition(World world, UUID vehicleId) {
+        VehicleRuntime vehicle = vehicles.get(vehicleId);
+        if (vehicle == null || vehicle.destroyed || vehicle.template.helicopter() == null) return null;
+
+        Entity base = plugin.getServer().getEntity(vehicleId);
+        if (base == null || !base.getWorld().equals(world) || base.isOnGround()) return null;
+
+        BoundingBox body = vehicle.template.durability().hitboxes().get(0);
+        return base.getLocation().toVector().add(new Vector(0.0, body.getCenterY(), 0.0));
+    }
+
+    void warn(UUID vehicleId, float pitch) {
+        riders.forEach((playerId, baseId) -> {
+            Player player = baseId.equals(vehicleId) ? plugin.getServer().getPlayer(playerId) : null;
+            if (player == null) return;
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, pitch);
+            player.showTitle(net.kyori.adventure.title.Title.title(Component.empty(),
+                    Component.text("MISSILE LOCK", net.kyori.adventure.text.format.NamedTextColor.RED),
+                    net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofMillis(600), java.time.Duration.ZERO)));
+        });
+    }
+
     void explode(Location origin, double radius, double damage, boolean reduceWithDistance) {
         for (VehicleRuntime vehicle : new ArrayList<>(vehicles.values())) {
             Entity base = plugin.getServer().getEntity(vehicle.baseId);
@@ -1310,6 +1708,24 @@ public final class VehicleService {
         double dealt = amount * vehicle.template.durability().multipliers().get(kind);
         if (dealt <= 0.0) return;
 
+        // One heavy blast (a heat seeker) knocks a helicopter's engine out; lighter ones only cost health.
+        if (kind == DamageKind.EXPLOSION && vehicle.template.helicopter() != null
+                && dealt >= vehicle.template.durability().health() * ENGINE_FAILURE_RATIO) {
+            vehicle.engineFailed = true;
+            riders.forEach((playerId, baseId) -> {
+                Player player = baseId.equals(vehicleId) ? plugin.getServer().getPlayer(playerId) : null;
+                if (player != null) player.sendMessage(Component.text(
+                        "ENGINE HIT! Hold Space to soften the landing.", net.kyori.adventure.text.format.NamedTextColor.RED));
+            });
+            ensureTimer();
+        }
+        hurt(vehicle, dealt);
+    }
+
+    private void hurt(VehicleRuntime vehicle, double dealt) {
+        if (vehicle.destroyed || dealt <= 0.0) return;
+
+        UUID vehicleId = vehicle.baseId;
         vehicle.health -= dealt;
         saveState(vehicle);
         if (vehicle.health <= 0.0) {

@@ -1,5 +1,5 @@
 # Assembling vehicles in the world: a vehicle repair kit in one hand, a part in the other, right click.
-# Order: hull (look at the ground), turret, gun (look at the frame). Each installation uses the part
+# Order: hull (look at the ground), turret, gun (look at the frame). A helicopter: body, rotor, tail_rotor. Each installation uses the part
 # and one use of the kit. `seconds` is the installation time. Sneak + right click with an empty hand
 # takes a frame apart (anyone can).
 # An unfinished frame can be destroyed, with the same armor as the finished vehicle (vehicle.yml).
@@ -37,3 +37,25 @@ vehicles:
     gun:
       item: arsenal:tank_gun
       seconds: 20
+  helicopter:
+    body:
+      item: arsenal:heli_body
+      seconds: 30
+    rotor:
+      item: arsenal:heli_rotor
+      seconds: 20
+    tail_rotor:
+      item: arsenal:heli_tail_rotor
+      seconds: 10
+
+  attack_helicopter:
+    body:
+      item: arsenal:attack_heli_body
+      seconds: 30
+    rotor:
+      item: arsenal:attack_heli_rotor
+      seconds: 20
+    tail_rotor:
+      item: arsenal:attack_heli_tail_rotor
+      seconds: 10
+

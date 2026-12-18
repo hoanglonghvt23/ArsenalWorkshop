@@ -189,11 +189,21 @@ public final class WeaponTemplateFactory extends AbstractTemplateFactory<WeaponT
                     section.getInt("max_lifetime_ticks", 100),
                     section.getDouble("gravity", 0.0),
                     section.contains("trail_particle") ? parseParticle(section.getString("trail_particle")) : null,
-                    section.getInt("trail_count", 2)
+                    section.getInt("trail_count", 2),
+                    parseHoming(section.getConfigurationSection("homing"))
             );
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException("Invalid rocket settings for weapon '" + weaponId + "': " + exception.getMessage(), exception);
         }
+    }
+
+    private RocketTemplate.Homing parseHoming(ConfigurationSection section) {
+        if (section == null) return null;
+        return new RocketTemplate.Homing(
+                section.getDouble("lock_seconds", 3.0),
+                section.getDouble("lock_range", 120.0),
+                section.getDouble("cone_degrees", 8.0),
+                section.getDouble("turn_degrees", 6.0));
     }
 
     private FlamethrowerTemplate parseFlamethrower(String weaponId, ConfigurationSection section) {

@@ -1,6 +1,11 @@
 package me.model.arsenalWorkshop.drone;
 
 import me.model.arsenalWorkshop.ArsenalWorkshop;
+import me.model.arsenalWorkshop.airsupport.AirSupportRequestResult;
+import me.model.arsenalWorkshop.airsupport.AirSupportService;
+import me.model.arsenalWorkshop.airsupport.listener.AirSupportListener;
+import me.model.arsenalWorkshop.medical.MedicalService;
+import me.model.arsenalWorkshop.vehicle.VehicleService;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveTemplate;
 import me.model.arsenalWorkshop.explosive.processor.ExplosiveDetonationProcessor;
@@ -13,7 +18,11 @@ import me.model.arsenalWorkshop.weapon.service.WeaponScopeService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
+import org.bukkit.GameMode;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -67,7 +76,7 @@ import java.util.UUID;
  * pilot's data, so a crash cannot leave them up in the air.
  */
 public final class DroneService {
-    public enum End { RECALL, BATTERY, SIGNAL, HURT, DESTROYED, DETONATED, SILENT }
+    public enum End { RECALL, BATTERY, SIGNAL, HURT, DESTROYED, DETONATED, PLANTED, SILENT }
 
     private static final double PILOT_SCALE = 0.25;
     private static final double ACCELERATION = 0.35;
@@ -101,6 +110,9 @@ public final class DroneService {
         private Location last;
         private double commanded;
         private Location blast;
+        /** Uses (or repair health) left of the ability. */
+        private double charges;
+        private boolean used;
     }
 
     private final ArsenalWorkshop plugin;
@@ -114,6 +126,10 @@ public final class DroneService {
     private final ExplosiveRegistry explosives;
     private final ExplosiveDetonationProcessor detonationProcessor;
     private final VehicleTargets vehicles;
+    private final VehicleService vehicleService;
+    private final MedicalService medicalService;
+    private final AirSupportService airSupport;
+    private final DroneOrdnance ordnance;
     private final NamespacedKey itemKey;
     private final NamespacedKey returnKey;
     private final NamespacedKey scaleKey;
@@ -127,7 +143,8 @@ public final class DroneService {
 
     public DroneService(ArsenalWorkshop plugin, SchedulerManager schedulerManager, ItemResolver itemResolver, VehicleHotbar hotbar,
                         WeaponScopeService scopeService, GunHitTracker gunHitTracker, Map<String, DroneSettings> drones,
-                        ExplosiveRegistry explosives, ExplosiveDetonationProcessor detonationProcessor, VehicleTargets vehicles) {
+                        ExplosiveRegistry explosives, ExplosiveDetonationProcessor detonationProcessor, VehicleTargets vehicles,
+                        VehicleService vehicleService, MedicalService medicalService, AirSupportService airSupport) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.schedulerManager = Objects.requireNonNull(schedulerManager, "schedulerManager");
         this.itemResolver = Objects.requireNonNull(itemResolver, "itemResolver");
@@ -138,6 +155,10 @@ public final class DroneService {
         this.explosives = Objects.requireNonNull(explosives, "explosives");
         this.detonationProcessor = Objects.requireNonNull(detonationProcessor, "detonationProcessor");
         this.vehicles = Objects.requireNonNull(vehicles, "vehicles");
+        this.vehicleService = Objects.requireNonNull(vehicleService, "vehicleService");
+        this.medicalService = Objects.requireNonNull(medicalService, "medicalService");
+        this.airSupport = Objects.requireNonNull(airSupport, "airSupport");
+        this.ordnance = new DroneOrdnance(schedulerManager, detonationProcessor);
         this.itemKey = new NamespacedKey(plugin, "drone_id");
         this.returnKey = new NamespacedKey(plugin, "drone_return");
         this.scaleKey = new NamespacedKey(plugin, "drone_pilot_scale");
@@ -146,6 +167,20 @@ public final class DroneService {
 
     public List<String> ids() {
         return List.copyOf(drones.keySet());
+    }
+
+    /** The launchable item of a drone; the id is kept in the item itself. */
+    public ItemStack createItem(String id) {
+        DroneSettings drone = drones.get(id);
+        if (drone == null) throw new IllegalArgumentException("Unknown drone: " + id);
+
+        ItemStack item = itemResolver.create(drone.model(), 1);
+        item.editMeta(meta -> {
+            meta.displayName(Component.text(drone.displayName(), NamedTextColor.AQUA).decoration(TextDecoration.ITALIC, false));
+            meta.lore(List.of(Component.text("Right click to launch", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)));
+            meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, drone.id());
+        });
+        return item;
     }
 
     /** Gives a drone item; a null id means the first drone of the file. */
@@ -157,12 +192,7 @@ public final class DroneService {
             return;
         }
 
-        ItemStack item = itemResolver.create(drone.model(), 1);
-        item.editMeta(meta -> {
-            meta.displayName(Component.text(drone.displayName(), NamedTextColor.AQUA).decoration(TextDecoration.ITALIC, false));
-            meta.lore(List.of(Component.text("Right click to launch", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)));
-            meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, drone.id());
-        });
+        ItemStack item = createItem(drone.id());
         player.getInventory().addItem(item).values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
     }
 
@@ -209,7 +239,8 @@ public final class DroneService {
 
     public void launch(Player player) {
         if (isFlying(player) || hotbar.isActive(player)) return;
-        if (player.isInsideVehicle() || player.isGliding() || player.getPose() == Pose.SWIMMING || !player.isOnGround()) {
+        if (player.isInsideVehicle() || player.isGliding() || player.getPose() == Pose.SWIMMING || !player.isOnGround()
+                || player.isUnderWater()) {
             player.sendActionBar(Component.text("Stand on the ground to launch the drone.", NamedTextColor.RED));
             return;
         }
@@ -228,7 +259,14 @@ public final class DroneService {
         Location home = player.getLocation();
         World world = home.getWorld();
         Location droneAt = home.clone().add(0.0, 1.5, 0.0);
-        if (!droneAt.getBlock().isPassable()) droneAt = home.clone().add(0.0, 0.2, 0.0);
+        if (!droneAt.getBlock().isPassable() || settings.mode() == DroneSettings.Mode.GROUND) droneAt = home.clone().add(0.0, 0.2, 0.0);
+        if (settings.mode() == DroneSettings.Mode.WATER) {
+            droneAt = waterNear(player);
+            if (droneAt == null) {
+                player.sendActionBar(Component.text("Look at water nearby to launch this drone.", NamedTextColor.RED));
+                return;
+            }
+        }
         Location spawnAt = droneAt;
 
         Flight flight = new Flight();
@@ -236,11 +274,14 @@ public final class DroneService {
         flight.home = home;
         flight.itemSlot = player.getInventory().getHeldItemSlot();
         flight.health = settings.health();
+        flight.charges = settings.ability() == null ? 0 : settings.ability().charges();
 
         Entity drone = world.spawnEntity(spawnAt, EntityType.SILVERFISH, CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
             LivingEntity living = (LivingEntity) entity;
             configureDummy(living);
-            living.setGravity(false);
+            living.setGravity(settings.mode() == DroneSettings.Mode.GROUND);
+            AttributeInstance step = living.getAttribute(Attribute.STEP_HEIGHT);
+            if (step != null && settings.mode() == DroneSettings.Mode.GROUND) step.setBaseValue(1.0);
             AttributeInstance scale = living.getAttribute(Attribute.SCALE);
             if (scale != null) scale.setBaseValue(BASE_SCALE);
         });
@@ -252,7 +293,10 @@ public final class DroneService {
             husk.setAdult();
             husk.getEquipment().clear();
         });
-        ItemDisplay display = world.spawn(new Location(world, spawnAt.getX(), spawnAt.getY(), spawnAt.getZ()), ItemDisplay.class, entity -> configureDisplay(entity, settings, 0.0f));
+        ItemDisplay display = world.spawn(new Location(world, spawnAt.getX(), spawnAt.getY(), spawnAt.getZ()), ItemDisplay.class, entity -> {
+            configureDisplay(entity, settings, 0.0f);
+            if (settings.stealth()) entity.setVisibleByDefault(false); // nobody sees a stealth drone, only its particles
+        });
         ItemDisplay view = world.spawn(display.getLocation(), ItemDisplay.class, entity -> {
             configureDisplay(entity, settings, settings.pilotViewBehind());
             entity.setVisibleByDefault(false);
@@ -275,7 +319,7 @@ public final class DroneService {
         player.getPersistentDataContainer().set(returnKey, PersistentDataType.STRING, String.format(Locale.ROOT, "%s;%f;%f;%f;%f;%f",
                 world.getUID(), home.getX(), home.getY(), home.getZ(), home.getYaw(), home.getPitch()));
         world.addPluginChunkTicket(home.getBlockX() >> 4, home.getBlockZ() >> 4, plugin);
-        hotbar.takeDrone(player, settings.warhead() != null);
+        hotbar.takeDrone(player, settings.warhead() != null, settings.marker() != null, buttonOf(settings));
         takeGear(player);
         flight.wasInvisible = player.isInvisible();
         player.setInvisible(true);
@@ -430,10 +474,19 @@ public final class DroneService {
         if (wanted.lengthSquared() > 0.0) wanted.normalize();
         wanted.setY(wanted.getY() + (input.isJump() ? 1 : 0) - (input.isSneak() ? 1 : 0));
         wanted.multiply(settings.speed());
+        if (settings.mode() == DroneSettings.Mode.GROUND) {
+            // Drives where the pilot looks, whatever the pitch; gravity owns the vertical speed.
+            wanted = new Vector(-Math.sin(radians) * forward - Math.cos(radians) * right, 0.0,
+                    Math.cos(radians) * forward - Math.sin(radians) * right);
+            if (wanted.lengthSquared() > 0.0) wanted.normalize().multiply(settings.speed());
+        }
         if (at.getY() - flight.home.getY() >= settings.maxHeight() && wanted.getY() > 0.0) wanted.setY(0.0);
 
         Vector velocity = drone.getVelocity();
+        double fall = velocity.getY();
         velocity.add(wanted.subtract(velocity).multiply(ACCELERATION));
+        if (settings.mode() == DroneSettings.Mode.GROUND) velocity.setY(input.isJump() && drone.isOnGround() ? 0.42 : fall);
+        else if (settings.mode() == DroneSettings.Mode.WATER) stayInWater(at, velocity);
         if (isArmed(flight)) {
             Location impact = impact(player, drone, flight, velocity);
             if (impact != null) {
@@ -441,6 +494,7 @@ public final class DroneService {
                 return;
             }
         }
+        if (settings.ability() != null && useAura(player, drone, flight)) return;
         flight.last = at;
         flight.commanded = velocity.length();
         drone.setVelocity(velocity);
@@ -450,8 +504,65 @@ public final class DroneService {
             if (display != null) display.setRotation(player.getYaw() + settings.yawOffset(), 0.0f);
         }
 
-        if (flight.ticks % 8 == 0) at.getWorld().playSound(at, Sound.ENTITY_BEE_LOOP, 0.7f, 1.7f);
+        if (flight.ticks % 8 == 0) {
+            Sound sound = settings.mode() == DroneSettings.Mode.AIR ? Sound.ENTITY_BEE_LOOP
+                    : settings.mode() == DroneSettings.Mode.GROUND ? Sound.ENTITY_MINECART_RIDING : Sound.ENTITY_BOAT_PADDLE_WATER;
+            at.getWorld().playSound(at, sound, settings.stealth() ? 0.15f : 0.7f, 1.7f);
+        }
+        if (settings.stealth() && flight.ticks % 4 == 0) shimmer(player, at);
         if (flight.ticks % 5 == 0) showStatus(player, flight, drone, distance, batteryTicks);
+    }
+
+    /** The swirls of an invisibility potion: the only trace of a stealth drone. Not sent to its own pilot. */
+    private void shimmer(Player pilot, Location at) {
+        Location centre = at.clone().add(0.0, 0.4, 0.0);
+        for (Player viewer : centre.getWorld().getPlayers()) {
+            if (viewer.equals(pilot) || viewer.getLocation().distanceSquared(centre) > 48 * 48) continue;
+            viewer.spawnParticle(Particle.ENTITY_EFFECT, centre, 3, 0.25, 0.2, 0.25, 1.0, Color.fromRGB(0x7F8392));
+        }
+    }
+
+    /** Water the pilot looks at (or stands in) where a water drone can be put, or null. */
+    private Location waterNear(Player player) {
+        if (isWater(player.getLocation().getBlock())) return player.getLocation();
+        RayTraceResult hit = player.rayTraceBlocks(6.0, FluidCollisionMode.SOURCE_ONLY);
+        if (hit == null || hit.getHitBlock() == null || !isWater(hit.getHitBlock())) return null;
+        return hit.getHitBlock().getLocation().add(0.5, 0.2, 0.5);
+    }
+
+    private static boolean isWater(Block block) {
+        return switch (block.getType()) {
+            case WATER, BUBBLE_COLUMN, KELP, KELP_PLANT, SEAGRASS, TALL_SEAGRASS -> true;
+            default -> block.getBlockData() instanceof Waterlogged logged && logged.isWaterlogged();
+        };
+    }
+
+    /** A water drone cannot leave the water; one that finds itself outside sinks back. */
+    private void stayInWater(Location at, Vector velocity) {
+        if (!isWater(at.getBlock())) {
+            velocity.setX(0.0).setY(-0.25).setZ(0.0);
+            return;
+        }
+        if (!isWater(at.clone().add(0.0, velocity.getY(), 0.0).getBlock())) velocity.setY(0.0);
+        if (!isWater(at.clone().add(velocity.getX(), 0.0, velocity.getZ()).getBlock())) velocity.setX(0.0).setZ(0.0);
+    }
+
+    /** Lights up the creature under the pilot's crosshair, if nothing solid is in the way. */
+    private void mark(Player player, Flight flight) {
+        DroneSettings.Marker marker = flight.drone.marker();
+        if (marker == null) return;
+
+        Location eye = player.getEyeLocation();
+        RayTraceResult hit = eye.getWorld().rayTrace(eye, eye.getDirection(), marker.range(), FluidCollisionMode.NEVER, true, 0.4,
+                entity -> entity instanceof LivingEntity && entity != player && !entity.getUniqueId().equals(flight.droneId)
+                        && !entity.getUniqueId().equals(flight.standId) && !entity.getUniqueId().equals(flight.bodyId)
+                        && !vehicles.isShielded(entity) && !(entity instanceof Player other && !player.canSee(other)));
+        if (hit == null || !(hit.getHitEntity() instanceof LivingEntity target)) {
+            player.playSound(player.getLocation(), Sound.BLOCK_DISPENSER_FAIL, 0.7f, 1.2f);
+            return;
+        }
+        target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, marker.ticks(), 0, false, false, true));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.8f);
     }
 
     private boolean isArmed(Flight flight) {
@@ -543,9 +654,184 @@ public final class DroneService {
                     endNightVision(player, flight);
                 }
             }
+            case MARK -> mark(player, flight);
+            case ABILITY -> useAbility(player, flight);
             case RETURN -> end(player, End.RECALL);
             default -> { }
         }
+    }
+
+    // ---------------------------------------------------------------- abilities
+
+    private static String buttonOf(DroneSettings settings) {
+        if (settings.ability() == null) return null;
+        return switch (settings.ability().type()) {
+            case DROP -> "Drop";
+            case MINE -> "Plant mine";
+            case MEDIC -> "Treat";
+            case STRIKE -> "Call strike";
+            case CARGO -> "Drop cargo";
+            case REPAIR, JAMMER, INTERCEPT -> null;
+        };
+    }
+
+    private void useAbility(Player player, Flight flight) {
+        DroneSettings.Ability ability = flight.drone.ability();
+        Entity drone = plugin.getServer().getEntity(flight.droneId);
+        if (ability == null || drone == null) return;
+        if (flight.charges <= 0) {
+            notice(player, "Nothing left. Return to reload.");
+            return;
+        }
+
+        switch (ability.type()) {
+            case DROP -> {
+                ExplosiveTemplate bomb = explosives.get(ability.explosive());
+                if (bomb == null || !bomb.isEnabled()) return;
+                ordnance.drop(drone.getLocation(), itemResolver.create(flight.drone.model(), 1), bomb, player.getUniqueId());
+                spend(player, flight);
+            }
+            case MINE -> {
+                ExplosiveTemplate mine = explosives.get(ability.explosive());
+                if (mine == null || !mine.isEnabled()) return;
+                if (!drone.isOnGround()) {
+                    notice(player, "Stop on the ground to plant.");
+                } else if (!ordnance.canPlant(player.getUniqueId())) {
+                    notice(player, "Too many mines planted.");
+                } else {
+                    Location at = drone.getLocation();
+                    end(player, End.PLANTED);
+                    ordnance.plant(at, mine, player.getUniqueId(), ability.radius(), ability.lifetimeTicks());
+                }
+            }
+            case MEDIC -> {
+                if (treat(drone.getLocation(), ability)) spend(player, flight);
+                else notice(player, "Nobody to treat nearby.");
+            }
+            case STRIKE -> callStrike(player, drone, flight, ability);
+            case CARGO -> {
+                if (dropCargo(player, drone)) spend(player, flight);
+                else notice(player, "No cargo: hold it in your off hand when launching.");
+            }
+            case REPAIR, JAMMER, INTERCEPT -> { }
+        }
+    }
+
+    private void spend(Player player, Flight flight) {
+        flight.used = true;
+        flight.charges--;
+        notice(player, (int) flight.charges + " left");
+    }
+
+    private static void notice(Player player, String text) {
+        player.sendActionBar(Component.text(text, NamedTextColor.YELLOW));
+    }
+
+    /** Stops bleeding, sets legs and heals every player in reach, whoever they are. */
+    private boolean treat(Location at, DroneSettings.Ability ability) {
+        boolean any = false;
+        for (Player patient : at.getWorld().getPlayers()) {
+            if (isFlying(patient) || patient.isDead() || patient.getGameMode() == GameMode.SPECTATOR
+                    || patient.getLocation().distanceSquared(at) > ability.radius() * ability.radius()) continue;
+            AttributeInstance max = patient.getAttribute(Attribute.MAX_HEALTH);
+            double limit = max == null ? 20.0 : max.getValue();
+            if (!medicalService.isBleeding(patient) && !medicalService.hasFracture(patient) && patient.getHealth() >= limit) continue;
+
+            medicalService.setBleeding(patient, false);
+            medicalService.setFracture(patient, false);
+            patient.setHealth(Math.min(limit, patient.getHealth() + ability.amount()));
+            at.getWorld().spawnParticle(Particle.HEART, patient.getLocation().add(0.0, 2.0, 0.0), 4, 0.3, 0.2, 0.3);
+            patient.sendActionBar(Component.text("Treated by a medic drone", NamedTextColor.GREEN));
+            any = true;
+        }
+        return any;
+    }
+
+    private void callStrike(Player player, Entity drone, Flight flight, DroneSettings.Ability ability) {
+        Location eye = player.getEyeLocation();
+        RayTraceResult hit = drone.getWorld().rayTraceBlocks(eye, eye.getDirection(), RANGE_FINDER, FluidCollisionMode.NEVER, true);
+        if (hit == null || hit.getHitBlock() == null) {
+            notice(player, "No target in range.");
+            return;
+        }
+        // The same permission as using the radio itself.
+        if (!player.hasPermission(AirSupportListener.PERMISSION_STRIKE)) {
+            notice(player, "You are not allowed to call air strikes.");
+            return;
+        }
+        Block target = hit.getHitBlock();
+        AirSupportRequestResult result = airSupport.requestManual(player.getUniqueId(), ability.radio(), drone.getWorld().getUID(),
+                target.getX(), target.getY(), target.getZ());
+        player.sendMessage(Component.text(result.message(), result.accepted() ? NamedTextColor.GREEN : NamedTextColor.RED));
+        if (result.accepted()) {
+            flight.used = true;
+            flight.charges--;
+        }
+    }
+
+    /** The cargo is the off-hand stack put aside with the armor at launch, so it can never exist twice. */
+    private boolean dropCargo(Player player, Entity drone) {
+        byte[] bytes = player.getPersistentDataContainer().get(gearKey, PersistentDataType.BYTE_ARRAY);
+        if (bytes == null) return false;
+        ItemStack[] gear = ItemStack.deserializeItemsFromBytes(bytes);
+        int offHand = GEAR_SLOTS.length - 1;
+        if (gear[offHand] == null || gear[offHand].isEmpty()) return false;
+
+        ItemStack cargo = gear[offHand];
+        gear[offHand] = ItemStack.empty();
+        player.getPersistentDataContainer().set(gearKey, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(gear));
+        drone.getWorld().dropItem(drone.getLocation(), cargo);
+        return true;
+    }
+
+    /** Abilities that work by themselves. True when the flight ended. */
+    private boolean useAura(Player player, Entity drone, Flight flight) {
+        DroneSettings.Ability ability = flight.drone.ability();
+        double radius = ability.radius();
+        switch (ability.type()) {
+            case REPAIR -> {
+                if (flight.ticks % 20 != 0 || flight.charges <= 0) return false;
+                double healed = vehicleService.healNear(drone.getLocation(), radius, Math.min(ability.amount(), flight.charges));
+                if (healed > 0.0) {
+                    flight.used = true;
+                    flight.charges -= healed;
+                    drone.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, drone.getLocation(), 8, 0.8, 0.5, 0.8);
+                    drone.getWorld().playSound(drone.getLocation(), Sound.BLOCK_ANVIL_USE, 0.4f, 1.8f);
+                }
+            }
+            case JAMMER -> {
+                if (flight.ticks % 10 != 0) return false;
+                for (UUID other : dronesNear(player, drone, radius)) {
+                    Player pilot = plugin.getServer().getPlayer(other);
+                    if (pilot != null) end(pilot, End.SIGNAL);
+                }
+                drone.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, drone.getLocation(), 10, 0.5, 0.5, 0.5);
+            }
+            case INTERCEPT -> {
+                if (!isArmed(flight)) return false;
+                List<UUID> targets = dronesNear(player, drone, radius);
+                if (targets.isEmpty()) return false;
+                targets.forEach(target -> damageDrone(target, ability.amount()));
+                detonate(player, flight, drone.getLocation());
+                return true;
+            }
+            default -> { }
+        }
+        return false;
+    }
+
+    /** Pilots of the other drones within {@code radius}. */
+    private List<UUID> dronesNear(Player self, Entity drone, double radius) {
+        List<UUID> found = new ArrayList<>();
+        for (Map.Entry<UUID, Flight> entry : flights.entrySet()) {
+            if (entry.getKey().equals(self.getUniqueId())) continue;
+            Entity other = plugin.getServer().getEntity(entry.getValue().droneId);
+            if (other != null && other.getWorld().equals(drone.getWorld())
+                    && other.getLocation().distanceSquared(drone.getLocation()) <= radius * radius) {
+                found.add(entry.getKey());
+            }
+        }
+        return found;
     }
 
     private void endNightVision(Player player, Flight flight) {
@@ -616,7 +902,7 @@ public final class DroneService {
         giveGear(player);
         hotbar.restore(player);
 
-        if (reason == End.DESTROYED || reason == End.DETONATED) {
+        if (reason == End.DESTROYED || reason == End.DETONATED || reason == End.PLANTED) {
             ItemStack item = player.getInventory().getItem(flight.itemSlot);
             if (isDroneItem(item)) item.setAmount(item.getAmount() - 1);
             if (reason == End.DESTROYED && droneAt != null) {
@@ -632,7 +918,7 @@ public final class DroneService {
         }
 
         long batteryTicks = flight.drone.batterySeconds() * 20L;
-        long recharge = flight.drone.rechargeSeconds() * 1000L * Math.min(flight.ticks, batteryTicks) / batteryTicks;
+        long recharge = flight.drone.rechargeSeconds() * 1000L * (flight.used ? batteryTicks : Math.min(flight.ticks, batteryTicks)) / batteryTicks;
         cooldowns.put(player.getUniqueId(), System.currentTimeMillis() + recharge);
 
         String message = switch (reason) {
@@ -641,6 +927,7 @@ public final class DroneService {
             case HURT -> "You were hit: drone link cut.";
             case DESTROYED -> "Your drone was destroyed.";
             case DETONATED -> "Drone detonated.";
+            case PLANTED -> "Mine planted.";
             case RECALL -> "Drone returned.";
             case SILENT -> null;
         };
@@ -697,6 +984,7 @@ public final class DroneService {
         }
         flights.values().forEach(this::removeEntities);
         flights.clear();
+        ordnance.clear();
         if (task != null) {
             task.cancel();
             task = null;

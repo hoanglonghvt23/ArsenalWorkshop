@@ -20,8 +20,13 @@ public record RocketTemplate(
         int maxLifetimeTicks,
         double gravity,
         Particle trailParticle,
-        int trailCount
+        int trailCount,
+        Homing homing
 ) {
+    /** A heat seeker: it needs a lock on a flying helicopter before it fires, then turns after it. */
+    public record Homing(double lockSeconds, double lockRange, double coneDegrees, double turnDegrees) {
+    }
+
     public RocketTemplate {
         Objects.requireNonNull(explosiveId, "explosiveId");
         if (explosiveId.isBlank()) throw new IllegalArgumentException("rocket.explosive must not be blank");

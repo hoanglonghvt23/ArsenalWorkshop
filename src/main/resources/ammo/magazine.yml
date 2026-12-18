@@ -57,6 +57,18 @@ grenade_40x46mm:
   ammo: 40x46mm
   capacity: 1
 
+aa_missile:
+  enabled: true
+  display_name: "AA Missile"
+  ammo: aa
+  capacity: 1
+
+rocket_pg7:
+  enabled: true
+  display_name: "PG-7 Rocket"
+  ammo: pg7
+  capacity: 1
+
 mag10_338lapua:
   enabled: true
   display_name: "Mag10 .338 Lapua"

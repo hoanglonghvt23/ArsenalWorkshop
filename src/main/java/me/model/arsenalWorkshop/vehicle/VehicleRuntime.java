@@ -11,6 +11,25 @@ final class VehicleRuntime {
     final UUID turretId;
     final UUID gunId;
 
+    /** Helicopter rotor displays (null otherwise). */
+    UUID rotorId;
+    UUID tailRotorId;
+    /** Helicopter flight: engine power 0..1, side and vertical speed, rotor angle. */
+    double engine;
+    boolean started;
+    boolean airborne;
+    /** A heat seeker knocked the engine out; cleared by a full repair. */
+    boolean engineFailed;
+    boolean exitKeyHeld;
+    double hoverY;
+    double side;
+    double lift;
+    double rotorAngle;
+    /** The velocity commanded last tick, to measure impacts. */
+    double sentX;
+    double sentY;
+    double sentZ;
+
     /** Rider of the driver's seat (the base entity itself). */
     UUID driverId;
     /** Per extra seat: the invisible carrier entity (exists only while the seat is taken) and the player in it. */
@@ -48,6 +67,8 @@ final class VehicleRuntime {
     int loaded;
     long reloadUntil;
     double health;
+    /** Ticks of running left in the tank (unused when the template needs no fuel). */
+    int fuel;
     boolean destroyed;
     int ticks;
     /** The vehicle's chest, or null when the template has none. */
@@ -88,7 +109,15 @@ final class VehicleRuntime {
 
     /** True while the vehicle needs ticking: somebody steers it or it is still rolling. */
     boolean isActive() {
-        return speed != 0.0 || hasController() || isSmoking();
+        return speed != 0.0 || engine > 0.0 || hasController() || isSmoking();
+    }
+
+    boolean hasFuel() {
+        return template.fuel() == null || fuel > 0;
+    }
+
+    void burnFuel() {
+        if (template.fuel() != null && fuel > 0) fuel--;
     }
 
     boolean isSmoking() {

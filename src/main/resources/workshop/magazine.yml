@@ -146,6 +146,32 @@ recipes:
       - item: minecraft:gunpowder
         amount: 4
 
+  aa_missile:
+    enabled: true
+
+    output:
+      magazine: aa_missile
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 16
+      - item: minecraft:gunpowder
+        amount: 16
+
+  rocket_pg7:
+    enabled: true
+
+    output:
+      magazine: rocket_pg7
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 8
+      - item: minecraft:gunpowder
+        amount: 12
+
   mag10_338lapua:
     enabled: true
 
@@ -735,3 +761,19 @@ recipes:
         amount: 4
       - item: minecraft:copper_ingot
         amount: 2
+
+  heli_rocket:
+    enabled: true
+
+    output:
+      item: arsenal:heli_rocket
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 4
+      - item: minecraft:gunpowder
+        amount: 4
+      - item: minecraft:copper_ingot
+        amount: 2
+

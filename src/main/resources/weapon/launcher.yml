@@ -94,3 +94,59 @@ rpg7:
     gravity: 0.0               # blocks per tick squared
     trail_particle: SMOKE
     trail_count: 2
+
+igla:
+  enabled: true
+  display_name: "Igla AA Missile"
+  gun_type: LAUNCHER
+  fire_mode: SEMI_AUTO
+  fire_rate_rpm: 15
+  projectiles: 1
+  spread: 0.8
+  range: 220.0
+  damage:
+    head: 4.0
+    body: 2.5
+    feet: 1.0
+  magazine:
+    - aa_missile
+  reload:
+    type: INDIVIDUAL
+    duration: 5.0
+    internal_capacity: 1
+  recoil:
+    horizontal: 0.45
+    vertical: 1.45
+  penetration:
+    wall_blocks: 0
+    armor: 0.0
+    blocks: []
+  jam:
+    chance: 0.0
+  audio:
+    fire: "minecraft:entity.firework_rocket.launch"
+    reload: "minecraft:block.iron_door.close"
+    dry_fire: "minecraft:block.lever.click"
+    jam: "minecraft:block.anvil.land"
+    unjam: "minecraft:block.iron_door.open"
+    volume: 1.1
+    pitch: 0.8
+  scope:
+    enabled: true
+    zoom_level: 4
+    recoil_multiplier: 0.75
+  # Fires a flying rocket instead of a hitscan shot; range above is the maximum flight distance.
+  rocket:
+    explosive: aa_missile
+    speed: 2.2                 # blocks per tick
+    max_lifetime_ticks: 120
+    gravity: 0.0               # blocks per tick squared
+    trail_particle: SMOKE
+    trail_count: 2
+    # Heat seeker: fires only with a lock on a flying helicopter (scope on it).
+    homing:
+      lock_seconds: 3.0
+      lock_range: 150.0
+      cone_degrees: 8.0
+      turn_degrees: 8.0
+

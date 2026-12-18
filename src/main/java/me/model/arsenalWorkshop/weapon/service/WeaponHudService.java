@@ -89,7 +89,7 @@ public final class WeaponHudService {
         Long until = fireModeUntil.get(player.getUniqueId());
         if (until != null) {
             if (System.currentTimeMillis() < until) {
-                player.sendActionBar(textLine("MODE: " + fireModeName(runtime), NamedTextColor.GREEN));
+                player.sendActionBar(AmmoHud.textLine("MODE: " + fireModeName(runtime), NamedTextColor.GREEN));
                 return;
             }
             fireModeUntil.remove(player.getUniqueId());
@@ -101,7 +101,7 @@ public final class WeaponHudService {
         }
 
         if (runtime.isJammed()) {
-            showJammed(player, runtime);
+            showJammed(player);
             return;
         }
 
@@ -117,7 +117,7 @@ public final class WeaponHudService {
         ReloadTemplate reload = runtime.getTemplate().getReload();
 
         if (reload == null) {
-            player.sendActionBar(ammoLine("--", NamedTextColor.GRAY));
+            player.sendActionBar(AmmoHud.ammoLine("--", NamedTextColor.GRAY));
             return;
         }
 
@@ -126,24 +126,24 @@ public final class WeaponHudService {
                 MagazineRuntime magazine = runtime.getMagazine();
 
                 if (magazine == null) {
-                    player.sendActionBar(ammoLine("--", NamedTextColor.GRAY));
+                    player.sendActionBar(AmmoHud.ammoLine("--", NamedTextColor.GRAY));
                     return;
                 }
 
-                player.sendActionBar(ammoLine(String.valueOf(magazine.getCurrentAmmo()), ammoColor(magazine.getCurrentAmmo())));
+                player.sendActionBar(AmmoHud.ammoLine(String.valueOf(magazine.getCurrentAmmo()), ammoColor(magazine.getCurrentAmmo())));
             }
 
-            case INDIVIDUAL -> player.sendActionBar(ammoLine(String.valueOf(runtime.getInternalAmmo()), ammoColor(runtime.getInternalAmmo())));
+            case INDIVIDUAL -> player.sendActionBar(AmmoHud.ammoLine(String.valueOf(runtime.getInternalAmmo()), ammoColor(runtime.getInternalAmmo())));
         }
     }
 
-    private void showJammed(Player player, WeaponRuntime runtime) {
-        player.sendActionBar(textLine("JAMMED - Press F", NamedTextColor.RED));
+    private void showJammed(Player player) {
+        player.sendActionBar(AmmoHud.textLine("JAMMED - Press F", NamedTextColor.RED));
     }
 
     private void showUnjamming(Player player, WeaponRuntime runtime) {
         double remainingSeconds = getRemainingUnjamMillis(runtime) / 1000.0;
-        player.sendActionBar(textLine("Fixing jam... " + String.format("%.1fs", remainingSeconds), NamedTextColor.GOLD));
+        player.sendActionBar(AmmoHud.textLine("Fixing jam... " + String.format("%.1fs", remainingSeconds), NamedTextColor.GOLD));
     }
 
     private void showReload(Player player, WeaponRuntime runtime) {
@@ -152,15 +152,7 @@ public final class WeaponHudService {
         ReloadTemplate reload = runtime.getTemplate().getReload();
         String ammo = reload != null && reload.getType() == ReloadType.INDIVIDUAL ? runtime.getInternalAmmo() + " | " : "";
 
-        player.sendActionBar(textLine(ammo + "Reloading... " + String.format("%.1fs", remainingSeconds), NamedTextColor.GOLD));
-    }
-
-    private Component ammoLine(String value, TextColor color) {
-        return AmmoHud.ammoLine(value, color);
-    }
-
-    private Component textLine(String text, TextColor color) {
-        return AmmoHud.textLine(text, color);
+        player.sendActionBar(AmmoHud.textLine(ammo + "Reloading... " + String.format("%.1fs", remainingSeconds), NamedTextColor.GOLD));
     }
 
     private String fireModeName(WeaponRuntime runtime) {

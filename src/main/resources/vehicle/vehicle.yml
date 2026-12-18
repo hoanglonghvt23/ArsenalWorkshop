@@ -12,7 +12,7 @@
 #    x = sang phải, y = lên trên, z = về phía trước. Đơn vị: block.
 #
 #  ĐIỀU KHIỂN
-#    Chuột phải: lên xe, ghế trống gần chỗ click nhất (ghế lái nằm giữa xe).
+#    Chuột phải: lên xe. Người vào đầu tiên ngồi ghế lái, người sau ngồi ghế phụ theo thứ tự.
 #    Shift + chuột phải: mở kho xe từ bên ngoài. Shift khi đang ngồi: xuống xe.
 #    W/S: tiến, lùi. A/D: rẽ. Space: phanh.
 #    Xe tăng (ô Cannon): chuột phải bắn, chuột trái bật kính ngắm,
@@ -84,6 +84,12 @@
 #      zoom_level      Độ phóng của kính ngắm (4).
 #      overlay         Ảnh khung ngắm (arsenal:misc/sniper_scope).
 #
+#  fuel:               Bình xăng (bỏ cả mục = không cần xăng). Đổ: cầm xô xăng, chuột phải vào xe.
+#    item              Item dùng làm xăng, đổ xong trả lại xô rỗng (bắt buộc).
+#    seconds           Đầy bình thì chạy được bao nhiêu giây (600). Xe tăng chỉ tốn khi chạy hoặc xoay;
+#                      trực thăng tốn suốt khi động cơ bật.
+#    seconds_per_item  Mỗi xô thêm bao nhiêu giây (120).
+#
 #  durability:         Bỏ cả mục: 100 máu, không giáp, hitbox bằng con mob nền.
 #    health            Máu xe (100).
 #    protect_riders    true = người trong xe không bị đạn, đòn đánh, nổ làm bị thương (false).
@@ -94,6 +100,9 @@
 #    repair_seconds    Thời gian sửa khi mất hết máu (30). Mất nửa máu thì lâu một nửa.
 #                      Sửa: cầm hộp sửa xe (kit.vehicle_item trong gameplay/repair.yml), chuột phải vào xe.
 #    hitboxes          Vùng bị bắn trúng, mỗi dòng một hộp {min, max}; xoay theo thân xe.
+#
+#  helicopter:         Có mục này thì xe bay được (không dùng cùng turret). Offset đo từ mặt đất.
+#                      Giải thích từng số ghi ngay ở mục helicopter bên dưới.
 # =====================================================================================
 
 # Xe thử bằng khối vanilla.
@@ -178,6 +187,10 @@ heavy_tank:
     sight:
       zoom_level: 4
       overlay: "arsenal:misc/sniper_scope"
+  fuel:
+    item: arsenal:fuel_bucket
+    seconds: 600
+    seconds_per_item: 120
   durability:
     health: 100.0
     repair_seconds: 60.0
@@ -248,6 +261,10 @@ medium_tank:
     sight:
       zoom_level: 4
       overlay: "arsenal:misc/sniper_scope"
+  fuel:
+    item: arsenal:fuel_bucket
+    seconds: 480
+    seconds_per_item: 120
   durability:
     health: 75.0
     repair_seconds: 45.0
@@ -318,6 +335,10 @@ light_tank:
     sight:
       zoom_level: 4
       overlay: "arsenal:misc/sniper_scope"
+  fuel:
+    item: arsenal:fuel_bucket
+    seconds: 360
+    seconds_per_item: 120
   durability:
     health: 50.0
     repair_seconds: 30.0
@@ -331,3 +352,142 @@ light_tank:
     destroy_rider_damage: 1000.0
     hitboxes:
       - {min: [-1.25, 0.0, -2.5], max: [1.25, 2.4, 2.5]}
+
+# Trực thăng vận tải (model tạm). W/S tiến lùi, A/D dạt ngang, đầu xoay theo hướng nhìn,
+# Bấm Space để khởi động, giữ Space bay lên, Shift hạ xuống, thả cả hai thì giữ độ cao.
+# Phi công bấm Ctrl (chạy nhanh) để rời ghế; hành khách bấm Shift.
+helicopter:
+  display_name: Helicopter
+  hide_riders: true
+  base:
+    entity: PIG
+    scale: 0.9                 # quyết định độ cao ghế phi công (thấp hơn 1.2 là ngồi thấp hơn)
+    step_height: 0.0
+  model:
+    item: arsenal:heli_body
+    offset: [0.0, 1.3, -1.25]
+    scale: 3.0
+    view_range: 3.0
+  movement:
+    max_speed: 14.0
+    reverse_speed: 6.0
+    acceleration: 5.0
+    brake: 7.0
+    drag: 3.0
+    turn_rate: 70.0
+  helicopter:
+    rotor:
+      item: arsenal:heli_rotor
+      offset: [0.0, 2.75, 0.0]
+      scale: 3.0
+    tail_rotor:
+      item: arsenal:heli_tail_rotor
+      offset: [0.35, 1.75, -4.7]
+      scale: 3.0
+    rotor_radius: 4.0          # block, dùng để kiểm tra cánh chạm tường
+    rotor_spin: 55.0           # độ mỗi tick khi đủ vòng tua
+    spool_seconds: 4.0         # thời gian khởi động trước khi cất cánh
+    climb_speed: 6.0           # block/giây
+    descend_speed: 5.0         # thấp hơn safe_impact_speed nên đáp bằng Shift không mất máu
+    strafe_speed: 6.0
+    safe_impact_speed: 6.0     # va chạm hoặc đáp chậm hơn mức này thì không sao
+    crash_damage: 5.0          # máu mất cho mỗi block/giây vượt quá mức trên
+    rotor_strike_damage: 4.0   # mỗi lần cánh quạt chạm vật cản
+  seats:                       # 4 ghế hành khách trong khoang
+    - offset: [-0.55, 0.15, -0.1]
+    - offset: [0.55, 0.15, -0.1]
+    - offset: [-0.45, 0.15, -0.9]
+    - offset: [0.45, 0.15, -0.9]
+  storage:
+    rows: 3
+  fuel:
+    item: arsenal:fuel_bucket
+    seconds: 360
+    seconds_per_item: 90
+  durability:
+    health: 60.0
+    repair_seconds: 40.0
+    protect_riders: true
+    damage_multipliers:
+      BULLET: 0.25
+      EXPLOSION: 1.0
+      FLAME: 0.5
+      OTHER: 0.1
+    smoke_below: 0.35
+    destroy_rider_damage: 1000.0
+    hitboxes:
+      - {min: [-1.0, 0.0, -1.5], max: [1.0, 2.3, 2.5]}
+      - {min: [-0.3, 1.2, -5.0], max: [0.3, 2.3, -1.5]}
+
+attack_helicopter:
+  display_name: Attack Helicopter
+  hide_riders: true
+  base:
+    entity: PIG
+    scale: 0.9                 # quyết định độ cao ghế phi công (thấp hơn 1.2 là ngồi thấp hơn)
+    step_height: 0.0
+  model:
+    item: arsenal:attack_heli_body
+    offset: [0.0, 1.3, -1.25]
+    scale: 3.0
+    view_range: 3.0
+  movement:
+    max_speed: 14.0
+    reverse_speed: 6.0
+    acceleration: 5.0
+    brake: 7.0
+    drag: 3.0
+    turn_rate: 70.0
+  helicopter:
+    rotor:
+      item: arsenal:attack_heli_rotor
+      offset: [0.0, 2.75, 0.0]
+      scale: 3.0
+    tail_rotor:
+      item: arsenal:attack_heli_tail_rotor
+      offset: [0.35, 1.75, -4.7]
+      scale: 3.0
+    rotor_radius: 4.0          # block, dùng để kiểm tra cánh chạm tường
+    rotor_spin: 55.0           # độ mỗi tick khi đủ vòng tua
+    spool_seconds: 4.0         # thời gian khởi động trước khi cất cánh
+    climb_speed: 6.0           # block/giây
+    descend_speed: 5.0         # thấp hơn safe_impact_speed nên đáp bằng Shift không mất máu
+    strafe_speed: 6.0
+    safe_impact_speed: 6.0     # va chạm hoặc đáp chậm hơn mức này thì không sao
+    crash_damage: 5.0          # máu mất cho mỗi block/giây vượt quá mức trên
+    rotor_strike_damage: 4.0   # mỗi lần cánh quạt chạm vật cản
+  seats:                       # 1 ghế phụ
+    - offset: [0.0, 0.15, -0.5]
+  storage:
+    rows: 3
+  fuel:
+    item: arsenal:fuel_bucket
+    seconds: 360
+    seconds_per_item: 90
+  durability:
+    health: 60.0
+    repair_seconds: 40.0
+    protect_riders: true
+    damage_multipliers:
+      BULLET: 0.25
+      EXPLOSION: 1.0
+      FLAME: 0.5
+      OTHER: 0.1
+    smoke_below: 0.35
+    destroy_rider_damage: 1000.0
+    hitboxes:
+      - {min: [-1.0, 0.0, -1.5], max: [1.0, 2.3, 2.5]}
+      - {min: [-0.3, 1.2, -5.0], max: [0.3, 2.3, -1.5]}
+  cannon:                      # rocket hai bên cánh: chuột phải bắn, F nạp khi đã đáp
+    explosive: heli_rocket
+    speed: 2.5
+    gravity: 0.0
+    max_lifetime_ticks: 100
+    max_distance: 160.0
+    muzzle_distance: 2.0
+    reload_seconds: 8.0
+    cooldown_seconds: 0.4
+    magazine_size: 8
+    ammo_item: arsenal:heli_rocket
+    trail_particle: SMOKE
+

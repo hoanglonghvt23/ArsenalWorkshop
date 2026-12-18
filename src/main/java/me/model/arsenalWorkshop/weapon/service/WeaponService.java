@@ -61,6 +61,12 @@ public final class WeaponService {
         this.durabilityService = Objects.requireNonNull(durabilityService, "durabilityService");
     }
 
+    private MissileLockService missileLock;
+
+    public void setMissileLock(MissileLockService missileLock) {
+        this.missileLock = missileLock;
+    }
+
     public FireResult fire(Player player) {
         Objects.requireNonNull(player, "player");
 
@@ -106,6 +112,12 @@ public final class WeaponService {
             durabilityService.explode(player);
             runtimeManager.remove(player.getUniqueId());
             return FireResult.BROKEN;
+        }
+
+        // A heat seeker is never fired blind.
+        if (template.getRocket() != null && template.getRocket().homing() != null && missileLock.lockedTarget(player) == null) {
+            audioProcessor.playDryFire(player, template);
+            return FireResult.NO_LOCK;
         }
 
         ItemStack heldWeapon = player.getInventory().getItemInMainHand();
@@ -440,7 +452,7 @@ public final class WeaponService {
             if (magazineId == null) {
                 continue;
             }
-            if (magazineIds.contains(magazineId)) {
+            if (magazineIds.contains(magazineId) && magazineItemData.readCurrentAmmo(item) > 0) {
                 return item;
             }
         }

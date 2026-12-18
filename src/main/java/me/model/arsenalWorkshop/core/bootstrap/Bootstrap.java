@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.core.bootstrap;
 
+import java.util.Map;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.airsupport.AirSupportCommand;
 import me.model.arsenalWorkshop.airsupport.AirSupportModule;
@@ -11,6 +12,10 @@ import me.model.arsenalWorkshop.commnad.ArsenalCommand;
 import me.model.arsenalWorkshop.config.model.ToolSkinConfig;
 import me.model.arsenalWorkshop.config.model.RepairConfig;
 import me.model.arsenalWorkshop.config.model.MedicalConfig;
+import me.model.arsenalWorkshop.config.model.GuideConfig;
+import me.model.arsenalWorkshop.guide.GuideCommand;
+import me.model.arsenalWorkshop.guide.GuideService;
+import me.model.arsenalWorkshop.guide.GuideSettings;
 import me.model.arsenalWorkshop.medical.MedicalListener;
 import me.model.arsenalWorkshop.medical.MedicalService;
 import me.model.arsenalWorkshop.medical.MedicalSettings;
@@ -71,6 +76,7 @@ import me.model.arsenalWorkshop.player.skin.PlayerSkinService;
 import me.model.arsenalWorkshop.registry.*;
 import me.model.arsenalWorkshop.template.factory.*;
 import me.model.arsenalWorkshop.template.loader.*;
+import me.model.arsenalWorkshop.weapon.service.MissileLockService;
 import me.model.arsenalWorkshop.weapon.service.*;
 import me.model.arsenalWorkshop.weapon.WeaponRuntimeManager;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemData;
@@ -156,6 +162,7 @@ public final class Bootstrap {
         configManager.register(new ToolSkinConfig(configLoader));
         configManager.register(new RepairConfig(configLoader));
         configManager.register(new MedicalConfig(configLoader));
+        configManager.register(new GuideConfig(configLoader));
         configManager.register(new VehicleConfig(configLoader));
         configManager.register(new DroneConfig(configLoader));
         configManager.register(new AssemblyConfig(configLoader));
@@ -473,7 +480,7 @@ public final class Bootstrap {
 
         validateRocketExplosives(weaponRegistry, explosiveRegistry);
 
-        rocketService = new RocketService(plugin.getServer(), schedulerManager, new RocketProcessor(vehicleTargets), explosiveRegistry, explosiveDetonationProcessor);
+        rocketService = new RocketService(plugin.getServer(), schedulerManager, new RocketProcessor(vehicleTargets), explosiveRegistry, explosiveDetonationProcessor, vehicleTargets);
         flameService = new FlameService(plugin.getServer(), schedulerManager, runtimeManager, spreadProcessor, new FlameProcessor(vehicleTargets));
 
         WeaponFireProcessor fireProcessor = new WeaponFireProcessor(
@@ -503,6 +510,9 @@ public final class Bootstrap {
                 durabilityService
         );
 
+        MissileLockService missileLock = new MissileLockService(plugin.getServer(), schedulerManager, runtimeManager, vehicleTargets);
+        weaponService.setMissileLock(missileLock);
+        fireProcessor.setMissileLock(missileLock);
         WeaponScopeService weaponScopeService = new WeaponScopeService(plugin, runtimeManager);
         armorProcessor.setHelmetOverride(weaponScopeService::effectiveHelmet);
         eventManager.registerListener(new me.model.arsenalWorkshop.weapon.listener.ScopeHelmetListener(plugin, weaponScopeService));
@@ -543,6 +553,12 @@ public final class Bootstrap {
         commandManager.registerCommand("sit", poseCommand);
         commandManager.registerCommand("lay", poseCommand);
 
+        GuideCommand guideCommand = new GuideCommand(new GuideService(
+                GuideSettings.load(configManager.get(GuideConfig.class).getConfiguration())));
+        commandManager.registerCommand("guide", guideCommand);
+        commandManager.registerCommand("help", guideCommand);
+        eventManager.registerListener(guideCommand);
+
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
         eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService,
                 player -> repairService.isRepairing(player) || (droneService != null && droneService.isFlying(player)) || (vehicleService != null && vehicleService.hasCannonControl(player))));
@@ -570,6 +586,7 @@ public final class Bootstrap {
 
         WorkshopConfig workshopConfig = configManager.get(WorkshopConfig.class);
 
+        Map<String, DroneSettings> droneSettings = DroneSettings.load(configManager.get(DroneConfig.class).getConfiguration(), itemResolver, explosiveRegistry, plugin.getLogger());
         WorkshopRecipeLoader workshopRecipeLoader = new WorkshopRecipeLoader(
                 workshopConfig,
                 workshopRegistry,
@@ -578,7 +595,8 @@ public final class Bootstrap {
                 weaponRegistry,
                 magazineRegistry,
                 explosiveRegistry,
-                itemResolver
+                itemResolver,
+                droneSettings.keySet()
         );
         workshopRecipeLoader.load();
         ArmorTooltipBuilder armorTooltipBuilder = new ArmorTooltipBuilder(armorRegistry);
@@ -672,10 +690,13 @@ public final class Bootstrap {
 
         //Drone
         droneService = new DroneService(plugin, schedulerManager, itemResolver, vehicleHotbar, weaponScopeService, gunHitTracker,
-                DroneSettings.load(configManager.get(DroneConfig.class).getConfiguration(), itemResolver, explosiveRegistry, plugin.getLogger()),
-                explosiveRegistry, explosiveDetonationProcessor, vehicleTargets);
+                droneSettings,
+                explosiveRegistry, explosiveDetonationProcessor, vehicleTargets,
+                vehicleService, medicalService, airSupportModule.getService());
         armorProcessor.setEquipmentOverride(droneService::equipmentOf);
         services.registerService(DroneService.class, droneService);
+        workshopCraftingService.setDroneItems(droneService::createItem);
+        workshopGuiService.setDroneItems(droneService::createItem);
         eventManager.registerListener(new DroneListener(droneService, schedulerManager));
         plugin.getServer().getOnlinePlayers().forEach(droneService::restore);
 

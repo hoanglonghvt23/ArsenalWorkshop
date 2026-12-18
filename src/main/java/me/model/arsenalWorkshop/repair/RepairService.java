@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.repair;
 
+import me.model.arsenalWorkshop.hud.ProgressBar;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.item.ItemResolver;
@@ -34,7 +35,6 @@ import java.util.UUID;
  */
 public final class RepairService {
     private static final long TICK_PERIOD = 2L;
-    private static final int BAR_WIDTH = 20;
 
     private final ArsenalWorkshop plugin;
     private final SchedulerManager schedulerManager;
@@ -250,12 +250,7 @@ public final class RepairService {
 
     private void showProgress(Player player, Session session) {
         double progress = (double) session.elapsed / session.totalTicks;
-        int filled = (int) Math.round(progress * BAR_WIDTH);
-
-        player.sendActionBar(Component.text("Repairing  ", NamedTextColor.GRAY)
-                .append(Component.text("|".repeat(filled), NamedTextColor.GREEN))
-                .append(Component.text("|".repeat(BAR_WIDTH - filled), NamedTextColor.DARK_GRAY))
-                .append(Component.text("  " + (int) (progress * 100) + "%", NamedTextColor.GRAY)));
+        player.sendActionBar(ProgressBar.line("Repairing", progress));
 
         if (session.elapsed % 8 == 0) player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, 0.6f, 1.4f);
     }

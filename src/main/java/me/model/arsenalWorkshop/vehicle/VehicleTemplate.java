@@ -53,7 +53,9 @@ public record VehicleTemplate(
         Cannon cannon,
         Durability durability,
         int storageRows,
-        boolean hideRiders
+        boolean hideRiders,
+        Helicopter helicopter,
+        Fuel fuel
 ) {
     private static final double TICKS = 20.0;
     private static final int MAX_EXTRA_SEATS = 7;
@@ -112,6 +114,36 @@ public record VehicleTemplate(
                              double smokeBelow, double destroyRiderDamage, double repairSeconds, List<BoundingBox> hitboxes) {
     }
 
+    /**
+     * Makes the vehicle fly. Speeds are blocks per tick.
+     *
+     * @param rotor       main rotor, spinning about the vertical axis; offset from the vehicle origin
+     * @param tailRotor   tail rotor, spinning about the side axis, or null
+     * @param rotorRadius reach of the main rotor, checked against blocks
+     * @param spin        rotor degrees per tick at full power
+     * @param spoolTicks  ticks from engine start until it can lift off
+     * @param safeImpact  speed lost in a collision or landing that does no damage
+     * @param crashDamage damage per block/tick above {@code safeImpact}
+     */
+    public record Helicopter(Part rotor, Part tailRotor, double rotorRadius, double spin, double spoolTicks,
+                             double climbSpeed, double descendSpeed, double strafeSpeed,
+                             double safeImpact, double crashDamage, double rotorStrikeDamage) {
+    }
+
+    /**
+     * The tank of a vehicle, in ticks of running. Null on a vehicle that needs no fuel.
+     *
+     * @param item    item that is poured in by right clicking the vehicle
+     * @param perItem ticks one item adds
+     */
+    public record Fuel(String item, int capacity, int perItem) {
+    }
+
+    /** With a turret or rotors, every model offset is measured from the ground. */
+    public boolean groundedModel() {
+        return turret != null || helicopter != null;
+    }
+
     /** Every item id the template needs, to be checked at load. */
     public List<String> itemIds() {
         List<String> ids = new ArrayList<>();
@@ -119,6 +151,11 @@ public record VehicleTemplate(
         if (turret != null) ids.add(turret.part().item());
         if (gun != null) ids.add(gun.part().item());
         if (cannon != null && cannon.ammoItem() != null) ids.add(cannon.ammoItem());
+        if (fuel != null) ids.add(fuel.item());
+        if (helicopter != null) {
+            ids.add(helicopter.rotor().item());
+            if (helicopter.tailRotor() != null) ids.add(helicopter.tailRotor().item());
+        }
         return ids;
     }
 
@@ -152,13 +189,44 @@ public record VehicleTemplate(
         Gun gun = parseGun(section, where);
         if (gun != null && turret == null) throw new ConfigException(where + "a gun needs a turret to ride on.");
         Cannon cannon = parseCannon(section, where);
-        if (cannon != null && gun == null) throw new ConfigException(where + "a cannon needs a gun.");
+        if (cannon != null && gun == null && !section.isConfigurationSection("helicopter")) {
+            throw new ConfigException(where + "a cannon needs a gun.");
+        }
 
         return new VehicleTemplate(id, section.getString("display_name", id), baseEntity, baseScale, stepHeight,
                 modelItem, offset, scale, yawOffset, transform, viewRange,
                 maxSpeed, reverseSpeed, acceleration, brake, drag, turnRate, turnInPlace, seats, turret, gun, cannon, parseDurability(section, baseScale, where),
                 Math.max(0, Math.min(6, section.getInt("storage.rows", 0))),
-                section.getBoolean("hide_riders", false));
+                section.getBoolean("hide_riders", false),
+                parseHelicopter(section, where),
+                parseFuel(section, where));
+    }
+
+    private static Fuel parseFuel(ConfigurationSection section, String where) {
+        if (!section.isConfigurationSection("fuel")) return null;
+
+        String item = section.getString("fuel.item");
+        if (item == null || !item.contains(":")) throw new ConfigException(where + "fuel.item must be a namespaced item id.");
+        return new Fuel(item,
+                (int) Math.ceil(positive(section, "fuel.seconds", 600.0, where) * TICKS),
+                (int) Math.ceil(positive(section, "fuel.seconds_per_item", 120.0, where) * TICKS));
+    }
+
+    private static Helicopter parseHelicopter(ConfigurationSection section, String where) {
+        if (!section.isConfigurationSection("helicopter")) return null;
+        if (section.isConfigurationSection("turret")) throw new ConfigException(where + "a helicopter cannot have a turret.");
+
+        return new Helicopter(parsePart(section, "helicopter.rotor", where),
+                section.isConfigurationSection("helicopter.tail_rotor") ? parsePart(section, "helicopter.tail_rotor", where) : null,
+                positive(section, "helicopter.rotor_radius", 4.0, where),
+                positive(section, "helicopter.rotor_spin", 55.0, where),
+                positive(section, "helicopter.spool_seconds", 4.0, where) * TICKS,
+                positive(section, "helicopter.climb_speed", 6.0, where) / TICKS,
+                positive(section, "helicopter.descend_speed", 5.0, where) / TICKS,
+                positive(section, "helicopter.strafe_speed", 6.0, where) / TICKS,
+                nonNegative(section, "helicopter.safe_impact_speed", 6.0, where) / TICKS,
+                nonNegative(section, "helicopter.crash_damage", 5.0, where) * TICKS,
+                nonNegative(section, "helicopter.rotor_strike_damage", 4.0, where));
     }
 
     private static Part parsePart(ConfigurationSection section, String path, String where) {
@@ -205,7 +273,7 @@ public record VehicleTemplate(
                 (int) positive(section, "cannon.max_lifetime_ticks", 100, where),
                 nonNegative(section, "cannon.gravity", 0.02, where),
                 trail,
-                (int) nonNegative(section, "cannon.trail_count", 2, where));
+                (int) nonNegative(section, "cannon.trail_count", 2, where), null);
 
         return new Cannon(rocket,
                 positive(section, "cannon.max_distance", 150.0, where),
@@ -281,7 +349,7 @@ public record VehicleTemplate(
         float vehicleYaw = (float) Math.toRadians(-yawDegrees);
         float modelYaw = (float) Math.toRadians(-(yawDegrees + yawOffset));
         Vector3f translation = new Vector3f(modelOffset).rotateY(vehicleYaw);
-        if (turret != null) translation.y -= (float) attachHeight;
+        if (groundedModel()) translation.y -= (float) attachHeight;
         return new Transformation(translation, new AxisAngle4f(modelYaw, 0.0f, 1.0f, 0.0f), new Vector3f(modelScale), new AxisAngle4f());
     }
 

@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * (not only in memory), so a crash cannot lose them: they come back on the next join.
  */
 public final class VehicleHotbar {
-    public enum Control { FIRE, STORAGE, EMPTY, ZOOM, NIGHT_VISION, RETURN, DETONATE }
+    public enum Control { FIRE, STORAGE, EMPTY, ZOOM, NIGHT_VISION, RETURN, DETONATE, MARK, ABILITY }
 
     private static final int SIZE = 9;
 
@@ -40,18 +40,19 @@ public final class VehicleHotbar {
         return player.getPersistentDataContainer().has(stashKey, PersistentDataType.BYTE_ARRAY);
     }
 
-    public void take(Player player) {
+    public void take(Player player, boolean rocketPods) {
         if (isActive(player)) return;
         stash(player);
 
         PlayerInventory inventory = player.getInventory();
-        inventory.setItem(0, control(Material.FIRE_CHARGE, Control.FIRE, "Cannon", "Right click: fire | Left click: sight | F: reload"));
+        inventory.setItem(0, control(Material.FIRE_CHARGE, Control.FIRE, rocketPods ? "Rockets" : "Cannon",
+                rocketPods ? "Right click: fire | Left click: gun view | F: reload (landed)" : "Right click: fire | Left click: sight | F: reload"));
         inventory.setItem(1, control(Material.CHEST, Control.STORAGE, "Storage", "Click to open the vehicle storage"));
         fill(inventory, 2);
     }
 
     /** The drone pilot's controls. */
-    public void takeDrone(Player player, boolean warhead) {
+    public void takeDrone(Player player, boolean warhead, boolean marker, String ability) {
         if (isActive(player)) return;
         stash(player);
 
@@ -62,6 +63,8 @@ public final class VehicleHotbar {
         inventory.setItem(1, control(Material.GLOWSTONE_DUST, Control.NIGHT_VISION, "Night vision", "Right click: toggle"));
         inventory.setItem(2, control(Material.BARRIER, Control.RETURN, "Return", "Right click: end the flight"));
         fill(inventory, 3);
+        if (marker) inventory.setItem(3, control(Material.SPECTRAL_ARROW, Control.MARK, "Mark target", "Right click: light up what you look at"));
+        if (ability != null) inventory.setItem(4, control(Material.HOPPER, Control.ABILITY, ability, "Right click: use"));
         inventory.setItem(SIZE - 1, null); // an empty hand: a held item would show on the invisible pilot
         inventory.setHeldItemSlot(SIZE - 1);
     }

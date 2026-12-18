@@ -81,3 +81,18 @@ recipes:
         amount: 8
       - item: minecraft:leather
         amount: 8
+
+  beta7_nvg:
+    enabled: true
+
+    output:
+      item: arsenal:beta7_nvg
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 28
+      - item: minecraft:copper_ingot
+        amount: 8
+      - item: minecraft:leather
+        amount: 12

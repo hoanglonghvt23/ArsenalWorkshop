@@ -28,7 +28,15 @@
 #    view_range        Khoảng cách còn thấy model, bội số mặc định (1.0).
 #    pilot_view_behind  Người lái thấy drone của mình lùi về sau bấy nhiêu block, để xem F5 (0.9).
 #
+#  stealth             true = người khác không thấy drone, chỉ thấy hạt của thuốc tàng hình (false).
+#
+#  marker:             CÓ mục này = có nút Mark: nhìn vào sinh vật, chuột phải để nó phát sáng.
+#    seconds           Phát sáng bao lâu (10). Mọi người đều thấy ánh sáng.
+#    range             Đánh dấu xa nhất, block (50).
+#
 #  movement:
+#    mode              AIR = bay (mặc định), GROUND = chạy trên đất (Space nhảy), WATER = chỉ đi trong nước
+#                      (đứng trên bờ, nhìn vào nước trong 6 block để thả).
 #    max_speed         Tốc độ bay, block/giây (9).
 #
 #  link:
@@ -100,3 +108,349 @@ fpv_drone:
   warhead:
     explosive: fpv_warhead
     arm_seconds: 1.5
+
+ground_drone:
+  display_name: Ground Drone
+  model:
+    item: arsenal:ground_drone
+    offset: [0.0, -0.25, 0.0]
+    scale: 0.7
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: GROUND
+    max_speed: 6.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 150
+    recharge_seconds: 60
+  durability:
+    health: 20.0
+  camera:
+    zoom_level: 4
+
+sea_drone:
+  display_name: Underwater Drone
+  marker:
+    seconds: 8
+    range: 24.0
+  model:
+    item: arsenal:sea_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 0.8
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: WATER
+    max_speed: 7.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 150
+    recharge_seconds: 60
+  durability:
+    health: 16.0
+  camera:
+    zoom_level: 4
+
+stealth_drone:
+  display_name: Stealth Drone
+  stealth: true
+  model:
+    item: arsenal:stealth_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 0.9
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 7.0
+  link:
+    range: 80.0
+    max_height: 35.0
+  battery:
+    duration_seconds: 60
+    recharge_seconds: 60
+  durability:
+    health: 6.0
+  camera:
+    zoom_level: 4
+
+marker_drone:
+  display_name: Marker Drone
+  marker:
+    seconds: 10
+    range: 50.0
+  model:
+    item: arsenal:marker_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.0
+    yaw_offset: 0
+    view_range: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 9.0
+  link:
+    range: 100.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 75
+    recharge_seconds: 60
+  durability:
+    health: 10.0
+  camera:
+    zoom_level: 4
+
+# ----------------------------------------------------------------------------------
+# Drone có khả năng riêng (mục ability). Mỗi drone một khả năng. Mọi hiệu ứng vùng
+# tác động lên BẤT KỲ AI đứng trong đó, kể cả chủ drone và đồng đội.
+#   type       DROP      thả thuốc nổ rơi thẳng xuống (explosive, charges)
+#              MINE      đặt mìn tại chỗ, mất drone, tối đa 3 quả/người
+#                        (explosive, radius = tầm kích nổ, lifetime_seconds)
+#              MEDIC     cầm máu, chữa gãy chân, hồi máu (radius, amount = máu, charges)
+#              REPAIR    tự sửa xe ở gần (radius, amount = máu/giây, charges = tổng máu)
+#              STRIKE    gọi không kích vào chỗ đang nhìn (radio = id trong airsupport.yml,
+#                        charges; vẫn tính thời gian chờ của radio đó)
+#              CARGO     thả đồ; đồ là thứ cầm ở TAY PHỤ lúc phóng
+#              JAMMER    cắt điều khiển mọi drone khác trong radius
+#              INTERCEPT tự nổ khi tới gần drone khác (radius, amount = máu drone bị trừ);
+#                        cần có warhead
+# Đã dùng khả năng rồi thì quay về phải sạc đủ recharge_seconds.
+# ----------------------------------------------------------------------------------
+
+smoke_drone:
+  display_name: Smoke Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 8.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 75
+    recharge_seconds: 60
+  durability:
+    health: 12.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: DROP
+    explosive: smoke_grenade
+    charges: 2
+
+bomber_drone:
+  display_name: Bomber Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.3
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 7.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 75
+    recharge_seconds: 90
+  durability:
+    health: 14.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: DROP
+    explosive: m67
+    charges: 3
+
+mine_drone:
+  display_name: Mine Drone
+  stealth: true
+  model:
+    item: arsenal:ground_drone
+    offset: [0.0, -0.25, 0.0]
+    scale: 0.6
+    pilot_view_behind: 0.9
+  movement:
+    mode: GROUND
+    max_speed: 5.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 60
+    recharge_seconds: 90
+  durability:
+    health: 12.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: MINE
+    explosive: m67
+    radius: 2.5
+    lifetime_seconds: 300
+
+medic_drone:
+  display_name: Medic Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 8.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 75
+    recharge_seconds: 90
+  durability:
+    health: 12.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: MEDIC
+    radius: 4.0
+    amount: 4.0
+    charges: 3
+
+repair_drone:
+  display_name: Repair Drone
+  model:
+    item: arsenal:ground_drone
+    offset: [0.0, -0.25, 0.0]
+    scale: 0.8
+    pilot_view_behind: 0.9
+  movement:
+    mode: GROUND
+    max_speed: 5.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 120
+    recharge_seconds: 120
+  durability:
+    health: 20.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: REPAIR
+    radius: 5.0
+    amount: 3.0
+    charges: 100
+
+designator_drone:
+  display_name: Designator Drone
+  model:
+    item: arsenal:marker_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.0
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 8.0
+  link:
+    range: 120.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 60
+    recharge_seconds: 120
+  durability:
+    health: 10.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: STRIKE
+    radio: air_strike
+    charges: 1
+
+cargo_drone:
+  display_name: Cargo Drone
+  model:
+    item: arsenal:recon_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 1.4
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 7.0
+  link:
+    range: 120.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 90
+    recharge_seconds: 60
+  durability:
+    health: 16.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: CARGO
+    charges: 1
+
+jammer_drone:
+  display_name: Jammer Drone
+  model:
+    item: arsenal:ground_drone
+    offset: [0.0, -0.25, 0.0]
+    scale: 0.9
+    pilot_view_behind: 0.9
+  movement:
+    mode: GROUND
+    max_speed: 4.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 90
+    recharge_seconds: 120
+  durability:
+    health: 24.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: JAMMER
+    radius: 20.0
+
+interceptor_drone:
+  display_name: Interceptor Drone
+  warhead:
+    explosive: m67
+    arm_seconds: 1.0
+  model:
+    item: arsenal:stealth_drone
+    offset: [0.0, 0.0, 0.0]
+    scale: 0.7
+    pilot_view_behind: 0.9
+  movement:
+    mode: AIR
+    max_speed: 18.0
+  link:
+    range: 80.0
+    max_height: 40.0
+  battery:
+    duration_seconds: 30
+    recharge_seconds: 30
+  durability:
+    health: 6.0
+  camera:
+    zoom_level: 4
+  ability:
+    type: INTERCEPT
+    radius: 2.5
+    amount: 30.0

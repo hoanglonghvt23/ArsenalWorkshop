@@ -8,6 +8,8 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Fire;
+import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockIgniteEvent;
 
 public final class FireEffectProcessor implements ExplosiveEffectProcessor<FireEffectTemplate> {
 
@@ -32,6 +34,8 @@ public final class FireEffectProcessor implements ExplosiveEffectProcessor<FireE
         int centerY = origin.getBlockY();
         int centerZ = origin.getBlockZ();
 
+        Player owner = context.ownerId() == null ? null : context.server().getPlayer(context.ownerId());
+
         for (int x = centerX - radius; x <= centerX + radius; x++) {
             for (int z = centerZ - radius; z <= centerZ + radius; z++) {
                 double dx = x + 0.5 - origin.getX();
@@ -42,7 +46,10 @@ public final class FireEffectProcessor implements ExplosiveEffectProcessor<FireE
                 Block fireBlock = findFirePosition(world, x, centerY, z);
                 if (fireBlock == null) continue;
 
-                placeFire(fireBlock);
+                // Lets protection plugins veto, as the flamethrower does.
+                BlockIgniteEvent event = new BlockIgniteEvent(fireBlock, BlockIgniteEvent.IgniteCause.FLINT_AND_STEEL, owner);
+                context.server().getPluginManager().callEvent(event);
+                if (!event.isCancelled()) placeFire(fireBlock);
             }
         }
     }

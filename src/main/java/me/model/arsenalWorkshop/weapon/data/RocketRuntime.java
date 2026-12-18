@@ -22,6 +22,9 @@ public final class RocketRuntime {
     private double z;
     private final Vector velocity;
 
+    /** The helicopter a heat seeker chases, or null. */
+    private UUID targetId;
+
     private int ticksLived;
     private double distanceTravelled;
 
@@ -39,6 +42,27 @@ public final class RocketRuntime {
         this.y = position.getY();
         this.z = position.getZ();
         this.velocity = direction.clone().normalize().multiply(template.speed());
+    }
+
+    public UUID getTargetId() {
+        return targetId;
+    }
+
+    public void setTargetId(UUID targetId) {
+        this.targetId = targetId;
+    }
+
+    /** Turns the velocity towards a point by at most {@code maxRadians}, keeping the speed. */
+    public void steer(Vector aim, double maxRadians) {
+        Vector wanted = aim.clone().subtract(getPosition());
+        if (wanted.lengthSquared() < 1.0e-6) return;
+
+        double speed = velocity.length();
+        wanted.normalize();
+        Vector current = velocity.clone().normalize();
+        double angle = current.angle(wanted);
+        if (angle > maxRadians) wanted = current.multiply(1.0 - maxRadians / angle).add(wanted.multiply(maxRadians / angle)).normalize();
+        velocity.copy(wanted.multiply(speed));
     }
 
     public UUID getOwnerId() {

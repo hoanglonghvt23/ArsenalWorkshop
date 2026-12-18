@@ -49,7 +49,7 @@ public final class VehicleListener implements Listener {
         this.service = Objects.requireNonNull(service, "service");
     }
 
-    /** The "at entity" event carries the clicked point, so this is where the seat is chosen. */
+    /** Boarding, repairing, the chest and the cannon. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteractAt(PlayerInteractAtEntityEvent event) {
         Entity target = event.getRightClicked();
@@ -62,6 +62,7 @@ public final class VehicleListener implements Listener {
             repairService.start(event.getPlayer(), service.repairTarget(target.getUniqueId()));
             return;
         }
+        if (!event.getPlayer().isInsideVehicle() && service.refuel(event.getPlayer(), target.getUniqueId())) return;
         if (service.hasCannonControl(event.getPlayer())) { // the driver right clicked their own vehicle
             service.activate(event.getPlayer(), true);
             return;
@@ -72,7 +73,7 @@ public final class VehicleListener implements Listener {
             return;
         }
 
-        String error = service.enter(event.getPlayer(), target, event.getClickedPosition());
+        String error = service.enter(event.getPlayer(), target);
         if (error != null) event.getPlayer().sendMessage(error);
     }
 
@@ -84,7 +85,10 @@ public final class VehicleListener implements Listener {
 
     @EventHandler
     public void onDismount(EntityDismountEvent event) {
-        if (event.getEntity() instanceof Player player && service.isVehiclePart(event.getDismounted())) service.onDismount(player);
+        if (!(event.getEntity() instanceof Player player) || !service.isVehiclePart(event.getDismounted())) return;
+
+        if (event.isCancellable() && service.keepsPilot(player, event.getDismounted())) event.setCancelled(true);
+        else service.onDismount(player);
     }
 
     /** Left clicks arrive as an arm swing. */
@@ -241,7 +245,7 @@ public final class VehicleListener implements Listener {
         Player player = event.getPlayer();
         // Otherwise the server saves the vehicle together with the player and takes it out of the world.
         Entity riding = player.getVehicle();
-        if (riding != null && service.isVehiclePart(riding)) player.leaveVehicle();
+        if (riding != null && service.isVehiclePart(riding)) service.putOut(player);
         service.onDismount(player);
     }
 

@@ -1,5 +1,6 @@
 package me.model.arsenalWorkshop.vehicle;
 
+import me.model.arsenalWorkshop.hud.ProgressBar;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.item.ItemResolver;
@@ -46,8 +47,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Building a vehicle in the world. With a vehicle repair kit in one hand and a part in the other, a right click
- * places the hull (a "frame") on the ground, then adds the turret and the gun to it; the last part turns the frame
- * into a real vehicle. A part and one kit use are only taken when the timed installation finishes, so cancelling,
+ * places the first part (a "frame") on the ground, then adds the next ones to it; the last part turns the frame
+ * into a real vehicle. A tank is built from hull, turret and gun, a helicopter from body, rotor and tail rotor. A part and one kit use are only taken when the timed installation finishes, so cancelling,
  * quitting or a crash never loses anything.
  *
  * <p>A frame is a persistent {@link Interaction} entity that keeps the vehicle id, stage, health and heading in its
@@ -56,7 +57,6 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class VehicleAssemblyService {
     private static final long TICK_PERIOD = 2L;
-    private static final int BAR_WIDTH = 20;
     private static final double REACH = 6.0;
     /** Longer than {@link #REACH}: the builder has to stand outside the new vehicle. */
     private static final double PLACE_REACH = 8.0;
@@ -67,9 +67,16 @@ public final class VehicleAssemblyService {
     private static final double MIN_GROUND = 0.8;
     private static final float DROP_HEIGHT = 2.0f;
     private static final int DROP_TICKS = 6;
-    private static final List<String> PART_NAMES = List.of("hull", "turret", "gun");
+    private record Blueprint(List<String> names, List<String> items, List<Integer> ticks) {
+    }
 
-    private record Blueprint(List<String> items, List<Integer> ticks) {
+    /** The parts a vehicle is built from, in order. */
+    private static List<String> partNames(VehicleTemplate template) {
+        if (template.helicopter() != null) {
+            return template.helicopter().tailRotor() == null ? List.of("body", "rotor") : List.of("body", "rotor", "tail_rotor");
+        }
+        if (template.turret() != null && template.gun() != null) return List.of("hull", "turret", "gun");
+        return null;
     }
 
     private static final class Frame {
@@ -139,24 +146,25 @@ public final class VehicleAssemblyService {
 
         for (String id : vehicles.getKeys(false)) {
             VehicleTemplate template = vehicleService.template(id);
-            if (template == null || template.turret() == null || template.gun() == null) {
-                plugin.getLogger().warning("gameplay/assembly.yml: '" + id + "' skipped, it is not a loaded vehicle with a turret and a gun.");
+            List<String> names = template == null ? null : partNames(template);
+            if (names == null) {
+                plugin.getLogger().warning("gameplay/assembly.yml: '" + id + "' skipped, it is not a loaded vehicle with a turret and a gun, or a helicopter.");
                 continue;
             }
 
             List<String> items = new ArrayList<>();
             List<Integer> ticks = new ArrayList<>();
-            for (String part : PART_NAMES) {
+            for (String part : names) {
                 String item = vehicles.getString(id + "." + part + ".item");
                 if (item == null || !itemResolver.exists(item)) break;
                 items.add(item);
                 ticks.add((int) Math.max(20, Math.round(vehicles.getDouble(id + "." + part + ".seconds", 10.0) * 20.0)));
             }
-            if (items.size() < PART_NAMES.size()) {
+            if (items.size() < names.size()) {
                 plugin.getLogger().warning("gameplay/assembly.yml: '" + id + "' skipped, a part item is missing or does not exist.");
                 continue;
             }
-            blueprints.put(id, new Blueprint(items, ticks));
+            blueprints.put(id, new Blueprint(names, items, ticks));
         }
     }
 
@@ -232,6 +240,8 @@ public final class VehicleAssemblyService {
     }
 
     private UUID targetFrame(Player player) {
+        if (frames.isEmpty()) return null;
+
         Location eye = player.getEyeLocation();
         Vector direction = eye.getDirection();
         RayTraceResult wall = player.getWorld().rayTraceBlocks(eye, direction, REACH, FluidCollisionMode.NEVER, true);
@@ -299,7 +309,7 @@ public final class VehicleAssemblyService {
             return;
         }
         // The last part makes the real vehicle, so the space must still be free.
-        if (frame.stage == PART_NAMES.size() - 1
+        if (frame.stage == lastStage(frame.templateId)
                 && !checkSpace(player, vehicleService.template(frame.templateId), anchor.getLocation(), frame.yaw, frame)) return;
 
         Session session = new Session();
@@ -392,7 +402,7 @@ public final class VehicleAssemblyService {
 
     private void describe(Player player, UUID frameId) {
         Frame frame = frames.get(frameId);
-        tell(player, displayName(frame.templateId) + " frame " + frame.stage + "/" + PART_NAMES.size()
+        tell(player, displayName(frame.templateId) + " frame " + frame.stage + "/" + blueprints.get(frame.templateId).items().size()
                 + ", " + (int) Math.ceil(frame.health) + "/" + (int) Math.ceil(maxHealth(frame.templateId)) + " HP. Next: " + partLabel(frame.templateId, frame.stage)
                 + " (hold it with a vehicle repair kit in the other hand).", NamedTextColor.YELLOW);
     }
@@ -487,11 +497,11 @@ public final class VehicleAssemblyService {
             Entity anchor = plugin.getServer().getEntity(session.frameId);
             if (anchor == null) return;
 
-            if (frame.stage == PART_NAMES.size() - 1) {
+            if (frame.stage == lastStage(session.templateId)) {
                 if (!checkSpace(player, template, anchor.getLocation(), frame.yaw, frame)) return;
                 Location location = anchor.getLocation();
                 location.setYaw(frame.yaw);
-                String error = vehicleService.spawn(session.templateId, location);
+                String error = vehicleService.spawn(session.templateId, location, false);
                 if (error != null) {
                     tell(player, error, NamedTextColor.RED);
                     return;
@@ -528,11 +538,7 @@ public final class VehicleAssemblyService {
 
     private void showProgress(Player player, Session session) {
         double progress = (double) session.elapsed / session.totalTicks;
-        int filled = (int) Math.round(progress * BAR_WIDTH);
-        player.sendActionBar(Component.text("Assembling  ", NamedTextColor.GRAY)
-                .append(Component.text("|".repeat(filled), NamedTextColor.GREEN))
-                .append(Component.text("|".repeat(BAR_WIDTH - filled), NamedTextColor.DARK_GRAY))
-                .append(Component.text("  " + (int) (progress * 100) + "%", NamedTextColor.GRAY)));
+        player.sendActionBar(ProgressBar.line("Assembling", progress));
         // Loud on purpose: other players can hear that a vehicle is being built.
         if (session.elapsed % 10 == 0) player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ANVIL_PLACE, 0.8f, 1.6f);
     }
@@ -576,11 +582,22 @@ public final class VehicleAssemblyService {
         return true;
     }
 
+    /** Index of the part that turns the frame into the real vehicle. */
+    private int lastStage(String templateId) {
+        return blueprints.get(templateId).items().size() - 1;
+    }
+
     private void spawnDisplays(Entity anchor, Frame frame) {
         VehicleTemplate template = vehicleService.template(frame.templateId);
         frame.displays.add(spawnDisplay(anchor, template, template.modelItem(), template.modelTransform(),
                 template.transformation(frame.yaw, 0.0)));
-        if (frame.stage > 1) {
+        if (frame.stage <= 1) return;
+
+        if (template.helicopter() != null) {
+            VehicleTemplate.Part rotor = template.helicopter().rotor();
+            frame.displays.add(spawnDisplay(anchor, template, rotor.item(), rotor.transform(),
+                    VehicleGeometry.rotor(rotor, frame.yaw, 0.0, false, 0.0)));
+        } else {
             VehicleTemplate.Part turret = template.turret().part();
             frame.displays.add(spawnDisplay(anchor, template, turret.item(), turret.transform(),
                     VehicleGeometry.turret(template, frame.yaw, frame.yaw, 0.0)));
@@ -757,7 +774,7 @@ public final class VehicleAssemblyService {
     }
 
     private String partLabel(String templateId, int part) {
-        return displayName(templateId) + " " + PART_NAMES.get(part);
+        return displayName(templateId) + " " + blueprints.get(templateId).names().get(part).replace('_', ' ');
     }
 
     private void tell(Player player, String message, NamedTextColor color) {

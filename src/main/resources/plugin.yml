@@ -13,6 +13,12 @@ commands:
   arsenal:
     description: Arsenal administration and testing command
     usage: /arsenal
+  guide:
+    description: Open the in-game guide book
+    usage: /guide
+  help:
+    description: Open the in-game guide book (replaces the built-in /help)
+    usage: /help
   sit:
     description: Sit down on the spot (run again or sneak to get up)
     usage: /sit

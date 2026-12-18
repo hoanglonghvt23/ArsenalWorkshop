@@ -4,5 +4,6 @@ public enum WorkshopOutputType {
     WEAPON,
     MAGAZINE,
     EXPLOSIVE,
-    ITEM
+    ITEM,
+    DRONE
 }

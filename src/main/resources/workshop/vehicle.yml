@@ -1,11 +1,12 @@
 category:
   enabled: true
   display_name: "Vehicle Parts"
-  short_name: "Tank"
+  short_name: "Vehicle"
   icon: arsenal:tank_turret
   slot: 30
   lore:
-    - "Craft tank parts, then assemble them"
+    - "Craft tank and helicopter parts,"
+    - "then assemble them"
     - "with a vehicle repair kit"
 
 recipes:
@@ -149,3 +150,98 @@ recipes:
         amount: 1
       - item: minecraft:netherite_ingot
         amount: 1
+
+  heli_body:
+    enabled: true
+
+    output:
+      item: arsenal:heli_body
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 16
+      - item: minecraft:glass
+        amount: 12
+      - item: minecraft:copper_block
+        amount: 6
+      - item: minecraft:diamond
+        amount: 4
+
+  attack_heli_body:
+    enabled: true
+
+    output:
+      item: arsenal:attack_heli_body
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 16
+      - item: minecraft:glass
+        amount: 12
+      - item: minecraft:copper_block
+        amount: 6
+      - item: minecraft:diamond
+        amount: 4
+
+  heli_rotor:
+    enabled: true
+
+    output:
+      item: arsenal:heli_rotor
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 8
+      - item: minecraft:piston
+        amount: 4
+      - item: minecraft:diamond
+        amount: 6
+
+  attack_heli_rotor:
+    enabled: true
+
+    output:
+      item: arsenal:attack_heli_rotor
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 8
+      - item: minecraft:piston
+        amount: 4
+      - item: minecraft:diamond
+        amount: 6
+
+  heli_tail_rotor:
+    enabled: true
+
+    output:
+      item: arsenal:heli_tail_rotor
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 4
+      - item: minecraft:piston
+        amount: 2
+      - item: minecraft:diamond
+        amount: 3
+
+  attack_heli_tail_rotor:
+    enabled: true
+
+    output:
+      item: arsenal:attack_heli_tail_rotor
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_block
+        amount: 4
+      - item: minecraft:piston
+        amount: 2
+      - item: minecraft:diamond
+        amount: 3
+

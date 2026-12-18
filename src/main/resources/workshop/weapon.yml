@@ -947,3 +947,17 @@ recipes:
         amount: 8
       - item: minecraft:gunpowder
         amount: 12
+
+  igla:
+    enabled: true
+    output:
+      weapon: igla
+      amount: 1
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 30
+      - item: minecraft:copper_ingot
+        amount: 8
+      - item: minecraft:gunpowder
+        amount: 12
+

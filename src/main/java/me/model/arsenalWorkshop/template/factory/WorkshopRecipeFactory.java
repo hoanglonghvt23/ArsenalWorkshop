@@ -34,6 +34,9 @@ public final class WorkshopRecipeFactory {
         String explosiveId = section.getString("explosive");
         String itemId = section.getString("item");
 
+        String droneId = section.getString("drone");
+        boolean hasDrone = droneId != null && !droneId.isBlank();
+
         boolean hasWeapon = weaponId != null && !weaponId.isBlank();
         boolean hasMagazine = magazineId != null && !magazineId.isBlank();
         boolean hasExplosive = explosiveId != null && !explosiveId.isBlank();
@@ -45,9 +48,10 @@ public final class WorkshopRecipeFactory {
         if (hasMagazine) outputTypes++;
         if (hasExplosive) outputTypes++;
         if (hasItem) outputTypes++;
+        if (hasDrone) outputTypes++;
 
         if (outputTypes != 1) {
-            throw new IllegalArgumentException("Recipe '" + recipeId + "' output must contain exactly one of: weapon, magazine, explosive, item.");
+            throw new IllegalArgumentException("Recipe '" + recipeId + "' output must contain exactly one of: weapon, magazine, explosive, item, drone.");
         }
 
         int amount = section.getInt("amount", 1);
@@ -58,6 +62,7 @@ public final class WorkshopRecipeFactory {
 
         if (hasWeapon) return new WorkshopRecipeOutput(WorkshopOutputType.WEAPON, weaponId, amount);
         if (hasMagazine) return new WorkshopRecipeOutput(WorkshopOutputType.MAGAZINE, magazineId, amount);
+        if (hasDrone) return new WorkshopRecipeOutput(WorkshopOutputType.DRONE, droneId, amount);
         if (hasExplosive) return new WorkshopRecipeOutput(WorkshopOutputType.EXPLOSIVE, explosiveId, amount);
         return new WorkshopRecipeOutput(WorkshopOutputType.ITEM, itemId, amount);
     }

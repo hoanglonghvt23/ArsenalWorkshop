@@ -11,3 +11,7 @@
 # class3_vest:
 #   block_ratio: 0.45
 #   penetration_threshold: 0.55
+
+beta7_nvg:
+  block_ratio: 0.45
+  penetration_threshold: 0.55

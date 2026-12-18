@@ -50,6 +50,16 @@ final class VehicleGeometry {
         return transformation(part, gunPivot(template, hullYaw, turretYaw), attachHeight, rotation);
     }
 
+    /** A rotor turned by {@code spin} degrees about its own vertical (main) or side (tail) axis. */
+    static Transformation rotor(VehicleTemplate.Part part, double hullYaw, double spin, boolean tail, double attachHeight) {
+        // offset.x is "right", which is -x for a vehicle heading south.
+        Vector3f pivot = new Vector3f(-part.offset().x, part.offset().y, part.offset().z).rotateY(radians(-hullYaw));
+        Quaternionf rotation = new Quaternionf().rotateY(radians(-(hullYaw + part.yawOffset())));
+        if (tail) rotation.rotateX(radians(spin));
+        else rotation.rotateY(radians(spin));
+        return transformation(part, pivot, attachHeight, rotation);
+    }
+
     private static Transformation transformation(VehicleTemplate.Part part, Vector3f pivot, double attachHeight, Quaternionf rotation) {
         Vector3f translation = new Vector3f(pivot.x, pivot.y - (float) attachHeight, pivot.z);
         return new Transformation(translation, rotation, new Vector3f(part.scale()), new Quaternionf());
