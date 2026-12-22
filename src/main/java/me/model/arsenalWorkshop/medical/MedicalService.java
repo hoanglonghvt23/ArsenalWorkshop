@@ -95,8 +95,12 @@ public final class MedicalService {
 
     // ---- items ----
 
+    public boolean isEnabled() {
+        return settings.enabled();
+    }
+
     public Treatment treatmentOf(ItemStack item) {
-        if (item == null || item.getType().isAir()) return null;
+        if (!settings.enabled() || item == null || item.getType().isAir()) return null;
         if (itemResolver.matches(item, settings.firstAid())) return Treatment.FIRST_AID;
         if (itemResolver.matches(item, settings.bandage())) return Treatment.BANDAGE;
         if (itemResolver.matches(item, settings.medkit())) return Treatment.MEDKIT;
@@ -192,7 +196,7 @@ public final class MedicalService {
     public void setBleeding(Player player, boolean value) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         if (value) {
-            if (isBleedImmune(player) || !bleeding.add(player.getUniqueId())) return;
+            if (!settings.enabled() || isBleedImmune(player) || !bleeding.add(player.getUniqueId())) return;
             data.set(bleedingKey, PersistentDataType.BYTE, (byte) 1);
             bleedTimers.put(player.getUniqueId(), 0);
             player.sendMessage(Component.text("You are bleeding! Use a first aid kit or bandages.", NamedTextColor.DARK_RED));
@@ -208,6 +212,7 @@ public final class MedicalService {
     public void setFracture(Player player, boolean value) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         if (value) {
+            if (!settings.enabled()) return;
             if (!data.has(fractureKey, PersistentDataType.BYTE)) {
                 data.set(fractureKey, PersistentDataType.BYTE, (byte) 1);
                 player.sendMessage(Component.text("You broke your leg! Use a first aid kit or bandages.", NamedTextColor.DARK_RED));
@@ -224,6 +229,13 @@ public final class MedicalService {
     /** Join, respawn or reload: rebuild the runtime state from the PersistentDataContainer. */
     public void restore(Player player) {
         PersistentDataContainer data = player.getPersistentDataContainer();
+        if (!settings.enabled()) {
+            // Locked: no item can treat a saved condition, so drop it instead of leaving the player stuck with it.
+            data.remove(bleedingKey);
+            data.remove(immuneKey);
+            setFracture(player, false);
+            return;
+        }
         if (data.has(bleedingKey, PersistentDataType.BYTE) && bleeding.add(player.getUniqueId())) {
             bleedTimers.put(player.getUniqueId(), 0);
             ensureTimer();

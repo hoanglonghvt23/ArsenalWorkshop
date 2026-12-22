@@ -1,0 +1,51 @@
+# Utility items (the gas mask and night vision are armor effects now, see armor/helmet.yml). Each one is an ItemsAdder item (arsenal configs/utility.yml) crafted in the workshop category
+# 'Utilities' (workshop/utilities.yml). An item id that does not exist is left out with a warning in the log.
+enabled: true
+
+items:
+  flashlight: "arsenal:flashlight"             # right click to switch on/off while held; lights where you look
+  range_finder: "arsenal:range_finder"         # right click: distance to what you look at
+  flare: "arsenal:flare"                       # right click: throw it, it lights the spot where it lands
+  grappling_hook: "arsenal:grappling_hook"     # right click: pulls you to the block you look at
+  bear_trap: "arsenal:bear_trap"               # place on the ground; whoever steps on it is held
+  land_mine: "arsenal:land_mine"               # place on the ground (not on land you cannot build on); everyone sees it and can take it up
+  ammo_pouch: "arsenal:ammo_pouch"             # right click: opens a small bag that only holds magazines
+  backpack: "arsenal:backpack"                 # right click: opens a bigger bag for anything
+
+flashlight:
+  range: 14                      # blocks; the light is made of client-side light blocks
+  view_range: 48                 # blocks; everybody this close sees the light too (0 = only the holder)
+
+range_finder:
+  range: 500
+  cooldown_ticks: 20
+
+flare:
+  seconds: 60
+  throw_speed: 1.4
+  max_active: 30                 # across the server; a flare is a real light block until it burns out
+
+grappling_hook:
+  range: 30                      # blocks; the hook only grabs a block it can see
+  cooldown_seconds: 8            # no other limit: usable any time it has recharged, also on claimed land, no fall damage immunity
+  pull_speed: 1.3                # blocks per tick pulling you towards the hook
+  max_pull_seconds: 3            # gives up if you are stuck for this long
+
+traps:
+  max_per_player: 5              # bear traps and mines together; counts the ones in loaded chunks
+  arm_seconds: 5                 # a placed trap does nothing for this long
+
+bear_trap:
+  hold_seconds: 6                # how long the victim cannot move or jump (anyone can free them by taking the trap up)
+  damage: 4.0
+  bleed_chance: 0.6              # chance the bite starts bleeding (see medical)
+
+land_mine:
+  explosive: land_mine           # an explosive from explosive/explosive.yml; never placed on land the player cannot build on
+  sneak_safe: true               # a sneaking player does not set it off
+
+containers:
+  ammo_pouch:
+    rows: 1                      # 9 slots, magazines only
+  backpack:
+    rows: 4                      # 36 slots, anything except another bag

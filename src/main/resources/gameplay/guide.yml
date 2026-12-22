@@ -9,10 +9,12 @@ topics:
   - title: "Getting started"
     pages:
       - "&l&nGetting started&r\n\nEverything is made at the &lWorkshop&r: right click the workshop block, pick a category, then a recipe.\n\nYou need the ingredients in your inventory. Press CRAFT."
+      - "&l&nThe frontier&r\n\nYour &lExpedition Radio&r calls a flying ghast. Use it outdoors with open space, then right click the ghast to climb aboard (4 seats). It flies you up and you drop from the sky with no fall damage.\n\nUse the radio there to come back."
       - "Weapons ask you to pick a &lskin&r first.\n\n&l/arsenal skin&r shows every skin you own.\n\nPoints buy skins at &l/skinshop&r."
   - title: "Recipes"
     pages:
       - "&l&nRecipes&r\n\nWorkshop recipes are shown in the Workshop: open one to see each ingredient, what you have and what you need.\n\nThe rest use a normal &lcrafting table&r. Type &l/recipes&r to see them, or read the next pages."
+      - "&lExpedition radio&r\nTop: Redstone\nMid: Iron, Copper, Iron\nLow: String"
       - "&lWorkshop block&r\nTop: 3 Iron Block\nMid: Iron Axe, Diamond, Iron Pickaxe\nLow: Iron Ingot, Smithing Table, Iron Ingot"
       - "&lGun repair kit&r\nTop: Iron, Copper, Iron\nLow: String, Copper, String"
       - "&lVehicle repair kit&r\nTop: Iron Block, Diamond, Iron Block\nLow: Piston, Smithing Table, Piston"
@@ -49,4 +51,7 @@ topics:
   - title: "Drones and extras"
     pages:
       - "&l&nDrones&r\n\nA drone item lets you fly it from the first person view while your body waits.\n\nFPV drones explode on contact. Left click to detonate."
+      - "&l&nField gear&r\n\nCraft it at the Workshop (Gear).\n&lFlashlight&r: right click to switch on or off.\n&lFlare&r: throw it to light a spot.\n&lRange finder&r: shows the distance."
+      - "&lATG M50&r (gas mask) stops poison and nausea. &lATG CA PVS-31&r gives night vision, but a flash blinds twice as long.\n&lAmmo pouch&r (magazines) and &lbackpack&r: right click to open."
+      - "&l&nTools and traps&r\n\n&lGrappling hook&r: right click to be pulled to the block you look at. It needs a moment to recharge.\n\n&lBear trap&r and &lLand mine&r: set them on the ground. Sneak + right click to take one back. Anyone can see and take them. A mine is never set on land you cannot build on."
       - "&l&nExtras&r\n\n&l/sit&r: sit down.\n&l/lay&r: lie down and crawl.\n&l/arsenal skin&r: your skins.\n&l/skinshop&r: buy skins.\n&l/recipes&r: crafting table recipes."

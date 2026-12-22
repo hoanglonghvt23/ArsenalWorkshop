@@ -1,3 +1,7 @@
+# MASTER SWITCH. false = medical system locked: no bleeding, no broken legs, medical items do nothing, and
+# a saved condition is cleared when the player joins or on /arsenal reload. Set true to turn it back on.
+enabled: false
+
 # Medical items. Right click with one in the main hand to use it; using takes time, the player is slowed,
 # and switching slot or taking damage interrupts it (nothing is consumed then).
 #   first_aid:  stops bleeding and heals a broken leg (3 s)
@@ -9,7 +13,7 @@
 # Broken leg: a fall dealing 5+ damage; -35% move speed and -50% jump until treated.
 # Both stay after relogging and are cured by death.
 items:
-  first_aid: "arsenal:carfak_medkit"
-  bandage: "arsenal:bandages"
-  medkit: "arsenal:ai2_medkit"
-  hemostatic: "arsenal:hemostatic"
+  first_aid: "nightborne:carfak_medkit"
+  bandage: "nightborne:bandages"
+  medkit: "nightborne:ai2_medkit"
+  hemostatic: "nightborne:hemostatic"

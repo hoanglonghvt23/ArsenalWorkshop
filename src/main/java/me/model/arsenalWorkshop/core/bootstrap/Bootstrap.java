@@ -13,6 +13,18 @@ import me.model.arsenalWorkshop.config.model.ToolSkinConfig;
 import me.model.arsenalWorkshop.config.model.RepairConfig;
 import me.model.arsenalWorkshop.config.model.MedicalConfig;
 import me.model.arsenalWorkshop.config.model.GuideConfig;
+import me.model.arsenalWorkshop.config.model.ExpeditionConfig;
+import me.model.arsenalWorkshop.config.model.UtilityConfig;
+import me.model.arsenalWorkshop.utility.ContainerItemService;
+import me.model.arsenalWorkshop.utility.ContainerListener;
+import me.model.arsenalWorkshop.utility.UtilityListener;
+import me.model.arsenalWorkshop.utility.TrapService;
+import me.model.arsenalWorkshop.utility.UtilityService;
+import me.model.arsenalWorkshop.armor.processor.ArmorEffectService;
+import me.model.arsenalWorkshop.utility.UtilitySettings;
+import me.model.arsenalWorkshop.expedition.ExpeditionListener;
+import me.model.arsenalWorkshop.expedition.ExpeditionService;
+import me.model.arsenalWorkshop.expedition.ExpeditionSettings;
 import me.model.arsenalWorkshop.guide.GuideCommand;
 import me.model.arsenalWorkshop.guide.GuideService;
 import me.model.arsenalWorkshop.guide.GuideSettings;
@@ -116,6 +128,11 @@ public final class Bootstrap {
     private RepairService repairService;
     private MedicalService medicalService;
     private PoseService poseService;
+    private ExpeditionService expeditionService;
+    private UtilityService utilityService;
+    private TrapService trapService;
+    private ArmorEffectService armorEffectService;
+    private ContainerItemService containerItemService;
     private VehicleService vehicleService;
     private DroneService droneService;
     private VehicleAssemblyService assemblyService;
@@ -163,6 +180,8 @@ public final class Bootstrap {
         configManager.register(new RepairConfig(configLoader));
         configManager.register(new MedicalConfig(configLoader));
         configManager.register(new GuideConfig(configLoader));
+        configManager.register(new ExpeditionConfig(configLoader));
+        configManager.register(new UtilityConfig(configLoader));
         configManager.register(new VehicleConfig(configLoader));
         configManager.register(new DroneConfig(configLoader));
         configManager.register(new AssemblyConfig(configLoader));
@@ -210,6 +229,11 @@ public final class Bootstrap {
         if (repairService != null) repairService.clear();
         if (medicalService != null) medicalService.clear();
         if (poseService != null) poseService.clear();
+        if (expeditionService != null) expeditionService.clear();
+        if (containerItemService != null) containerItemService.clear();
+        if (utilityService != null) utilityService.clear();
+        if (trapService != null) trapService.clear();
+        if (armorEffectService != null) armorEffectService.clear();
         if (droneService != null) droneService.clear();
         if (assemblyService != null) assemblyService.shutdown();
         if (vehicleService != null) vehicleService.shutdown();
@@ -558,6 +582,36 @@ public final class Bootstrap {
         commandManager.registerCommand("guide", guideCommand);
         commandManager.registerCommand("help", guideCommand);
         eventManager.registerListener(guideCommand);
+
+        ExpeditionSettings expeditionSettings = ExpeditionSettings.load(configManager.get(ExpeditionConfig.class).getConfiguration());
+        if (expeditionSettings.enabled() && itemResolver.exists(expeditionSettings.radioItem())) {
+            expeditionService = new ExpeditionService(plugin, schedulerManager, expeditionSettings);
+            eventManager.registerListener(new ExpeditionListener(expeditionService, itemResolver, expeditionSettings));
+            Bukkit.getOnlinePlayers().forEach(expeditionService::restore);
+        } else {
+            expeditionService = null;
+            if (expeditionSettings.enabled()) plugin.getLogger().warning("Expedition radio is off: the item " + expeditionSettings.radioItem() + " does not exist.");
+        }
+
+        armorEffectService = new ArmorEffectService(armorProcessor, schedulerManager);
+        armorEffectService.start();
+        eventManager.registerListener(armorEffectService);
+
+        UtilitySettings utilitySettings = UtilitySettings.load(configManager.get(UtilityConfig.class).getConfiguration());
+        if (utilitySettings.enabled()) {
+            utilityService = new UtilityService(plugin, schedulerManager, itemResolver, utilitySettings);
+            utilityService.start();
+            containerItemService = new ContainerItemService(plugin, itemResolver, utilityService, magazineItemData, utilitySettings);
+            trapService = new TrapService(plugin, schedulerManager, itemResolver, utilityService, utilitySettings,
+                    explosiveRegistry, explosiveDetonationProcessor, medicalService);
+            trapService.start();
+            eventManager.registerListener(new UtilityListener(utilityService, containerItemService, trapService));
+            eventManager.registerListener(new ContainerListener(containerItemService));
+        } else {
+            utilityService = null;
+            containerItemService = null;
+            trapService = null;
+        }
 
         eventManager.registerListener(new WeaponDeathListener(gunHitTracker, configManager.get(MainConfig.class).getGunDeathMessage()));
         eventManager.registerListener(new WeaponInteractionListener(weaponService, weaponTriggerService, weaponEquipmentService, weaponItemData, weaponHudService, weaponScopeService,

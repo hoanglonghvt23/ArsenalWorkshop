@@ -62,6 +62,25 @@ public final class ArmorProcessor {
         return 1.0 - passing;
     }
 
+    /** The configured armor the entity wears right now, one per slot (the real worn pieces, not the scope helmet stand-in). */
+    public java.util.List<ArmorTemplate> wornTemplates(LivingEntity entity) {
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment == null) return java.util.List.of();
+        java.util.List<ArmorTemplate> worn = new java.util.ArrayList<>(4);
+        for (ArmorSlot slot : ArmorSlot.values()) {
+            ItemStack piece = switch (slot) {
+                case HELMET -> equipment.getHelmet();
+                case CHESTPLATE -> equipment.getChestplate();
+                case LEGGINGS -> equipment.getLeggings();
+                case FEET -> equipment.getBoots();
+            };
+            if (piece == null || piece.getType().isAir()) continue;
+            ArmorTemplate template = findTemplate(piece);
+            if (template != null && template.getSlot() == slot) worn.add(template);
+        }
+        return worn;
+    }
+
     private double blockRatioOf(ItemStack piece, ArmorSlot slot, double weaponPenetration) {
         if (piece == null || piece.getType().isAir()) return 0.0;
 

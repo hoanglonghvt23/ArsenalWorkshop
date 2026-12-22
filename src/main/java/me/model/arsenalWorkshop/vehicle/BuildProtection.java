@@ -15,11 +15,11 @@ import org.bukkit.entity.Player;
  * Asks Towny and WorldGuard (both soft dependencies) whether a player may build at a spot. Each plugin's classes
  * sit in their own nested class, which is only loaded when that plugin is installed.
  */
-final class BuildProtection {
+public final class BuildProtection {
     private BuildProtection() {
     }
 
-    static boolean canBuild(Player player, Location location) {
+    public static boolean canBuild(Player player, Location location) {
         if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard") && !WorldGuardCheck.canBuild(player, location)) return false;
         return !Bukkit.getPluginManager().isPluginEnabled("Towny") || TownyCheck.canBuild(player, location);
     }

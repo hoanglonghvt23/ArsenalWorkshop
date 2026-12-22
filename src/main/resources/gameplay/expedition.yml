@@ -1,0 +1,37 @@
+# The expedition radio: a cheap radio that calls a happy ghast. It lands next to the player, waits for riders
+# (up to max_riders sit on it with a right click) and then flies up and away. The riders are dropped from the
+# sky over the other world and fall with a slow fall effect until they touch down, so no fall damage.
+# The same radio used in the frontier calls the ghast to take them home. Nothing is consumed.
+#
+# The radio is an ItemsAdder item (arsenal:expedition_radio, defined in ItemsAdder contents/arsenal/configs/
+# expedition.yml). If that item does not exist the feature is switched off with a warning in the log.
+# World names are only looked up when the radio is used, so the frontier world may be created later.
+enabled: true
+
+radio:
+  item: "arsenal:expedition_radio"
+  cooldown_seconds: 120         # per player, not charged when nobody boarded
+  starter: true                 # give one to a player who joins for the very first time
+
+worlds:
+  home: "world"                 # the survival world; going back lands near where the player left
+  frontier: "world_frontier"    # the resource world that is reset now and then
+
+frontier:                       # random landing spot around this centre, never in liquid
+  center_x: 0
+  center_z: 0
+  radius: 500
+home:
+  radius: 40                    # return trip: spread around the place the player left from (or the spawn)
+
+ferry:
+  wait_seconds: 20              # how long the ghast waits for riders once it has landed
+  max_riders: 4                 # 1-4, the happy ghast seats 4
+  approach_distance: 48         # it flies in from this far away ...
+  approach_height: 25           # ... and this high above the landing spot
+
+conditions:
+  combat_seconds: 10            # the radio does not work this long after taking damage
+
+drop:
+  height_above_ground: 150      # riders are dropped this high above the ground (capped by the world height)

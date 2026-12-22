@@ -5,12 +5,30 @@
 #   block_ratio            fraction of bullet damage blocked, 0.0 - 1.0
 #   penetration_threshold  weapon penetration.armor at or above which this armor blocks nothing (default 0.5)
 #
+#   effects                potion effects coming in: how long they last on the wearer, 0 = immune, 0.5 = half,
+#                          2 = twice as long (potion effect names, no namespace; the scales of worn pieces multiply)
+#   grant                  potion effects the wearer always has while wearing it (effect: amplifier)
+#   Every worn piece counts, no full set is needed. Works in every armor file.
+#
 # Bullets ignore vanilla armor; vanilla netherite is configured in config.yml under armor.netherite.
 # Example:
 #
 # class3_helmet:
 #   block_ratio: 0.45
 #   penetration_threshold: 0.55
+atg_ca_pvs31:
+  block_ratio: 0.4
+  penetration_threshold: 0.5
+  grant:               # night vision goggles on the helmet
+    night_vision: 0
+  effects:
+    blindness: 2.0     # a flash blinds twice as long through the goggles
+atg_m50:             # the M50 gas mask
+  block_ratio: 0.45
+  penetration_threshold: 0.5
+  effects:
+    poison: 0
+    nausea: 0
 atg_lshz_2dtm_v1:
   block_ratio: 0.45
   penetration_threshold: 0.55

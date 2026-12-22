@@ -675,3 +675,30 @@ heli_rocket:
       volume: 2.0
       pitch: 1.0
 
+land_mine:
+  enabled: true
+  display_name: "Land Mine"
+
+  fuse_ticks: 0
+
+  effects:
+    - type: DAMAGE
+      damage: 22.0
+      radius: 3.5
+      reduce_damage: true
+
+    - type: KNOCKBACK
+      radius: 4.0
+      strength: 1.1
+      reduce_with_distance: true
+
+    - type: PARTICLE
+      particle: EXPLOSION
+      count: 4
+      radius: 1.2
+
+    - type: AUDIO
+      sound: "minecraft:entity.generic.explode"
+      volume: 1.5
+      pitch: 1.1
+
