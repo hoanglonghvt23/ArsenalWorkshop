@@ -68,7 +68,11 @@ public final class WorkshopRecipeLoader {
 
         WorkshopCategoryTemplate categoryTemplate = categoryFactory.create(categorySection);
 
-        if (!categoryTemplate.isEnabled()) return;
+        // A disabled category is kept (without validating its icon or recipes) so the GUI can show it as locked.
+        if (!categoryTemplate.isEnabled()) {
+            registry.register(new WorkshopCategory(categoryTemplate, List.of()));
+            return;
+        }
 
         validateCategory(categoryTemplate);
 
@@ -89,9 +93,8 @@ public final class WorkshopRecipeLoader {
 
             WorkshopRecipeTemplate recipe = recipeFactory.create(recipeId, recipeSection);
 
-            if (!recipe.isEnabled()) continue;
-
-            validateRecipe(recipe);
+            // A disabled recipe is kept, unvalidated, so the GUI can show it as locked.
+            if (recipe.isEnabled()) validateRecipe(recipe);
             recipes.add(recipe);
         }
 

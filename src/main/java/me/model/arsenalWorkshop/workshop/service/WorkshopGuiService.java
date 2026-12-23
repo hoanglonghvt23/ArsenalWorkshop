@@ -107,9 +107,15 @@ public final class WorkshopGuiService {
         Map<Integer, ItemStack> items = new HashMap<>();
         List<WorkshopCategory> categories = enabledCategories();
 
-        for (WorkshopCategory category : categories) {
+        for (WorkshopCategory category : workshopRegistry.categories()) {
             WorkshopCategoryTemplate template = category.getTemplate();
             int slot = template.getSlot();
+
+            if (!template.isEnabled()) {
+                // Locked: shown as a barrier, no click handler.
+                items.put(slot, createLockedIcon(template.getDisplayName()));
+                continue;
+            }
 
             items.put(slot, createCategoryIcon(template));
             holder.setCategory(slot, category);
@@ -123,7 +129,7 @@ public final class WorkshopGuiService {
         int[] tops = {49, 58, 67, 76, 85};
         for (int index = 0; index < Math.min(categories.size(), tops.length); index++) {
             WorkshopCategory category = categories.get(index);
-            sideRight(title, tops[index], stripColor(category.getTemplate().getShortName()) + " " + category.getRecipes().size(), Align.LEFT, NAME_COLOR);
+            sideRight(title, tops[index], stripColor(category.getTemplate().getShortName()) + " " + category.enabledRecipeCount(), Align.LEFT, NAME_COLOR);
         }
 
         items.put(WorkshopGuiLayout.MAIN_CLOSE, createControlItem(Material.BARRIER, "&cClose"));
@@ -172,6 +178,12 @@ public final class WorkshopGuiService {
             WorkshopRecipeTemplate recipe = recipes.get(index);
             int slot = WorkshopGuiLayout.itemSlot(index - startIndex);
 
+            if (!recipe.isEnabled()) {
+                // Locked: shown as a barrier, no click handler.
+                items.put(slot, createLockedIcon(lockedRecipeName(recipe)));
+                continue;
+            }
+
             items.put(slot, createRecipeIcon(recipe));
             holder.setRecipe(slot, recipe);
         }
@@ -190,7 +202,7 @@ public final class WorkshopGuiService {
         title.text(String.valueOf(safePage + 1), 76, WorkshopGuiLayout.slotX(WorkshopGuiLayout.PAGE_NUMBER), 16, Align.CENTER, NAME_COLOR);
 
         sideLeft(title, 40, stripColor(category.getTemplate().getShortName()).toUpperCase(Locale.ROOT), Align.CENTER, TITLE_COLOR);
-        sideLeft(title, 58, "Items " + recipes.size(), Align.LEFT, NAME_COLOR);
+        sideLeft(title, 58, "Items " + category.enabledRecipeCount(), Align.LEFT, NAME_COLOR);
         sideLeft(title, 67, "Page " + (safePage + 1) + "/" + (maxPage + 1), Align.LEFT, NAME_COLOR);
 
         String[] help = {"HELP", "Click an", "item to", "craft it.", "Hover for", "its info."};
@@ -565,6 +577,40 @@ public final class WorkshopGuiService {
         }
 
         return icon;
+    }
+
+    /** A barrier standing in for a disabled category or recipe. */
+    private ItemStack createLockedIcon(String name) {
+        ItemStack item = new ItemStack(Material.BARRIER);
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta != null) {
+            meta.setDisplayName(color("&c" + stripColor(name) + " &8(Locked)"));
+            meta.setLore(List.of(color("&7Not available yet.")));
+            item.setItemMeta(meta);
+        }
+
+        return item;
+    }
+
+    /** Readable name of a disabled recipe's output; its item may not exist, so this never throws. */
+    private String lockedRecipeName(WorkshopRecipeTemplate recipe) {
+        WorkshopRecipeOutput output = recipe.getOutput();
+
+        if (output.type() == WorkshopOutputType.ITEM) {
+            try {
+                return resolveItemName(output.id());
+            } catch (RuntimeException ignored) {
+            }
+        }
+
+        StringBuilder builder = new StringBuilder();
+        for (String part : output.id().replace(':', '_').split("_")) {
+            if (part.isEmpty()) continue;
+            if (!builder.isEmpty()) builder.append(' ');
+            builder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1).toLowerCase(Locale.ROOT));
+        }
+        return builder.toString();
     }
 
     private ItemStack createCategoryIcon(WorkshopCategoryTemplate template) {

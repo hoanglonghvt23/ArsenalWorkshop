@@ -14,6 +14,11 @@ public final class WorkshopRegistry {
 
         int slot = category.getTemplate().getSlot();
 
+        // A disabled (locked) category never blocks an enabled one that wants the same slot.
+        WorkshopCategory existing = categoriesBySlot.get(slot);
+        if (existing != null && !category.getTemplate().isEnabled()) return;
+        if (existing != null && !existing.getTemplate().isEnabled()) categoriesBySlot.remove(slot);
+
         if (categoriesBySlot.containsKey(slot)) {
             throw new IllegalArgumentException("Duplicate workshop category slot: " + slot);
         }
