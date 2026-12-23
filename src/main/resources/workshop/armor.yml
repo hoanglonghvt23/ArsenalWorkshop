@@ -3,7 +3,7 @@ category:
   display_name: "Armor"
   short_name: "Armor"
   icon: arsenal:atg_ca
-  slot: 28
+  slot: 14
   lore:
     - "Craft bulletproof armor"
 
@@ -11,6 +11,34 @@ category:
 # Their bullet protection is configured in armor/<slot>.yml, keyed by the id without namespace.
 # Ingredient amounts are starting values; tune as needed.
 recipes:
+  atg_goggles_black:
+    enabled: true
+
+    output:
+      item: arsenal:atg_goggles_black
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 6
+      - item: minecraft:glass_pane
+        amount: 2
+      - item: minecraft:leather
+        amount: 3
+
+  attacker:
+    enabled: true
+
+    output:
+      item: arsenal:attacker
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 10
+      - item: minecraft:leather
+        amount: 4
+
   atg_ca:
     enabled: true
 
@@ -77,6 +105,36 @@ recipes:
     ingredients:
       - item: minecraft:iron_ingot
         amount: 24
+      - item: minecraft:copper_ingot
+        amount: 8
+      - item: minecraft:leather
+        amount: 8
+
+  atg_lshz_2dtm_v1:
+    enabled: true
+
+    output:
+      item: arsenal:atg_lshz_2dtm_v1
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 20
+      - item: minecraft:copper_ingot
+        amount: 6
+      - item: minecraft:leather
+        amount: 6
+
+  atg_lshz_2dtm_v2:
+    enabled: true
+
+    output:
+      item: arsenal:atg_lshz_2dtm_v2
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 26
       - item: minecraft:copper_ingot
         amount: 8
       - item: minecraft:leather

@@ -38,3 +38,8 @@ atg_lshz_2dtm_v2:
 attacker:
   block_ratio: 0.3
   penetration_threshold: 0.45
+atg_goggles_black:   # tactical goggles: light face protection, softens flashes
+  block_ratio: 0.15
+  penetration_threshold: 0.4
+  effects:
+    blindness: 0.5     # a flash blinds half as long through the goggles

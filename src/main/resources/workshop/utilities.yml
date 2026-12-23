@@ -3,7 +3,7 @@ category:
   display_name: "Utilities"
   short_name: "Gear"
   icon: arsenal:flashlight
-  slot: 34
+  slot: 28
   lore:
     - "Flashlight, flares, bags and other field gear"
 

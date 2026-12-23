@@ -3,7 +3,7 @@ category:
   display_name: "Explosives"
   short_name: "Bombs"
   icon: arsenal:m67
-  slot: 14
+  slot: 16
   lore:
     - "Craft grenades and explosives"
 
