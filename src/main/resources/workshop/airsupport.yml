@@ -8,6 +8,23 @@ category:
     - "Craft radios to call supply drops and air strikes"
 
 recipes:
+  expedition_radio:
+    enabled: true
+
+    output:
+      item: arsenal:expedition_radio
+      amount: 1
+
+    ingredients:
+      - item: minecraft:iron_ingot
+        amount: 2
+      - item: minecraft:copper_ingot
+        amount: 1
+      - item: minecraft:redstone
+        amount: 1
+      - item: minecraft:string
+        amount: 1
+
   supply_drop_radio:
     enabled: true
 

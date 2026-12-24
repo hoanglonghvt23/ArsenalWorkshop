@@ -38,13 +38,13 @@ public final class GuideService {
         }
         for (int i = 0; i < settings.topics().size(); i++) {
             GuideSettings.Topic topic = settings.topics().get(i);
-            contents = contents.append(LEGACY.deserialize("&1" + (i + 1) + ". &0&n" + topic.title() + "\n")
+            contents = contents.append(LEGACY.deserialize("&2&l" + (i + 1) + ".&r &0" + topic.title() + "\n")
                     .clickEvent(ClickEvent.changePage(firstPages.get(i)))
                     .hoverEvent(HoverEvent.showText(Component.text("Open: " + topic.title()))));
         }
         pages.add(contents);
 
-        Component back = LEGACY.deserialize("\n&8&n<< Contents")
+        Component back = LEGACY.deserialize("\n&2&n<< Contents")
                 .clickEvent(ClickEvent.changePage(1))
                 .hoverEvent(HoverEvent.showText(Component.text("Back to the contents")));
         for (GuideSettings.Topic topic : settings.topics()) {

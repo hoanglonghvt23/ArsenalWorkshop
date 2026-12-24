@@ -1,57 +1,51 @@
 # The in-game guide book: /guide or /help. Page 1 is the contents (one clickable line per
 # topic, at most 9), the topics follow in order. Every page gets a "<< Contents" link added at the bottom.
-# Text uses & colour codes and \n for a new line. A book page fits about 12 lines of 19 characters, and
-# the link needs one of them, so keep pages short. A file that does not parse stops /arsenal reload.
+# Text uses & colour codes and \n for a new line. A book page fits about 14 lines of 19 characters, and
+# the link needs two of them, so keep pages short. A file that does not parse stops /arsenal reload.
+# Colours used (the book is parchment, so only dark ones): &2&l headings, &8 divider and bullets,
+# &1 item, command and key names, &4 warnings. Recipes are not written out here: /recipes shows them.
 title: "Field Manual"
 author: "Arsenal"
-header: "&l&nField Manual&r\n&8Tap a topic.\n\n"
+header: "&2&lFIELD MANUAL&r\n&8-----------------\n&8Tap a topic.\n"
 topics:
   - title: "Getting started"
     pages:
-      - "&l&nGetting started&r\n\nEverything is made at the &lWorkshop&r: right click the workshop block, pick a category, then a recipe.\n\nYou need the ingredients in your inventory. Press CRAFT."
-      - "&l&nThe frontier&r\n\nYour &lExpedition Radio&r calls a flying ghast. Use it outdoors with open space, then right click the ghast to climb aboard (4 seats). It flies you up and you drop from the sky with no fall damage.\n\nUse the radio there to come back."
-      - "Weapons ask you to pick a &lskin&r first.\n\n&l/arsenal skin&r shows every skin you own.\n\nPoints buy skins at &l/skinshop&r."
+      - "&2&lGetting started&r\n&8-----------------\n\nEverything is made at the &1Workshop&r: right click the workshop block, pick a category, then a recipe.\n\nHave the ingredients in your inventory, then press &2CRAFT&r."
+      - "&2&lThe frontier&r\n&8-----------------\n\nYour &1Expedition Radio&r calls a flying ghast. Use it outdoors, then right click the ghast to board (4 seats).\n\nYou drop from the sky with no fall damage. Use the radio there to come back."
+      - "&2&lSkins&r\n&8-----------------\n\nWeapons ask you to pick a &1skin&r first.\n\n&1/arsenal skin&r\n&8-&r your skins\n&1/skinshop&r\n&8-&r buy skins with points"
   - title: "Recipes"
     pages:
-      - "&l&nRecipes&r\n\nWorkshop recipes are shown in the Workshop: open one to see each ingredient, what you have and what you need.\n\nThe rest use a normal &lcrafting table&r. Type &l/recipes&r to see them, or read the next pages."
-      - "&lExpedition radio&r\nTop: Redstone\nMid: Iron, Copper, Iron\nLow: String"
-      - "&lWorkshop block&r\nTop: 3 Iron Block\nMid: Iron Axe, Diamond, Iron Pickaxe\nLow: Iron Ingot, Smithing Table, Iron Ingot"
-      - "&lGun repair kit&r\nTop: Iron, Copper, Iron\nLow: String, Copper, String"
-      - "&lVehicle repair kit&r\nTop: Iron Block, Diamond, Iron Block\nLow: Piston, Smithing Table, Piston"
-      - "&lFuel bucket&r\nBucket in the middle, Coal on its four sides (plus shape)."
-      - "&lBandages (x2)&r\nOne row: String, White Wool, String"
-      - "&lFirst aid kit&r\nTop: Leather, Iron Ingot, Leather\nLow: Bandages, Honey Bottle, Bandages"
-      - "&lMedkit&r\nTop: Leather, Gold Ingot, Leather\nMid: Bandages, Glistering Melon, Bandages\nLow: Iron, Gold Ingot, Iron"
-      - "&lHemostatic&r\nTop: Redstone, Nether Wart, Redstone\nLow: Sugar, Glass Bottle, Sugar"
+      - "&2&lRecipes&r\n&8-----------------\n\nWorkshop recipes: open one in the Workshop to see each ingredient.\n\nAll other recipes:\n&1/recipes&r"
   - title: "Shooting"
     pages:
-      - "&l&nShooting&r\n\n&lRight click&r: shoot. Hold it for automatic fire.\n&lLeft click&r: scope in or out.\n&lShift + left click&r: change fire mode.\n&lF&r: reload."
-      - "Ammo comes in &lmagazines&r. Keep spare ones in your inventory, reloading takes one.\n\nA fresh weapon needs a moment to draw before it fires."
+      - "&2&lShooting&r\n&8-----------------\n\n&1Right click&r\n&8-&r shoot, hold for auto\n&1Left click&r\n&8-&r scope in or out\n&1Shift + left click&r\n&8-&r change fire mode\n&1F&r\n&8-&r reload"
+      - "Ammo comes in &1magazines&r. Keep spares in your inventory: reloading takes one.\n\nA fresh weapon needs a moment to draw before it fires."
       - "Shots spread more the faster you fire. Tap fire to stay accurate.\n\nSnipers cannot move while scoped."
   - title: "Wear and repair"
     pages:
-      - "&l&nWear and repair&r\n\nWeapons wear out as you shoot. Worn weapons jam more and are less accurate.\n\n&cA broken weapon explodes in your hand!&r"
-      - "Drag a &lrepair kit&r onto the weapon in your inventory. You stand still until it is done. Damage cancels it.\n\nRight click a vehicle with the vehicle repair kit to fix it."
+      - "&2&lWear and repair&r\n&8-----------------\n\nWeapons wear out as you shoot. Worn weapons jam more and are less accurate.\n\n&4A broken weapon explodes in your hand!&r"
+      - "Drag a &1repair kit&r onto the weapon in your inventory. You stand still until it is done.\n\nRight click a vehicle with the &1vehicle repair kit&r to fix it.\n\nKits are made at the Workshop (Gear)."
   - title: "Armor"
     pages:
-      - "&l&nArmor&r\n\nBullets ignore normal armor. Only &lbulletproof armor&r blocks a share of the damage.\n\nIt is crafted at the Workshop. Wear all four pieces for the best cover."
+      - "&2&lArmor&r\n&8-----------------\n\nBullets ignore normal armor. Only &1bulletproof armor&r blocks part of the damage.\n\nMade at the Workshop. Wear all four pieces for the best cover."
   - title: "Health"
     pages:
-      - "&l&nHealth&r\n\n&cBleeding&r: bullets and big hits can make you bleed, you lose 1 HP every 3 s.\n&6Broken leg&r: a hard fall slows you and cuts your jump."
-      - "&lBandages&r and the &lfirst aid kit&r fix both.\nThe &lmedkit&r also heals.\nThe &lhemostatic&r stops new bleeding for 3 minutes.\n\nRight click to use. Moving slot or taking damage interrupts it.\nDying cures you."
+      - "&2&lHealth&r\n&8-----------------\n\n&4Bleeding&r\n&8-&r bullets and big hits, 1 HP every 3 s\n&6Broken leg&r\n&8-&r a hard fall slows you and cuts your jump"
+      - "&1Bandages&r and the &1first aid kit&r fix both.\n&1Medkit&r also heals.\n&1Hemostatic&r stops new bleeding for 3 minutes.\n\nRight click to use. Switching slot or taking damage interrupts it. Dying cures you."
   - title: "Explosives"
     pages:
-      - "&l&nExplosives&r\n\nThrow grenades with right click. They have a fuse, so move away.\n\nSmoke grenades hide you for a while.\nFire and poison leave an area that hurts."
-      - "&lRadios&r call air support. Right click one and type the target in the window.\n\nSupply drops bring gear. Air strikes drop bombs, stay clear of the target."
+      - "&2&lExplosives&r\n&8-----------------\n\nThrow grenades with right click. They have a fuse, so move away.\n\n&1Smoke&r hides you for a while.\n&1Fire&r and &1poison&r leave an area that hurts."
+      - "&1Radios&r call air support. Right click one and type the target in the window.\n\n&1Supply drops&r bring gear.\n&1Air strikes&r drop bombs: stay clear of the target."
   - title: "Vehicles"
     pages:
-      - "&l&nVehicles&r\n\nTanks and helicopters are built from parts made at the Workshop. Hold the vehicle repair kit in one hand and a part in the other, then right click the ground."
-      - "&lFuel&r: right click with a fuel bucket. No fuel, no driving.\n\nRight click to board. Tank: right click fires, left click toggles the auto sight, F reloads."
-      - "&lHelicopter&r: W/S fly, A/D strafe, Space up, Sneak down. Space starts the engine. Sprint to leave the pilot seat."
+      - "&2&lVehicles&r\n&8-----------------\n\nTanks and helicopters are built from parts made at the Workshop. Hold the &1vehicle repair kit&r in one hand and a part in the other, then right click the ground."
+      - "&1Fuel&r: right click with a fuel bucket. No fuel, no driving.\n\nRight click to board.\n&1Tank&r: right click fires, left click toggles the auto sight, F reloads."
+      - "&1Helicopter&r\n&8-&r W/S fly, A/D strafe\n&8-&r Space: up, starts the engine\n&8-&r Sneak: down\n&8-&r Sprint: leave the seat"
   - title: "Drones and extras"
     pages:
-      - "&l&nDrones&r\n\nA drone item lets you fly it from the first person view while your body waits.\n\nFPV drones explode on contact. Left click to detonate."
-      - "&l&nField gear&r\n\nCraft it at the Workshop (Gear).\n&lFlashlight&r: right click to switch on or off.\n&lFlare&r: throw it to light a spot.\n&lRange finder&r: shows the distance."
-      - "&lATG M50&r (gas mask) stops poison and nausea. &lATG CA PVS-31&r gives night vision, but a flash blinds twice as long.\n&lAmmo pouch&r (magazines) and &lbackpack&r: right click to open."
-      - "&l&nTools and traps&r\n\n&lGrappling hook&r: right click to be pulled to the block you look at. It needs a moment to recharge.\n\n&lBear trap&r and &lLand mine&r: set them on the ground. Sneak + right click to take one back. Anyone can see and take them. A mine is never set on land you cannot build on."
-      - "&l&nExtras&r\n\n&l/sit&r: sit down.\n&l/lay&r: lie down and crawl.\n&l/arsenal skin&r: your skins.\n&l/skinshop&r: buy skins.\n&l/recipes&r: crafting table recipes."
+      - "&2&lDrones&r\n&8-----------------\n\nA drone item lets you fly it in first person while your body waits.\n\n&1FPV drones&r explode on contact. Left click to detonate."
+      - "&2&lField gear&r\n&8-----------------\n\nMade at the Workshop (Gear).\n&1Flashlight&r: right click on or off\n&1Flare&r: throw to light a spot\n&1Range finder&r: shows the distance"
+      - "&1ATG M50&r (gas mask) stops poison and nausea.\n&1ATG CA PVS-31&r gives night vision, but a flash blinds twice as long.\n&1Ammo pouch&r and &1backpack&r: right click to open."
+      - "&2&lTools and traps&r\n&8-----------------\n\n&1Grappling hook&r: right click to be pulled to the block you look at. It needs a moment to recharge."
+      - "&1Bear trap&r and &1Land mine&r: set them on the ground. Sneak + right click to take one back.\n\nAnyone can see and take them. A mine is never set on land you cannot build on."
+      - "&2&lExtras&r\n&8-----------------\n\n&1/sit&r sit down\n&1/lay&r lie down and crawl\n&1/arsenal skin&r your skins\n&1/skinshop&r buy skins\n&1/recipes&r recipes"
