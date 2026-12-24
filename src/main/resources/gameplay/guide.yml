@@ -28,10 +28,11 @@ topics:
   - title: "Armor"
     pages:
       - "&2&lArmor&r\n&8-----------------\n\nBullets ignore normal armor. Only &1bulletproof armor&r blocks part of the damage.\n\nMade at the Workshop. Wear all four pieces for the best cover."
-  - title: "Health"
-    pages:
-      - "&2&lHealth&r\n&8-----------------\n\n&4Bleeding&r\n&8-&r bullets and big hits, 1 HP every 3 s\n&6Broken leg&r\n&8-&r a hard fall slows you and cuts your jump"
-      - "&1Bandages&r and the &1first aid kit&r fix both.\n&1Medkit&r also heals.\n&1Hemostatic&r stops new bleeding for 3 minutes.\n\nRight click to use. Switching slot or taking damage interrupts it. Dying cures you."
+  # Hidden while the medical system is locked: remove the # to show it again.
+#  - title: "Health"
+#    pages:
+#      - "&2&lHealth&r\n&8-----------------\n\n&4Bleeding&r\n&8-&r bullets and big hits, 1 HP every 3 s\n&6Broken leg&r\n&8-&r a hard fall slows you and cuts your jump"
+#      - "&1Bandages&r and the &1first aid kit&r fix both.\n&1Medkit&r also heals.\n&1Hemostatic&r stops new bleeding for 3 minutes.\n\nRight click to use. Switching slot or taking damage interrupts it. Dying cures you."
   - title: "Explosives"
     pages:
       - "&2&lExplosives&r\n&8-----------------\n\nThrow grenades with right click. They have a fuse, so move away.\n\n&1Smoke&r hides you for a while.\n&1Fire&r and &1poison&r leave an area that hurts."
