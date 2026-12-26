@@ -100,7 +100,7 @@ public final class UtilityService {
         this.flareKey = new NamespacedKey(plugin, "utility_flare");
         for (UtilityItem item : UtilityItem.values()) {
             if (resolver.exists(settings.items().get(item))) available.add(item);
-            else plugin.getLogger().warning("Utility item '" + item.key + "' is off: " + settings.items().get(item) + " does not exist in ItemsAdder.");
+            else plugin.getLogger().warning("Utility item '" + item.key + "' is off: " + settings.items().get(item) + " does not exist in Runeloom.");
         }
     }
 

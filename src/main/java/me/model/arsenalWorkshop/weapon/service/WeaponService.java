@@ -1,5 +1,4 @@
 package me.model.arsenalWorkshop.weapon.service;
-import dev.lone.itemsadder.api.ItemsAdder;
 import me.model.arsenalWorkshop.ammunition.data.AmmunitionItemData;
 import me.model.arsenalWorkshop.core.scheduler.SchedulerManager;
 import me.model.arsenalWorkshop.item.MagazineItemFactory;

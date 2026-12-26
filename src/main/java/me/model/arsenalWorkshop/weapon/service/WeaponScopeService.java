@@ -20,7 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
+import com.model.runeloom.Runeloom;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.title.Title;
@@ -137,17 +137,17 @@ public final class WeaponScopeService {
         String overlay = scope.getOverlay();
         if (overlay == null) return;
 
-        FontImageWrapper image = new FontImageWrapper(overlay);
-        if (!image.exists()) {
+        String image = Runeloom.glyphText(overlay);
+        if (image == null) {
             if (warnedOverlays.add(overlay)) {
-                Bukkit.getLogger().warning("[ArsenalWorkshop] Scope overlay font image '" + overlay + "' does not exist in ItemsAdder.");
+                Bukkit.getLogger().warning("[ArsenalWorkshop] Scope overlay font image '" + overlay + "' does not exist in Runeloom.");
             }
             return;
         }
 
         player.showTitle(Title.title(
                 // No drop shadow: it draws a second, offset copy of the image (doubled crosshair lines).
-                Component.text(image.getString()).shadowColor(ShadowColor.none()),
+                Component.text(image).shadowColor(ShadowColor.none()),
                 Component.empty(),
                 Title.Times.times(Duration.ZERO, Duration.ofHours(1), Duration.ZERO)
         ));

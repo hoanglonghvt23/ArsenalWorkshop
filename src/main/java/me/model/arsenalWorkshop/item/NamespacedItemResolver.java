@@ -1,6 +1,6 @@
 package me.model.arsenalWorkshop.item;
 
-import dev.lone.itemsadder.api.CustomStack;
+import com.model.runeloom.Runeloom;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -19,7 +19,7 @@ public final class NamespacedItemResolver implements ItemResolver {
             return resolveMaterial(itemId) != null;
         }
 
-        return CustomStack.isInRegistry(itemId);
+        return Runeloom.exists(itemId);
     }
 
     @Override
@@ -36,12 +36,9 @@ public final class NamespacedItemResolver implements ItemResolver {
             return new ItemStack(material, amount);
         }
 
-        CustomStack customStack = CustomStack.getInstance(itemId);
+        ItemStack itemStack = Runeloom.item(itemId, amount);
 
-        if (customStack == null) throw new IllegalArgumentException("Unknown ItemsAdder item: " + itemId);
-
-        ItemStack itemStack = customStack.getItemStack();
-        itemStack.setAmount(amount);
+        if (itemStack == null) throw new IllegalArgumentException("Unknown Runeloom item: " + itemId);
 
         return itemStack;
     }
@@ -54,16 +51,14 @@ public final class NamespacedItemResolver implements ItemResolver {
         if (itemStack.getType().isAir()) return false;
 
         if (isMinecraftItem(itemId)) {
-            if (CustomStack.byItemStack(itemStack) != null) return false;
+            if (Runeloom.idOf(itemStack) != null) return false;
 
             Material material = resolveMaterial(itemId);
 
             return material != null && itemStack.getType() == material;
         }
 
-        CustomStack customStack = CustomStack.byItemStack(itemStack);
-
-        return customStack != null && customStack.getNamespacedID().equals(itemId);
+        return Runeloom.is(itemStack, itemId);
     }
 
     private boolean isMinecraftItem(String itemId) {

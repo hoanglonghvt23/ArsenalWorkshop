@@ -1,7 +1,5 @@
 package me.model.arsenalWorkshop.item;
 
-import dev.lone.itemsadder.api.CustomStack;
-import dev.lone.itemsadder.api.ItemsAdder;
 import me.model.arsenalWorkshop.magazine.MagazineItemData;
 import me.model.arsenalWorkshop.magazine.MagazineRuntime;
 import me.model.arsenalWorkshop.magazine.MagazineTemplate;
@@ -31,8 +29,7 @@ public final class MagazineItemFactory {
         MagazineTemplate template = registry.get(magazineId);
         if (template == null) throw new IllegalArgumentException("Unknown magazine: " + magazineId);
 
-        ItemStack item = ItemsAdder.getCustomItem(magazineId);
-        if (item == null) throw new IllegalArgumentException("ItemsAdder item could not be created: " + magazineId);
+        ItemStack item = CustomItems.create(magazineId);
         MagazineRuntime runtime = new MagazineRuntime(template.getId(), Math.max(0, Math.min(currentAmmo, template.getCapacity())));
 
         magazineItemData.writeRuntime(item, runtime);

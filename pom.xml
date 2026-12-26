@@ -90,9 +90,9 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>beer.devs</groupId>
-            <artifactId>itemsadder-api</artifactId>
-            <version>4.0.18-beta-10</version>
+            <groupId>com.model</groupId>
+            <artifactId>Runeloom</artifactId>
+            <version>1.0-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

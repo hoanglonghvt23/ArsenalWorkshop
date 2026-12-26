@@ -1,6 +1,5 @@
 package me.model.arsenalWorkshop.magazine;
 
-import dev.lone.itemsadder.api.CustomStack;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.item.TooltipBars;
 import me.model.arsenalWorkshop.registry.MagazineRegistry;

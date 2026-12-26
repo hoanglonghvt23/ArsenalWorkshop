@@ -1,6 +1,6 @@
 package me.model.arsenalWorkshop.toolskin;
 
-import dev.lone.itemsadder.api.CustomStack;
+import com.model.runeloom.Runeloom;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.item.ItemResolver;
 import me.model.arsenalWorkshop.player.skin.PlayerSkinService;
@@ -66,6 +66,18 @@ public final class ToolSkinService {
         return ToolSkinResult.APPLIED;
     }
 
+    /** Gives a tool whose skin was applied in the time of ItemsAdder (custom model data) its look back. */
+    public void refresh(ItemStack item) {
+        ToolSkin skin = skinOf(item);
+        if (skin == null || item.getItemMeta().hasItemModel() && !item.getItemMeta().hasCustomModelDataComponent()) return;
+
+        ItemMeta source = itemResolver.create(skin.itemId(), 1).getItemMeta();
+        ItemMeta meta = item.getItemMeta();
+        meta.setCustomModelDataComponent(null);
+        meta.setItemModel(source.getItemModel());
+        item.setItemMeta(meta);
+    }
+
     /** Removes the skin from the tool in the main hand. */
     public ToolSkinResult remove(Player player) {
         Objects.requireNonNull(player, "player");
@@ -92,6 +104,6 @@ public final class ToolSkinService {
     }
 
     private boolean isVanilla(ItemStack item) {
-        return !weaponItemData.isWeapon(item) && CustomStack.byItemStack(item) == null;
+        return !weaponItemData.isWeapon(item) && Runeloom.idOf(item) == null;
     }
 }

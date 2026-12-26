@@ -1,6 +1,5 @@
 package me.model.arsenalWorkshop.item;
 
-import dev.lone.itemsadder.api.ItemsAdder;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveItemData;
 import me.model.arsenalWorkshop.explosive.data.ExplosiveTemplate;
 import me.model.arsenalWorkshop.registry.ExplosiveRegistry;
@@ -28,8 +27,7 @@ public final class ExplosiveItemFactory {
         if (template == null) throw new IllegalArgumentException("Unknown explosive: " + explosiveId);
         if (!template.isEnabled()) throw new IllegalArgumentException("Explosive is disabled: " + explosiveId);
 
-        ItemStack item = ItemsAdder.getCustomItem(explosiveId);
-        if (item == null) throw new IllegalArgumentException("ItemsAdder item could not be created: " + explosiveId);
+        ItemStack item = CustomItems.create(explosiveId);
 
         explosiveItemData.write(item, explosiveId);
 

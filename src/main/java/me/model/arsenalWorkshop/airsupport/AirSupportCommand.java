@@ -95,7 +95,7 @@ public final class AirSupportCommand {
 
         try {
             if (!itemResolver.exists(radio.itemId())) {
-                sender.sendMessage("ItemsAdder item not found: " + radio.itemId() + ". Define it in ItemsAdder first.");
+                sender.sendMessage("Runeloom item not found: " + radio.itemId() + ". Define it in Runeloom first.");
                 return;
             }
 

@@ -17,6 +17,8 @@ import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -35,6 +37,12 @@ public final class WorkshopGuiListener implements Listener {
         this.guiService = Objects.requireNonNull(guiService, "guiService");
         this.craftingService = Objects.requireNonNull(craftingService, "craftingService");
         this.toolSkinService = Objects.requireNonNull(toolSkinService, "toolSkinService");
+    }
+
+    /** Tools with a skin from the time of ItemsAdder lost their look with it. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        for (ItemStack item : event.getPlayer().getInventory()) toolSkinService.refresh(item);
     }
 
     @EventHandler

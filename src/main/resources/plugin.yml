@@ -4,7 +4,7 @@ main: me.model.arsenalWorkshop.ArsenalWorkshop
 api-version: '1.21'
 authors: [ longturtle ]
 depend:
-  - ItemsAdder
+  - Runeloom
 softdepend:
   - PlaceholderAPI
   - WorldGuard

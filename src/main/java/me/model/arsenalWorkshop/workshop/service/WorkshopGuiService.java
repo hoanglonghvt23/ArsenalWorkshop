@@ -11,7 +11,7 @@ import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
 import me.model.arsenalWorkshop.registry.WorkshopRegistry;
 import me.model.arsenalWorkshop.weapon.data.WeaponItemMapping;
 import me.model.arsenalWorkshop.workshop.data.*;
-import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
+import com.model.runeloom.Runeloom;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCategoryGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopCraftGuiHolder;
 import me.model.arsenalWorkshop.workshop.gui.WorkshopGuiLayout;
@@ -157,7 +157,7 @@ public final class WorkshopGuiService {
 
         // Tabs: one per enabled category, the current one gets the green underline.
         List<WorkshopCategory> tabs = enabledCategories();
-        FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
+        String underline = "arsenal:workshop_gui_tab_selected";
 
         for (int index = 0; index < Math.min(tabs.size(), WorkshopGuiLayout.TAB_COUNT); index++) {
             WorkshopCategory tab = tabs.get(index);
@@ -166,7 +166,7 @@ public final class WorkshopGuiService {
             items.put(slot, createCategoryIcon(tab.getTemplate()));
             holder.setTab(slot, tab);
 
-            if (tab == category && underline.exists()) {
+            if (tab == category && Runeloom.glyphText(underline) != null) {
                 title.glyph(underline, WorkshopGuiLayout.slotX(slot) - 1);
             }
         }
@@ -495,8 +495,8 @@ public final class WorkshopGuiService {
                 : createControlItem(Material.IRON_HOE, "&eWeapons"));
         items.put(SkinCollectionGuiHolder.TOOL_TAB_SLOT, createControlItem(Material.IRON_SWORD, "&eTools"));
 
-        FontImageWrapper underline = new FontImageWrapper("arsenal:workshop_gui_tab_selected");
-        if (underline.exists()) {
+        String underline = "arsenal:workshop_gui_tab_selected";
+        if (Runeloom.glyphText(underline) != null) {
             int slot = active == SkinCollectionGuiHolder.Tab.WEAPONS ? SkinCollectionGuiHolder.WEAPON_TAB_SLOT : SkinCollectionGuiHolder.TOOL_TAB_SLOT;
             title.glyph(underline, WorkshopGuiLayout.slotX(slot) - 1);
         }
@@ -744,14 +744,14 @@ public final class WorkshopGuiService {
     /** Both halves of a background (a glyph cannot be wider than 256 px, so each 304 px image is stored as two). */
     private WorkshopTitleBuilder newTitle(String imageBase) {
         WorkshopTitleBuilder builder = new WorkshopTitleBuilder(glyphExtra);
-        FontImageWrapper left = new FontImageWrapper("arsenal:workshop_" + imageBase + "_l");
-        FontImageWrapper right = new FontImageWrapper("arsenal:workshop_" + imageBase + "_r");
+        String left = "arsenal:workshop_" + imageBase + "_l";
+        String right = "arsenal:workshop_" + imageBase + "_r";
 
-        if (left.exists() && right.exists()) {
+        if (Runeloom.glyphText(left) != null && Runeloom.glyphText(right) != null) {
             builder.glyph(left, -64);
             builder.glyph(right, 88);
         } else if (warnedImages.add(imageBase)) {
-            Bukkit.getLogger().warning("[ArsenalWorkshop] Workshop GUI font images 'arsenal:workshop_" + imageBase + "_l/_r' do not exist in ItemsAdder.");
+            Bukkit.getLogger().warning("[ArsenalWorkshop] Workshop GUI font images 'arsenal:workshop_" + imageBase + "_l/_r' do not exist in Runeloom.");
         }
 
         return builder;

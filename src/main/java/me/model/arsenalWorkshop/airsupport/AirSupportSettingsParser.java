@@ -164,7 +164,7 @@ public final class AirSupportSettingsParser {
         int cooldown = section.getInt("cooldown_seconds", 300);
 
         require(itemId.contains(":"), "item must be a namespaced ID: " + itemId);
-        require(!itemId.toLowerCase(Locale.ROOT).startsWith("minecraft:"), "item must be an ItemsAdder item, not a vanilla item: " + itemId);
+        require(!itemId.toLowerCase(Locale.ROOT).startsWith("minecraft:"), "item must be a Runeloom item, not a vanilla item: " + itemId);
         require(cooldown >= 0, "cooldown_seconds must be >= 0");
 
         String target;

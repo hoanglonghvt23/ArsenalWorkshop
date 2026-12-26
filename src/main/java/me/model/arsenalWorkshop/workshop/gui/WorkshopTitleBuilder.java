@@ -1,6 +1,6 @@
 package me.model.arsenalWorkshop.workshop.gui;
 
-import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
+import com.model.runeloom.Runeloom;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -28,13 +28,14 @@ public final class WorkshopTitleBuilder {
         this.glyphExtra = glyphExtra;
     }
 
-    /** Draws an image with its left edge at container x. */
-    public WorkshopTitleBuilder glyph(FontImageWrapper image, int x) {
+    /** Draws a Runeloom glyph, which must exist, with its left edge at container x. */
+    public WorkshopTitleBuilder glyph(String id, int x) {
         moveTo(x);
-        title = title.append(Component.text(image.getString())
+        title = title.append(Component.text(Runeloom.glyphText(id))
                 .color(NamedTextColor.WHITE)
                 .shadowColor(ShadowColor.none()));
-        cursor += image.getWidth() + glyphExtra;
+        // Runeloom counts the one pixel gap after the picture, glyphExtra is that gap.
+        cursor += Runeloom.glyphWidth(id) - 1 + glyphExtra;
         return this;
     }
 

@@ -1,7 +1,6 @@
 package me.model.arsenalWorkshop.workshop.listener;
 
-import dev.lone.itemsadder.api.Events.CustomBlockInteractEvent;
-import dev.lone.itemsadder.api.Events.FurnitureInteractEvent;
+import com.model.runeloom.event.RuneloomBlockInteractEvent;
 import me.model.arsenalWorkshop.workshop.service.WorkshopGuiService;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -24,10 +23,10 @@ public final class WorkshopInteractionListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onCustomBlockInteract(CustomBlockInteractEvent event) {
+    public void onCustomBlockInteract(RuneloomBlockInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-        if (!workshopItemId.equals(event.getNamespacedID())) return;
+        if (!workshopItemId.equals(event.getId())) return;
 
         event.setCancelled(true);
         guiService.openMain(event.getPlayer());

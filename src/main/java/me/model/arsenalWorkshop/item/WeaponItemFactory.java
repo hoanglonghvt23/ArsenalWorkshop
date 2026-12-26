@@ -1,6 +1,5 @@
 package me.model.arsenalWorkshop.item;
 
-import dev.lone.itemsadder.api.ItemsAdder;
 import me.model.arsenalWorkshop.ArsenalWorkshop;
 import me.model.arsenalWorkshop.registry.MagazineRegistry;
 import me.model.arsenalWorkshop.registry.WeaponItemRegistry;
@@ -37,10 +36,7 @@ public final class WeaponItemFactory {
         if (mapping == null) {
             throw new IllegalArgumentException("Unknown weapon item mapping: " + itemId);
         }
-        ItemStack item = ItemsAdder.getCustomItem(itemId);
-        if (item == null) {
-            throw new IllegalArgumentException("ItemsAdder item could not be created: " + itemId);
-        }
+        ItemStack item = CustomItems.create(itemId);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return item;

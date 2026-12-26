@@ -1,7 +1,7 @@
 # ArsenalWorkshop
 
 ArsenalWorkshop is a Paper (1.21.x) plugin that adds a configurable modern
-weapons system to Minecraft, built on top of ItemsAdder.
+weapons system to Minecraft, built on top of Runeloom.
 
 ## Features
 - **Weapons**: hitscan firearms with semi-auto, burst and full-auto fire modes,
@@ -21,13 +21,13 @@ weapons system to Minecraft, built on top of ItemsAdder.
 ## Requirements
 - Java 21
 - Paper 1.21.x
-- ItemsAdder
+- Runeloom
 
 ## Models and textures
-The plugin's item models and textures require ItemsAdder. They are private,
+The plugin's item models and textures require Runeloom. They are private,
 internal assets: they are **not included in this repository** and are not
 publicly available. Building the plugin from source does not give you these
-assets, so you need your own ItemsAdder items matching the ids used in the
+assets, so you need your own Runeloom items matching the ids used in the
 config files.
 
 ## Build

@@ -1,6 +1,6 @@
 package me.model.arsenalWorkshop.armor.processor;
 
-import dev.lone.itemsadder.api.CustomStack;
+import com.model.runeloom.Runeloom;
 import me.model.arsenalWorkshop.armor.template.ArmorTemplate;
 import me.model.arsenalWorkshop.armor.type.ArmorSlot;
 import me.model.arsenalWorkshop.registry.ArmorRegistry;
@@ -120,10 +120,10 @@ public final class ArmorProcessor {
     }
 
     private ArmorTemplate findTemplate(ItemStack piece) {
-        CustomStack custom = CustomStack.byItemStack(piece);
-        if (custom == null) return null;
+        String id = Runeloom.idOf(piece);
+        if (id == null) return null;
 
-        ArmorTemplate template = registry.get(custom.getId());
+        ArmorTemplate template = registry.get(id.substring(id.indexOf(':') + 1));
         return template != null && template.isEnabled() ? template : null;
     }
 }
